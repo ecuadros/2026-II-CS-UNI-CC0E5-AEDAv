@@ -67,9 +67,16 @@ public:
     static constexpr Index fill_numerator = 2, fill_denominator = 3;
     /** Menor orden con el que dividir dos páginas en tres deja cada una con al menos una clave. */
     static constexpr Index min_order = 3;
+    /** Claves de diferencia con que una página queda desbordada o con falta: se comprueba tras cada inserción o eliminación. */
+    static constexpr Index overflow_slack = 1;
+
+    /** Claves del padre que separan @p pages páginas hermanas consecutivas. */
+    static constexpr Index separators(Index pages) { return pages - 1; }
+    /** Subpáginas de una página con @p keys claves. */
+    static constexpr Index children(Index keys) { return keys + 1; }
 
     /** Capacidad de la raíz para un árbol de orden @p order: le caben dos páginas llenas y la clave que las separa. */
-    static constexpr Index root_capacity(Index order) { return split_sources * order + 1; }
+    static constexpr Index root_capacity(Index order) { return split_sources * order + separators(split_sources); }
 
 private:
     /** Secuencia de claves con sus subpáginas, una más que claves; se usa para juntar y repartir páginas. */
@@ -165,7 +172,7 @@ private:
         Run run;
         for (Index k = 0; k < n; ++k) {
             move_page(m_pages[first + k].get(), run);
-            if (k + 1 < n) run.keys.push_back(m_keys[first + k]);
+            if (k < separators(n)) run.keys.push_back(m_keys[first + k]);
         }
         return run;
     }
@@ -187,15 +194,15 @@ private:
      */
     Run split(Run& run, Pages targets) const {
         Index total = run.keys.size();
-        assert(total >= split_sources * (min_order + 1));
-        Index share = (total - (split_targets - 1)) / split_targets;
+        assert(total >= root_capacity(min_order) + overflow_slack);
+        Index share = (total - separators(split_targets)) / split_targets;
         Run up;
         Index i = 0;
         for (Index k = 0; k < split_targets; ++k) {
             OwnedPage page = targets[k] ? std::move(targets[k]) : new_child();
-            i = page->fill(run, i, k + 1 < split_targets ? share : total - i);
+            i = page->fill(run, i, k < separators(split_targets) ? share : total - i);
             up.pages.push_back(std::move(page));
-            if (k + 1 < split_targets) up.keys.push_back(run.keys[i++]);
+            if (k < separators(split_targets)) up.keys.push_back(run.keys[i++]);
         }
         return up;
     }
@@ -295,7 +302,7 @@ private:
     BTreeStatus merge(Index pos) {
         PagePtr c1 = m_pages[pos - 1].get(), c2 = m_pages[pos].get();
         Run run = gather(pos - 1, split_targets);
-        assert(Index(run.keys.size()) == split_targets * c2->min_keys() + 1);
+        assert(Index(run.keys.size()) == split_targets * c2->min_keys() - overflow_slack + separators(split_targets));
 
         Index i = c1->fill(run, 0, c1->m_maxKeys);
         m_keys[pos - 1] = run.keys[i++];
@@ -316,7 +323,7 @@ private:
 public:
     /** Crea una página vacía que admite @p maxKeys claves y cuyos hijos admitirán @p maxKeysForChilds. */
     BTreePage(Index maxKeys, Index maxKeysForChilds)
-        : m_keys(maxKeys + 1), m_pages(maxKeys + 2), m_maxKeys(maxKeys),
+        : m_keys(maxKeys + overflow_slack), m_pages(children(maxKeys + overflow_slack)), m_maxKeys(maxKeys),
           m_maxKeysForChilds(maxKeysForChilds) {}
 
     /** Copia en profundidad la página y sus subpáginas. */
@@ -362,7 +369,7 @@ public:
     template <typename Self> PtrFor<Self> parent(this Self& self) { return self.m_parent; }
     /** Posición de la subpágina @p page, contando desde la izquierda o desde la derecha si @p reverse. */
     Index position(ConstPagePtr page, Bool reverse) const {
-        Index i = std::find_if(m_pages.begin(), m_pages.begin() + m_count + 1,
+        Index i = std::find_if(m_pages.begin(), m_pages.begin() + children(m_count),
                                [page](const OwnedPage& p) { return p.get() == page; }) - m_pages.begin();
         return reverse ? m_count - i : i;
     }
@@ -408,7 +415,7 @@ public:
         BTreeStatus status = m_pages[pos]->remove(key);
         if (status != BTreeStatus::underflow) return status;
         if (treat_underflow(pos)) return BTreeStatus::ok;
-        if (is_root() && m_count == split_targets - 1) return merge_root();
+        if (is_root() && m_count == separators(split_targets)) return merge_root();
         return merge(pos);
     }
 

@@ -59,6 +59,7 @@ void DemoFiles() {
     TestFileRoundTrip<BinarySearchTree<TX>>("BinaryTree", numbers);
     TestFileRoundTrip<AVLSearchTree<TX>>("AVL", numbers);
     TestFileRoundTrip<BTreeOf<TX>>("BTree", numbers);
+    TestFileRoundTrip<BPlusTreeOf<TX>>("BPlusTree", numbers);
     TestFileRoundTrip<VectorOf<std::string>>("VectorStrings", {{"hola mundo", 1}, {"a,(b)", 2}, {"[x]", 3}, {"", 4}});
 
     PrintColor("DemoFiles (archivo escrito a mano con identificadores)");
@@ -76,6 +77,10 @@ void DemoFiles() {
     WriteText(path, "30 3\n10 1\n20 2\n");
     tree.load_records(path);
     Expect(Sorted(tree) == ArrayOf<std::pair<TX, Ref>>{{1, 10}, {2, 20}, {3, 30}}, "Files: arbol desde registros");
+    BPlusTreeOf<TX> index;
+    index.load_records(path);
+    Expect(index.find_ref(1) == std::optional<Ref>(10) && index.find_ref(2) == std::optional<Ref>(20),
+           "Files: B+ desde registros");
 
     const auto before = Sorted(tree);
     for (const char* bad : {"30 3\nxx 5\n", "30\n", "30 abc\n", "30 3 extra\n40\n"}) {

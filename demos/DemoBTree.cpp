@@ -233,7 +233,7 @@ void DemoBTree() {
     }
     if (!tree.empty() || tree.remove('D')) throw std::runtime_error("BTree: el arbol deberia quedar vacio");
     std::cout << "BTree: inserciones, busquedas y eliminaciones OK\n";
-
+    //crear un objeto con BTreeOf
     TestRange<BTreeOf<TX, std::less<TX>, 4>>();
     TestBTreePersistence();
     TestBTreeRace();
