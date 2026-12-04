@@ -3,7 +3,7 @@ CXXFLAGS := -std=c++23 -Wall -Wextra
 TARGET   := main
 SRCS     := main.cpp Demos.cpp containers/visual/Tui.cpp
 
-.PHONY: all run test clean doxygen
+.PHONY: all run test clean doxygen view
 
 all: $(TARGET)
 
@@ -15,6 +15,10 @@ run: all
 
 test: all
 	./$(TARGET)
+
+view: all
+	./$(TARGET) graph rtree
+	paraview --script=view_vtk.py
 
 doxygen:
 	mkdir -p build/doxygen
