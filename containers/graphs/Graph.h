@@ -8,7 +8,6 @@
 #include "../lists/vector.h"
 #include "../trees/Heap.h"
 #include <cmath>
-#include <cstddef>
 #include <fstream>
 #include <istream>
 #include <limits>
@@ -45,7 +44,7 @@ public:
         Sequence<vertex_type> vertices;
         weight_type cost{};
         Bool found = false;
-        std::size_t expanded = 0;
+        Count expanded = 0;
     };
 
     /** Heurística de A*: distancia entre las posiciones de los vértices. Es admisible si cada peso es al menos la distancia entre sus extremos. */
@@ -65,7 +64,7 @@ private:
     Vertices m_vertices;
     Edges m_edges;
     Lookup m_index;
-    std::size_t m_alive = 0;
+    Count m_alive = 0;
 
     /** Elemento de la cola de A*: costo estimado `f`, costo real `g` y vértice. */
     struct Open {
@@ -80,17 +79,17 @@ private:
 
     template <typename U> static Sequence<U> filled(Index n, const U& value) {
         Sequence<U> items;
-        items.reserve(static_cast<std::size_t>(n));
+        items.reserve(static_cast<Count>(n));
         for (Index i = 0; i < n; ++i)
             items.push_back(value, 0);
         return items;
     }
 
     Index count() const { return static_cast<Index>(m_vertices.size()); }
-    Vertex& vertex(Index i) { return m_vertices[static_cast<std::size_t>(i)].value(); }
-    const Vertex& vertex(Index i) const { return m_vertices[static_cast<std::size_t>(i)].value(); }
-    Edge& edge(Index i) { return m_edges[static_cast<std::size_t>(i)].value(); }
-    const Edge& edge(Index i) const { return m_edges[static_cast<std::size_t>(i)].value(); }
+    Vertex& vertex(Index i) { return m_vertices[static_cast<Count>(i)].value(); }
+    const Vertex& vertex(Index i) const { return m_vertices[static_cast<Count>(i)].value(); }
+    Edge& edge(Index i) { return m_edges[static_cast<Count>(i)].value(); }
+    const Edge& edge(Index i) const { return m_edges[static_cast<Count>(i)].value(); }
 
     /** Índice del vértice @p key. @throws std::out_of_range si no existe. */
     Index index_of(const vertex_type& key) const {
@@ -148,15 +147,15 @@ private:
         if (!directed && a != b) link(b, a, weight);
     }
 
-    Path build_path(const Sequence<Index>& parent, Index goal, weight_type cost, std::size_t expanded) const {
+    Path build_path(const Sequence<Index>& parent, Index goal, weight_type cost, Count expanded) const {
         Path path;
         path.found = true;
         path.cost = cost;
         path.expanded = expanded;
         Sequence<Index> backwards;
-        for (Index v = goal; v >= 0; v = parent[static_cast<std::size_t>(v)].getValue())
+        for (Index v = goal; v >= 0; v = parent[static_cast<Count>(v)].getValue())
             backwards.push_back(v, 0);
-        for (std::size_t i = backwards.size(); i-- > 0;)
+        for (Count i = backwards.size(); i-- > 0;)
             path.vertices.push_back(vertex(backwards[i].getValue()).key, 0);
         return path;
     }
@@ -169,10 +168,10 @@ private:
         auto best = filled<weight_type>(count(), infinity);
         auto parent = filled<Index>(count(), -1);
         OpenQueue open;
-        auto at = [](auto& items, Index i) -> auto& { return items[static_cast<std::size_t>(i)].value(); };
+        auto at = [](auto& items, Index i) -> auto& { return items[static_cast<Count>(i)].value(); };
         at(best, start) = weight_type{};
         open.push(Open{h(vertex(start), vertex(goal)), weight_type{}, start}, 0);
-        std::size_t expanded = 0;
+        Count expanded = 0;
         while (!open.empty()) {
             Open current = open.pop().getValue();
             if (current.g > at(best, current.vertex)) continue;
@@ -278,19 +277,19 @@ public:
     }
 
     /** Cantidad de aristas que salen de @p key. @throws std::out_of_range si no existe. */
-    [[nodiscard]] std::size_t degree(const vertex_type& key) const {
-        std::size_t degree = 0;
+    [[nodiscard]] Count degree(const vertex_type& key) const {
+        Count degree = 0;
         neighbors(key, [&](const vertex_type&, weight_type) { ++degree; });
         return degree;
     }
 
     /** Cantidad de vértices. */
-    [[nodiscard]] std::size_t vertex_count() const {
+    [[nodiscard]] Count vertex_count() const {
         std::lock_guard lock(this->m_mutex);
         return m_vertices.size();
     }
     /** Cantidad de aristas dirigidas vivas; una no dirigida cuenta dos. */
-    [[nodiscard]] std::size_t edge_count() const {
+    [[nodiscard]] Count edge_count() const {
         std::lock_guard lock(this->m_mutex);
         return m_alive;
     }
@@ -317,18 +316,18 @@ public:
      * Recorrido en anchura desde @p start; llama a @p func(clave) en cada vértice alcanzado, con el mutex tomado.
      * @return Cantidad de vértices visitados.
      */
-    template <typename Func> std::size_t bfs(const vertex_type& start, Func&& func) const {
+    template <typename Func> Count bfs(const vertex_type& start, Func&& func) const {
         std::lock_guard lock(this->m_mutex);
         auto seen = filled<Bool>(count(), false);
         Sequence<Index> queue;
         Index first = index_of(start);
-        seen[static_cast<std::size_t>(first)].value() = true;
+        seen[static_cast<Count>(first)].value() = true;
         queue.push_back(first, 0);
-        for (std::size_t head = 0; head < queue.size(); ++head) {
+        for (Count head = 0; head < queue.size(); ++head) {
             Index v = queue[head].getValue();
             func(vertex(v).key);
             for (Index e = vertex(v).head; e >= 0; e = edge(e).next) {
-                auto& flag = seen[static_cast<std::size_t>(edge(e).to)].value();
+                auto& flag = seen[static_cast<Count>(edge(e).to)].value();
                 if (!edge(e).alive || flag) continue;
                 flag = true;
                 queue.push_back(edge(e).to, 0);
@@ -342,24 +341,24 @@ public:
      * recursión que visita primero la arista más antigua. Llama a @p func(clave) con el mutex tomado.
      * @return Cantidad de vértices visitados.
      */
-    template <typename Func> std::size_t dfs(const vertex_type& start, Func&& func) const {
+    template <typename Func> Count dfs(const vertex_type& start, Func&& func) const {
         std::lock_guard lock(this->m_mutex);
         auto seen = filled<Bool>(count(), false);
         Sequence<Index> stack;
         stack.push_back(index_of(start), 0);
-        std::size_t visited = 0;
+        Count visited = 0;
         while (stack.size()) {
             Index v = stack[stack.size() - 1].getValue();
             stack.pop_back();
-            auto& flag = seen[static_cast<std::size_t>(v)].value();
+            auto& flag = seen[static_cast<Count>(v)].value();
             if (flag) continue;
             flag = true;
             ++visited;
             func(vertex(v).key);
-            const std::size_t base = stack.size();
+            const Count base = stack.size();
             for (Index e = vertex(v).head; e >= 0; e = edge(e).next)
-                if (edge(e).alive && !seen[static_cast<std::size_t>(edge(e).to)].getValue()) stack.push_back(edge(e).to, 0);
-            for (std::size_t i = base, j = stack.size(); i + 1 < j; ++i, --j)
+                if (edge(e).alive && !seen[static_cast<Count>(edge(e).to)].getValue()) stack.push_back(edge(e).to, 0);
+            for (Count i = base, j = stack.size(); i + 1 < j; ++i, --j)
                 std::swap(stack[i].value(), stack[j - 1].value());
         }
         return visited;
@@ -410,13 +409,13 @@ public:
     /** Lee el formato de `write_stream`; si el texto es inválido deja el stream en fallo y el grafo sin cambios. */
     std::istream& read_stream(std::istream& is) {
         std::string tag;
-        std::size_t n = 0, m = 0;
+        Count n = 0, m = 0;
         if (!(is >> tag >> n >> m) || tag != "GRAPH") {
             is.setstate(std::ios::failbit);
             return is;
         }
         Graph loaded;
-        for (std::size_t i = 0; i < n; ++i) {
+        for (Count i = 0; i < n; ++i) {
             GeneralNode<vertex_type, Index> node;
             Real x, y, z;
             if (!(is >> node >> x >> y >> z) || node.getRef() != static_cast<Index>(i) ||
@@ -426,7 +425,7 @@ public:
             }
             loaded.insert_vertex(node.getValue(), x, y, z);
         }
-        for (std::size_t j = 0; j < m; ++j) {
+        for (Count j = 0; j < m; ++j) {
             Index a, b;
             weight_type w;
             if (!(is >> a >> b >> w) || a < 0 || b < 0 || a >= loaded.count() || b >= loaded.count() || w < weight_type{}) {
@@ -447,9 +446,9 @@ public:
         std::lock_guard lock(this->m_mutex);
         auto on_path = filled<Bool>(count(), false);
         if (path)
-            for (std::size_t i = 0; i < path->vertices.size(); ++i)
+            for (Count i = 0; i < path->vertices.size(); ++i)
                 if (auto it = m_index.find(path->vertices[i].getValue()); it != m_index.end())
-                    on_path[static_cast<std::size_t>(it->second)].value() = true;
+                    on_path[static_cast<Count>(it->second)].value() = true;
         Sequence<Index> from, to;
         Sequence<weight_type> weights;
         for (Index v = 0; v < count(); ++v)
@@ -466,20 +465,20 @@ public:
         for (Index v = 0; v < count(); ++v)
             os << vertex(v).x << ' ' << vertex(v).y << ' ' << vertex(v).z << '\n';
         os << "LINES " << from.size() << ' ' << 3 * from.size() << '\n';
-        for (std::size_t i = 0; i < from.size(); ++i)
+        for (Count i = 0; i < from.size(); ++i)
             os << "2 " << from[i].getValue() << ' ' << to[i].getValue() << '\n';
         os << "POINT_DATA " << m_vertices.size() << "\nSCALARS degree int 1\nLOOKUP_TABLE default\n";
         for (Index v = 0; v < count(); ++v) {
-            int degree = 0;
+            Int degree = 0;
             for (Index e = vertex(v).head; e >= 0; e = edge(e).next)
                 degree += edge(e).alive;
             os << degree << '\n';
         }
         os << "SCALARS on_path int 1\nLOOKUP_TABLE default\n";
         for (Index v = 0; v < count(); ++v)
-            os << int(on_path[static_cast<std::size_t>(v)].getValue()) << '\n';
+            os << Int(on_path[static_cast<Count>(v)].getValue()) << '\n';
         os << "CELL_DATA " << from.size() << "\nSCALARS weight float 1\nLOOKUP_TABLE default\n";
-        for (std::size_t i = 0; i < weights.size(); ++i)
+        for (Count i = 0; i < weights.size(); ++i)
             os << weights[i].getValue() << '\n';
         return os;
     }

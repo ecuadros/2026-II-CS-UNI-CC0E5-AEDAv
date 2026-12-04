@@ -6,7 +6,6 @@
 #include "../core/traversalops.h"
 #include <algorithm>
 #include <concepts>
-#include <cstddef>
 #include <functional>
 #include <initializer_list>
 #include <iterator>
@@ -19,7 +18,6 @@
 #include <string_view>
 #include <type_traits>
 #include <utility>
-#include <vector>
 
 /** Resultado de una operación sobre un nodo, que el nodo padre usa para reorganizarse. */
 enum class BPlusStatus { ok, overflow, underflow, duplicate, notfound };
@@ -63,6 +61,7 @@ public:
     using Node = typename Traits::Node;
     using Index = typename Traits::Index;
     using OwnedNode = std::unique_ptr<BPlusNode>;
+    template <typename E> using Storage = typename Traits::template Storage<E>;
     /** Puntero a nodo con la misma constancia que @p Self. */
     template <typename Self>
     using PtrFor = std::conditional_t<std::is_const_v<Self>, const BPlusNode*, BPlusNode*>;
@@ -77,8 +76,8 @@ public:
     static constexpr Index min_order = 3;
 
 private:
-    std::vector<Node> m_entries;
-    std::vector<OwnedNode> m_child;
+    Storage<Node> m_entries;
+    Storage<OwnedNode> m_child;
     Index m_capacity;
     Bool m_leaf;
     BPlusNode* m_next = nullptr;
@@ -232,9 +231,9 @@ public:
     /** Hoja anterior, o `nullptr`. */
     BPlusNode* prev() const { return m_prev; }
     /** Entrada @p i del nodo. */
-    template <typename Self> auto& entry(this Self& self, Index i) { return self.m_entries[static_cast<std::size_t>(i)]; }
+    template <typename Self> auto& entry(this Self& self, Index i) { return self.m_entries[static_cast<Count>(i)]; }
     /** Hijo @p i de un nodo interno. */
-    const BPlusNode* child(Index i) const { return m_child[static_cast<std::size_t>(i)].get(); }
+    const BPlusNode* child(Index i) const { return m_child[static_cast<Count>(i)].get(); }
 
     /** Primera hoja del subárbol. */
     template <typename Self> PtrFor<Self> first_leaf(this Self& self) {
@@ -374,8 +373,8 @@ public:
      * Comprueba las invariantes del subárbol: claves en orden estricto y dentro de `[low, high)`, mínimo y máximo de
      * claves, `size() + 1` hijos y todas las hojas a la misma profundidad.
      */
-    Bool check(const value_type* low, const value_type* high, Index depth, Index& leaf_depth, std::size_t& total,
-               std::size_t& leaves, Bool is_root) const {
+    Bool check(const value_type* low, const value_type* high, Index depth, Index& leaf_depth, Count& total,
+               Count& leaves, Bool is_root) const {
         Index n = size();
         if (n > m_capacity || (!is_root && n < min_keys())) return false;
         for (Index i = 0; i < n; ++i) {
@@ -387,7 +386,7 @@ public:
             if (!m_child.empty()) return false;
             if (leaf_depth < 0) leaf_depth = depth;
             if (leaf_depth != depth) return false;
-            total += static_cast<std::size_t>(n);
+            total += static_cast<Count>(n);
             ++leaves;
             return true;
         }
@@ -461,10 +460,11 @@ public:
     using BackwardIterator = typename Traits::BackwardIterator;
     using ConstForwardIterator = typename Traits::ConstForwardIterator;
     using ConstBackwardIterator = typename Traits::ConstBackwardIterator;
+    template <typename E> using Storage = typename Traits::template Storage<E>;
 
 private:
     Page m_root;
-    std::size_t m_size = 0;
+    Count m_size = 0;
     [[no_unique_address]] Compare m_comp;
 
     template <typename Self, Bool Reverse>
@@ -566,7 +566,7 @@ public:
     }
 
     /** Cantidad de elementos. */
-    [[nodiscard]] std::size_t size() const {
+    [[nodiscard]] Count size() const {
         std::lock_guard lock(this->m_mutex);
         return m_size;
     }
@@ -574,18 +574,18 @@ public:
     [[nodiscard]] Bool empty() const { return size() == 0; }
 
     /** Cantidad de niveles; 0 si está vacío. */
-    [[nodiscard]] std::size_t height() const {
+    [[nodiscard]] Count height() const {
         std::lock_guard lock(this->m_mutex);
-        return m_size ? static_cast<std::size_t>(m_root.height()) : 0;
+        return m_size ? static_cast<Count>(m_root.height()) : 0;
     }
 
     /** Máximo de claves por nodo. */
     Index order() const { return m_root.capacity(); }
 
     /** Cantidad de hojas, contadas siguiendo la cadena de enlaces. */
-    [[nodiscard]] std::size_t leaf_count() const {
+    [[nodiscard]] Count leaf_count() const {
         std::lock_guard lock(this->m_mutex);
-        std::size_t leaves = 0;
+        Count leaves = 0;
         for (const Page* leaf = m_root.first_leaf(); leaf; leaf = leaf->next())
             ++leaves;
         return leaves;
@@ -623,10 +623,10 @@ public:
      * Llama a @p func(nodo) con cada elemento de @p low a @p high (ambos incluidos), en orden, con el mutex tomado.
      * @return Cantidad de elementos visitados; 0 si @p low va después de @p high.
      */
-    template <typename Func> std::size_t range(const value_type& low, const value_type& high, Func&& func) const {
+    template <typename Func> Count range(const value_type& low, const value_type& high, Func&& func) const {
         std::lock_guard lock(this->m_mutex);
         if (m_comp(high, low)) return 0;
-        std::size_t visited = 0;
+        Count visited = 0;
         const ConstForwardIterator last = upper_bound(high), stop = end();
         for (auto it = lower_bound(low); it != last && it != stop; ++it, ++visited)
             func(*it);
@@ -651,9 +651,9 @@ public:
     [[nodiscard]] Bool validate() const {
         std::lock_guard lock(this->m_mutex);
         Index leaf_depth = -1;
-        std::size_t total = 0, leaves = 0;
+        Count total = 0, leaves = 0;
         if (!m_root.check(nullptr, nullptr, 0, leaf_depth, total, leaves, true) || total != m_size) return false;
-        std::size_t chain_leaves = 0, chain_entries = 0;
+        Count chain_leaves = 0, chain_entries = 0;
         const Page* before = nullptr;
         const value_type* last = nullptr;
         for (const Page* leaf = m_root.first_leaf(); leaf; before = leaf, leaf = leaf->next()) {
@@ -678,8 +678,8 @@ public:
         /** Nodo raíz. */
         Handle root() const { return &tree->m_root; }
         /** Hijos de @p page de izquierda a derecha; vacío en las hojas. */
-        std::vector<Handle> children(Handle page) const {
-            std::vector<Handle> kids;
+        Storage<Handle> children(Handle page) const {
+            Storage<Handle> kids;
             if (!page->is_leaf())
                 for (Index i = 0; i <= page->size(); ++i)
                     kids.push_back(page->child(i));

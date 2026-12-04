@@ -150,11 +150,102 @@ public:
         std::swap(m_capacity, other.m_capacity);
     }
 
+    /** Reserva espacio para al menos @p new_cap elementos sin cambiar el tamaño. */
+    void reserve(Count new_cap) { resize(new_cap); }
+
     /** Añade un elemento al final; si no hay espacio duplica la capacidad (10 la primera vez). */
     void push_back(const value_type& value) { push_back_impl(value); }
 
     /** Añade un elemento al final moviendo @p value. */
     void push_back(value_type&& value) { push_back_impl(std::move(value)); }
+
+    /** Construye y añade un elemento al final. */
+    template <typename... Args>
+    value_type& emplace_back(Args&&... args) {
+        push_back_impl(value_type(std::forward<Args>(args)...));
+        return m_data[m_size - 1];
+    }
+
+    /** Elimina el último elemento. @throws std::out_of_range si está vacío. */
+    void pop_back() {
+        if (m_size == 0) throw std::out_of_range("Array vacio");
+        m_data[--m_size] = value_type{};
+    }
+
+    /** Elimina todos los elementos manteniendo la capacidad reservada. */
+    void clear() {
+        for (Count i = 0; i < m_size; ++i)
+            m_data[i] = value_type{};
+        m_size = 0;
+    }
+
+    /** Inserta @p value antes de @p pos y devuelve un iterador al elemento insertado. */
+    ForwardIterator insert(ForwardIterator pos, value_type value) {
+        Count idx = static_cast<Count>(pos - begin());
+        if (m_size == m_capacity)
+            resize(m_capacity == 0 ? 10 : m_capacity * 2);
+        for (Count i = m_size; i > idx; --i)
+            m_data[i] = std::move(m_data[i - 1]);
+        m_data[idx] = std::move(value);
+        ++m_size;
+        return begin() + static_cast<Offset>(idx);
+    }
+
+    /** Inserta el rango `[first, last)` antes de @p pos. */
+    template <typename It>
+    ForwardIterator insert(ForwardIterator pos, It first, It last) {
+        Count idx = static_cast<Count>(pos - begin());
+        Count extra = static_cast<Count>(std::distance(first, last));
+        if (extra == 0) return begin() + static_cast<Offset>(idx);
+        if (m_size + extra > m_capacity) {
+            Count new_cap = m_capacity == 0 ? 10 : m_capacity;
+            while (new_cap < m_size + extra) new_cap *= 2;
+            resize(new_cap);
+        }
+        for (Count i = m_size; i > idx; --i)
+            m_data[i + extra - 1] = std::move(m_data[i - 1]);
+        Count cur = idx;
+        for (; first != last; ++first, ++cur)
+            m_data[cur] = *first;
+        m_size += extra;
+        return begin() + static_cast<Offset>(idx);
+    }
+
+    /** Elimina el elemento en @p pos y devuelve el iterador al siguiente. */
+    ForwardIterator erase(ForwardIterator pos) {
+        return erase(pos, pos + 1);
+    }
+
+    /** Elimina el rango `[first, last)` y devuelve el iterador al elemento que quedó en @p first. */
+    ForwardIterator erase(ForwardIterator first, ForwardIterator last) {
+        Count start = static_cast<Count>(first - begin());
+        Count stop = static_cast<Count>(last - begin());
+        if (stop <= start) return begin() + static_cast<Offset>(start);
+        Count removed = stop - start;
+        for (Count i = stop; i < m_size; ++i)
+            m_data[i - removed] = std::move(m_data[i]);
+        for (Count i = m_size - removed; i < m_size; ++i)
+            m_data[i] = value_type{};
+        m_size -= removed;
+        return begin() + static_cast<Offset>(start);
+    }
+
+    /** Reemplaza el contenido por los elementos de `[first, last)`. */
+    template <typename It>
+    void assign(It first, It last) {
+        clear();
+        Count n = static_cast<Count>(std::distance(first, last));
+        if (n > m_capacity) resize(n);
+        for (; first != last; ++first)
+            m_data[m_size++] = *first;
+    }
+
+    /**
+     * Devuelve el primer elemento.
+     * @throws std::out_of_range si el arreglo está vacío.
+     */
+    template <typename Self>
+    [[nodiscard]] auto& front(this Self& self) { return self.at(0); }
 
     /**
      * Devuelve el elemento en la posición @p index; constante si el arreglo lo es.

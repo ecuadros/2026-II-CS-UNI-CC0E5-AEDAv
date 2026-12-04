@@ -13,11 +13,11 @@ Rect<Real> RandomRect(std::mt19937& rng) {
 /** Busca ventanas y el vecino más cercano en el árbol R y lo compara con una búsqueda lineal. */
 template <typename Tree> void CheckRTreeQueries(const Tree& tree, const std::vector<std::pair<Rect<Real>, Ref>>& all,
                                                 std::mt19937& rng, const std::string& label) {
-    for (int q = 0; q < 150; ++q) {
+    for (Int q = 0; q < 150; ++q) {
         Rect<Real> window = RandomRect(rng);
         window.maxx += 80, window.maxy += 80;
         std::set<Ref> got, expected;
-        std::size_t found = tree.search(window, [&](const auto&, Ref ref) { got.insert(ref); });
+        Count found = tree.search(window, [&](const auto&, Ref ref) { got.insert(ref); });
         for (auto& [rect, ref] : all)
             if (rect.intersects(window)) expected.insert(ref);
         Expect(got == expected && found == expected.size(), "RTree: ventana incorrecta (" + label + ")");
@@ -31,7 +31,7 @@ template <typename Tree> void CheckRTreeQueries(const Tree& tree, const std::vec
 }
 
 /** Inserción, eliminación y consultas del árbol R contra una búsqueda lineal. */
-template <std::size_t Order> void TestRTreeRandom() {
+template <Count Order> void TestRTreeRandom() {
     RTreeOf<Real, Order> tree;
     std::vector<std::pair<Rect<Real>, Ref>> all;
     std::mt19937 rng(Order);
@@ -43,7 +43,7 @@ template <std::size_t Order> void TestRTreeRandom() {
     Expect(tree.validate() && tree.size() == 2000, "RTree: tamano tras insertar");
     CheckRTreeQueries(tree, all, rng, "orden " + std::to_string(Order));
     std::shuffle(all.begin(), all.end(), rng);
-    for (std::size_t i = 0; i < 1500; ++i) {
+    for (Count i = 0; i < 1500; ++i) {
         Expect(tree.remove(all.back().first, all.back().second), "RTree: no se pudo eliminar");
         all.pop_back();
         if (i % 150 == 0) Expect(tree.validate() && tree.size() == all.size(), "RTree: invariantes rotas al eliminar");
@@ -95,7 +95,7 @@ void TestRTreePersistence() {
     std::cout << "  " << tree.size() << " rectangulos (texto y archivo), vacio, copia y move OK\n";
 
     RTreeOf<Real, 4> keep{{{0, 0, 1, 1}, 1}};
-    for (const char* bad : {"", "RTREE", "RTREE 1", "RTREE 1\n(0 0 1 1,", "RTREE 1\n(5 5 1 1,3)", "RTREE 2\n(0 0 1 1,1)",
+    for (const Char* bad : {"", "RTREE", "RTREE 1", "RTREE 1\n(0 0 1 1,", "RTREE 1\n(5 5 1 1,3)", "RTREE 2\n(0 0 1 1,1)",
                             "TREE 0", "basura"}) {
         std::istringstream in(bad);
         in >> keep;
@@ -115,14 +115,14 @@ void TestRTreeRace() {
         for (Ref i = t; i < N; i += NThreads)
             tree.insert(RandomRect(rng), i);
     });
-    Expect(tree.size() == static_cast<std::size_t>(N) && tree.validate(), "RTree race: se perdieron inserciones");
-    Expect(tree.count({-1, -1, 2000, 2000}) == static_cast<std::size_t>(N), "RTree race: busqueda incompleta");
+    Expect(tree.size() == static_cast<Count>(N) && tree.validate(), "RTree race: se perdieron inserciones");
+    Expect(tree.count({-1, -1, 2000, 2000}) == static_cast<Count>(N), "RTree race: busqueda incompleta");
     std::cout << "  " << NThreads << " hilos insertan " << N << " rectangulos: ninguno perdido OK\n";
 
     std::atomic<Bool> stop{false};
-    std::atomic<std::size_t> searches{0};
+    std::atomic<Count> searches{0};
     std::vector<std::thread> readers;
-    for (int r = 0; r < 2; ++r)
+    for (Int r = 0; r < 2; ++r)
         readers.emplace_back([&, r] {
             std::mt19937 rng(100 + r);
             while (!stop) {
@@ -139,7 +139,7 @@ void TestRTreeRace() {
     stop = true;
     for (auto& th : readers)
         th.join();
-    Expect(tree.size() == static_cast<std::size_t>(N + NThreads * 400) && tree.validate(), "RTree race: estado final");
+    Expect(tree.size() == static_cast<Count>(N + NThreads * 400) && tree.validate(), "RTree race: estado final");
     std::cout << "  inserciones concurrentes con " << searches << " busquedas de lectura OK\n";
 }
 

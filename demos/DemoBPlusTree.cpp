@@ -24,7 +24,7 @@ void TestBPlusRange() {
                "B+: upper_bound incorrecto en " + std::to_string(probe));
     }
     std::vector<TX> got;
-    std::size_t visited = tree.range(100, 130, [&](const auto& node) { got.push_back(node.getValue()); });
+    Count visited = tree.range(100, 130, [&](const auto& node) { got.push_back(node.getValue()); });
     Expect(visited == 10 && got.front() == 102 && got.back() == 129 && std::is_sorted(got.begin(), got.end()),
            "B+: range(100,130) incorrecto");
     Expect(tree.range(5000, 6000, [](const auto&) {}) == 0 && tree.range(130, 100, [](const auto&) {}) == 0,
@@ -34,11 +34,11 @@ void TestBPlusRange() {
 }
 
 /** Inserta y elimina al azar comparando con un std::map y validando las invariantes cada cierto tiempo. */
-template <std::size_t Order> void TestBPlusRandom() {
+template <Count Order> void TestBPlusRandom() {
     BPlusTreeOf<TX, std::less<TX>, Order> tree;
     std::map<TX, Ref> model;
     std::mt19937 rng(Order);
-    for (int i = 0; i < 20000; ++i) {
+    for (Int i = 0; i < 20000; ++i) {
         TX key = rng() % 1500;
         if (rng() % 3) Expect(tree.insert(key, key * 2) == model.emplace(key, key * 2).second, "B+: insert difiere del modelo");
         else Expect(tree.remove(key) == (model.erase(key) > 0), "B+: remove difiere del modelo");
@@ -67,7 +67,7 @@ void TestBPlusPersistence() {
     BPlusTreeOf<TX, std::less<TX>, 5> big;
     for (TX k : {42}) small.insert(k, 7);
     std::mt19937 rng(5);
-    for (int i = 0; i < 3000; ++i)
+    for (Int i = 0; i < 3000; ++i)
         big.insert(static_cast<TX>(rng() % 100000) - 50000, i);
     auto roundTrip = [](const auto& tree, const std::string& label) {
         std::stringstream text;
@@ -97,7 +97,7 @@ void TestBPlusPersistence() {
 
     BPlusTreeOf<TX> keep{{1, 10}, {2, 20}};
     const auto before = Sorted(keep);
-    for (const char* bad : {"", "[", "[(1,2)", "[(1,2),]", "(1,2)", "[(a,b)]", "basura"}) {
+    for (const Char* bad : {"", "[", "[(1,2)", "[(1,2),]", "(1,2)", "[(a,b)]", "basura"}) {
         std::istringstream in(bad);
         in >> keep;
         Expect(in.fail() && Sorted(keep) == before, std::string("B+: texto invalido mal manejado: ") + bad);
@@ -114,11 +114,11 @@ void TestBPlusRace() {
         for (TX i = t; i < N; i += NThreads)
             tree.insert(i, i);
     });
-    Expect(tree.size() == static_cast<std::size_t>(N) && tree.validate(), "B+ race: se perdieron inserciones");
+    Expect(tree.size() == static_cast<Count>(N) && tree.validate(), "B+ race: se perdieron inserciones");
     std::cout << "  " << NThreads << " hilos insertan " << N << " claves disjuntas: ninguna perdida OK\n";
 
     BPlusTreeOf<TX> unique;
-    std::atomic<int> winners{0};
+    std::atomic<Int> winners{0};
     RunThreads(NThreads, [&](Int) {
         for (TX i = 0; i < 10000; ++i)
             if (unique.insert(i, i)) ++winners;
@@ -131,9 +131,9 @@ void TestBPlusRace() {
     for (TX i = 0; i < M; ++i)
         mixed.insert(i, i);
     std::atomic<Bool> stop{false};
-    std::atomic<std::size_t> reads{0};
+    std::atomic<Count> reads{0};
     std::vector<std::thread> readers;
-    for (int r = 0; r < 2; ++r)
+    for (Int r = 0; r < 2; ++r)
         readers.emplace_back([&] {
             while (!stop) {
                 TX previous = std::numeric_limits<TX>::min();
@@ -153,7 +153,7 @@ void TestBPlusRace() {
     stop = true;
     for (auto& th : readers)
         th.join();
-    Expect(mixed.validate() && mixed.size() == static_cast<std::size_t>(M), "B+ race: estado final incorrecto");
+    Expect(mixed.validate() && mixed.size() == static_cast<Count>(M), "B+ race: estado final incorrecto");
     for (TX i = 0; i < M; ++i)
         Expect(mixed.contains(i) == (i % 2 == 1), "B+ race: contenido final incorrecto");
     std::cout << "  insert/remove concurrentes con " << reads << " recorridos de lectura OK\n";

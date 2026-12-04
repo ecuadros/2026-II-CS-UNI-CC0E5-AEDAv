@@ -6,7 +6,6 @@
 #include "../core/traversalops.h"
 #include <algorithm>
 #include <concepts>
-#include <cstddef>
 #include <fstream>
 #include <initializer_list>
 #include <istream>
@@ -20,7 +19,6 @@
 #include <string_view>
 #include <type_traits>
 #include <utility>
-#include <vector>
 
 /**
  * Rectángulo del plano con lados paralelos a los ejes; los bordes cuentan como parte del rectángulo.
@@ -94,6 +92,7 @@ public:
     using Node = typename Traits::Node;
     using Index = typename Traits::Index;
     using OwnedNode = std::unique_ptr<RTreeNode>;
+    template <typename E> using Storage = typename Traits::template Storage<E>;
 
     /** Entrada de un nodo: en una hoja guarda `ref`; en un interno, `child`. */
     struct Entry {
@@ -106,17 +105,17 @@ public:
     static constexpr Index min_order = 4;
 
 private:
-    std::vector<Entry> m_entries;
+    Storage<Entry> m_entries;
     Index m_capacity;
     Bool m_leaf;
 
     Index min_fill() const { return m_capacity / 2; }
 
     /** Hijo cuyo rectángulo menos crece al incluir @p rect; en empate, el de menor área. */
-    std::size_t choose(const value_type& rect) const {
-        std::size_t best = 0;
+    Count choose(const value_type& rect) const {
+        Count best = 0;
         Coord best_growth{}, best_area{};
-        for (std::size_t i = 0; i < m_entries.size(); ++i) {
+        for (Count i = 0; i < m_entries.size(); ++i) {
             Coord growth = m_entries[i].rect.enlargement(rect), area = m_entries[i].rect.area();
             if (i == 0 || growth < best_growth || (growth == best_growth && area < best_area)) {
                 best = i;
@@ -129,12 +128,12 @@ private:
 
     /** Divide este nodo desbordado con el método cuadrático de Guttman; devuelve el nodo nuevo. */
     OwnedNode split() {
-        std::vector<Entry> all = std::move(m_entries);
+        Storage<Entry> all = std::move(m_entries);
         m_entries.clear();
-        std::size_t seed_a = 0, seed_b = 1;
+        Count seed_a = 0, seed_b = 1;
         Coord worst = std::numeric_limits<Coord>::lowest();
-        for (std::size_t i = 0; i < all.size(); ++i)
-            for (std::size_t j = i + 1; j < all.size(); ++j) {
+        for (Count i = 0; i < all.size(); ++i)
+            for (Count j = i + 1; j < all.size(); ++j) {
                 Coord waste = all[i].rect.united(all[j].rect).area() - all[i].rect.area() - all[j].rect.area();
                 if (waste > worst) {
                     worst = waste;
@@ -143,17 +142,17 @@ private:
                 }
             }
         auto sibling = std::make_unique<RTreeNode>(m_capacity, m_leaf);
-        std::vector<Entry>& group_a = m_entries;
-        std::vector<Entry>& group_b = sibling->m_entries;
+        Storage<Entry>& group_a = m_entries;
+        Storage<Entry>& group_b = sibling->m_entries;
         value_type box_a = all[seed_a].rect, box_b = all[seed_b].rect;
         group_a.push_back(std::move(all[seed_a]));
         group_b.push_back(std::move(all[seed_b]));
-        std::vector<std::size_t> rest;
-        for (std::size_t i = 0; i < all.size(); ++i)
+        Storage<Count> rest;
+        for (Count i = 0; i < all.size(); ++i)
             if (i != seed_a && i != seed_b) rest.push_back(i);
-        const auto need = static_cast<std::size_t>(min_fill());
-        for (std::size_t p = 0; p < rest.size(); ++p) {
-            std::size_t left = rest.size() - p, i = rest[p];
+        const Count need = static_cast<Count>(min_fill());
+        for (Count p = 0; p < rest.size(); ++p) {
+            Count left = rest.size() - p, i = rest[p];
             Bool to_a;
             if (group_a.size() + left == need) to_a = true;
             else if (group_b.size() + left == need) to_a = false;
@@ -170,7 +169,7 @@ private:
     }
 
     /** Mueve a @p out todas las entradas de hoja del subárbol. */
-    void collect(std::vector<Entry>& out) {
+    void collect(Storage<Entry>& out) {
         if (m_leaf) {
             for (auto& entry : m_entries)
                 out.push_back(std::move(entry));
@@ -200,7 +199,7 @@ public:
     /** Máximo de entradas. */
     Index capacity() const { return m_capacity; }
     /** Entrada @p i. */
-    const Entry& entry(Index i) const { return m_entries[static_cast<std::size_t>(i)]; }
+    const Entry& entry(Index i) const { return m_entries[static_cast<Count>(i)]; }
 
     /** Niveles desde este nodo hasta las hojas. */
     Index height() const {
@@ -223,7 +222,7 @@ public:
         if (m_leaf) {
             m_entries.push_back({rect, ref, nullptr});
         } else {
-            std::size_t i = choose(rect);
+            Count i = choose(rect);
             OwnedNode sibling = m_entries[i].child->insert(rect, ref);
             m_entries[i].rect = m_entries[i].child->mbr();
             if (sibling) {
@@ -251,7 +250,7 @@ public:
      * se acumulan en @p orphans para reinsertarlas.
      * @return `false` si no existía.
      */
-    Bool remove(const value_type& rect, const ref_type& ref, std::vector<Entry>& orphans) {
+    Bool remove(const value_type& rect, const ref_type& ref, Storage<Entry>& orphans) {
         if (m_leaf) {
             auto it = std::find_if(m_entries.begin(), m_entries.end(),
                                    [&](const Entry& e) { return e.rect == rect && e.ref == ref; });
@@ -259,12 +258,12 @@ public:
             m_entries.erase(it);
             return true;
         }
-        for (std::size_t i = 0; i < m_entries.size(); ++i) {
+        for (Count i = 0; i < m_entries.size(); ++i) {
             if (!m_entries[i].rect.contains(rect) || !m_entries[i].child->remove(rect, ref, orphans)) continue;
             RTreeNode& child = *m_entries[i].child;
             if (child.size() < min_fill()) {
                 child.collect(orphans);
-                m_entries.erase(m_entries.begin() + static_cast<std::ptrdiff_t>(i));
+                m_entries.erase(m_entries.begin() + static_cast<Offset>(i));
             } else {
                 m_entries[i].rect = child.mbr();
             }
@@ -284,8 +283,8 @@ public:
     }
 
     /** Llama a @p f(rect, ref) por cada entrada de hoja que toca @p window; devuelve cuántas son. */
-    template <typename Func> std::size_t search(const value_type& window, Func& f) const {
-        std::size_t found = 0;
+    template <typename Func> Count search(const value_type& window, Func& f) const {
+        Count found = 0;
         for (const Entry& e : m_entries) {
             if (!e.rect.intersects(window)) continue;
             if (m_leaf) {
@@ -318,8 +317,8 @@ public:
             }
             return;
         }
-        std::vector<std::pair<Coord, std::size_t>> order;
-        for (std::size_t i = 0; i < m_entries.size(); ++i)
+        Storage<std::pair<Coord, Count>> order;
+        for (Count i = 0; i < m_entries.size(); ++i)
             order.emplace_back(m_entries[i].rect.distance2(x, y), i);
         std::sort(order.begin(), order.end());
         for (auto [d, i] : order) {
@@ -329,7 +328,7 @@ public:
     }
 
     /** Agrega a @p out cada rectángulo del subárbol con su nivel: 0 para las entradas, 1 para una hoja, y así hacia la raíz. */
-    void levels(std::vector<std::pair<value_type, Index>>& out) const {
+    void levels(Storage<std::pair<value_type, Index>>& out) const {
         if (m_entries.empty()) return;
         out.emplace_back(mbr(), height());
         for (const Entry& e : m_entries) {
@@ -355,7 +354,7 @@ public:
      * Comprueba las invariantes del subárbol: rectángulos válidos, mínimo y máximo de entradas, raíz interna con al
      * menos dos hijos, cada rectángulo interno igual al que envuelve a su hijo y hojas a la misma profundidad.
      */
-    Bool check(Index depth, Index& leaf_depth, std::size_t& total, Bool is_root) const {
+    Bool check(Index depth, Index& leaf_depth, Count& total, Bool is_root) const {
         Index n = size();
         if (n > m_capacity || (!is_root && n < min_fill()) || (is_root && !m_leaf && n < 2)) return false;
         for (const Entry& e : m_entries)
@@ -388,10 +387,11 @@ public:
     using Page = typename Traits::Page;
     using Node = typename Traits::Node;
     using Index = typename Traits::Index;
+    template <typename E> using Storage = typename Traits::template Storage<E>;
 
 private:
     Page m_root;
-    std::size_t m_size = 0;
+    Count m_size = 0;
 
     static Index checked_order(Index order) {
         if (order < Page::min_order)
@@ -457,7 +457,7 @@ public:
      */
     Bool remove(const value_type& rect, const ref_type& ref) {
         std::lock_guard lock(this->m_mutex);
-        std::vector<typename Page::Entry> orphans;
+        Storage<typename Page::Entry> orphans;
         if (!m_root.remove(rect, ref, orphans)) return false;
         --m_size;
         m_root.condense_root();
@@ -471,13 +471,13 @@ public:
      * Llama a @p func(rect, ref) por cada entrada que toca @p window, con el mutex tomado.
      * @return Cantidad de entradas encontradas.
      */
-    template <typename Func> std::size_t search(const value_type& window, Func&& func) const {
+    template <typename Func> Count search(const value_type& window, Func&& func) const {
         std::lock_guard lock(this->m_mutex);
         return m_size ? m_root.search(window, func) : 0;
     }
 
     /** Cantidad de entradas que tocan @p window. */
-    [[nodiscard]] std::size_t count(const value_type& window) const {
+    [[nodiscard]] Count count(const value_type& window) const {
         return search(window, [](const value_type&, const ref_type&) {});
     }
 
@@ -512,16 +512,16 @@ public:
     }
 
     /** Cantidad de entradas. */
-    [[nodiscard]] std::size_t size() const {
+    [[nodiscard]] Count size() const {
         std::lock_guard lock(this->m_mutex);
         return m_size;
     }
     /** Indica si no hay entradas. */
     [[nodiscard]] Bool empty() const { return size() == 0; }
     /** Cantidad de niveles; 0 si está vacío. */
-    [[nodiscard]] std::size_t height() const {
+    [[nodiscard]] Count height() const {
         std::lock_guard lock(this->m_mutex);
-        return m_size ? static_cast<std::size_t>(m_root.height()) : 0;
+        return m_size ? static_cast<Count>(m_root.height()) : 0;
     }
     /** Máximo de entradas por nodo. */
     Index order() const { return m_root.capacity(); }
@@ -530,7 +530,7 @@ public:
     [[nodiscard]] Bool validate() const {
         std::lock_guard lock(this->m_mutex);
         Index leaf_depth = -1;
-        std::size_t total = 0;
+        Count total = 0;
         return m_root.check(0, leaf_depth, total, true) && total == m_size;
     }
 
@@ -546,13 +546,13 @@ public:
     /** Lee el formato de `write_stream`; si el texto es inválido deja el stream en fallo y el árbol sin cambios. */
     std::istream& read_stream(std::istream& is) {
         std::string tag;
-        std::size_t n = 0;
+        Count n = 0;
         if (!(is >> tag >> n) || tag != "RTREE") {
             is.setstate(std::ios::failbit);
             return is;
         }
         RTree loaded(order());
-        for (std::size_t i = 0; i < n; ++i) {
+        for (Count i = 0; i < n; ++i) {
             Node node;
             if (!(is >> node) || !node.getValue().valid()) {
                 is.setstate(std::ios::failbit);
@@ -569,12 +569,12 @@ public:
      * (0 las entradas, 1 las hojas, y así hacia la raíz). Cada nivel se dibuja @p gap más arriba en z.
      */
     std::ostream& write_vtk(std::ostream& os, coord_type gap = 1) const {
-        std::vector<std::pair<value_type, Index>> boxes;
+        Storage<std::pair<value_type, Index>> boxes;
         {
             std::lock_guard lock(this->m_mutex);
             if (m_size) m_root.levels(boxes);
         }
-        const std::size_t n = boxes.size();
+        const Count n = boxes.size();
         os << "# vtk DataFile Version 3.0\nRTree\nASCII\nDATASET POLYDATA\nPOINTS " << 4 * n << " float\n";
         for (const auto& [r, level] : boxes) {
             coord_type z = static_cast<coord_type>(level) * gap;
@@ -584,7 +584,7 @@ public:
                << r.minx << ' ' << r.maxy << ' ' << z << '\n';
         }
         os << "POLYGONS " << n << ' ' << 5 * n << '\n';
-        for (std::size_t i = 0; i < n; ++i)
+        for (Count i = 0; i < n; ++i)
             os << "4 " << 4 * i << ' ' << 4 * i + 1 << ' ' << 4 * i + 2 << ' ' << 4 * i + 3 << '\n';
         os << "CELL_DATA " << n << "\nSCALARS level int 1\nLOOKUP_TABLE default\n";
         for (const auto& box : boxes)
@@ -610,8 +610,8 @@ public:
         /** Nodo raíz. */
         Handle root() const { return &tree->m_root; }
         /** Hijos de @p page de izquierda a derecha; vacío en las hojas. */
-        std::vector<Handle> children(Handle page) const {
-            std::vector<Handle> kids;
+        Storage<Handle> children(Handle page) const {
+            Storage<Handle> kids;
             if (!page->is_leaf())
                 for (Index i = 0; i < page->size(); ++i)
                     kids.push_back(page->entry(i).child.get());

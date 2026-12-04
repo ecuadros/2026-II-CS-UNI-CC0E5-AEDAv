@@ -310,14 +310,15 @@ template <typename Node, Bool Reverse> class BPlusIterator;
  * @tparam Order Máximo de claves por nodo; al menos 3.
  * @tparam R Tipo de la referencia guardada junto a cada clave.
  */
-template <typename T, typename Comparator = std::less<T>, std::size_t Order = 4, typename R = Ref>
+template <typename T, typename Comparator = std::less<T>, Count Order = 4, typename R = Ref>
     requires ComparatorFor<Comparator, T> && (Order >= 3)
 struct BPlusTreeTraits {
     using value_type = T;
     using ref_type = R;
     using Compare = Comparator;
     using Node = GeneralNode<T, R>;
-    using Index = std::ptrdiff_t;
+    using Index = Offset;
+    template <typename E> using Storage = Array<ArrayTraits<E>>;
     using Page = BPlusNode<BPlusTreeTraits>;
     using ForwardIterator = BPlusIterator<Page, false>;
     using BackwardIterator = BPlusIterator<Page, true>;
@@ -393,7 +394,7 @@ struct GraphTraits {
     using vertex_type = V;
     using weight_type = W;
     using Compare = Comparator;
-    using Index = std::ptrdiff_t;
+    using Index = Offset;
     /** Vértice: su clave, su posición en el espacio y la primera y última arista que salen de él. */
     struct Vertex {
         V key{};
@@ -422,16 +423,16 @@ template <typename Traits> class RTreeNode;
  * @tparam Order Máximo de entradas por nodo; al menos 4.
  * @tparam R Tipo de la referencia guardada junto a cada rectángulo.
  */
-template <typename Coordinate = Real, std::size_t Order = 4, typename R = Ref>
+template <typename Coordinate = Real, Count Order = 4, typename R = Ref>
     requires std::is_arithmetic_v<Coordinate> && (Order >= 4)
 struct RTreeTraits {
     using coord_type = Coordinate;
     using value_type = Rect<Coordinate>;
     using ref_type = R;
     using Node = GeneralNode<value_type, R>;
-    using Index = std::ptrdiff_t;
+    using Index = Offset;
+    template <typename E> using Storage = Array<ArrayTraits<E>>;
     using Page = RTreeNode<RTreeTraits>;
-    template <typename U> using Sequence = Vector<VectorTraits<U>>;
     static constexpr Index order = Order;
 };
 
