@@ -4,12 +4,14 @@
 #include "../../types.h"
 
 #include <algorithm>
+#include <cmath>
 #include <csignal>
 #include <cstdlib>
 #include <deque>
 #include <exception>
 #include <iostream>
 #include <memory>
+#include <numbers>
 #include <optional>
 #include <sstream>
 #include <string>
@@ -257,6 +259,26 @@ std::optional<Int> parse_int(const std::string& s) {
     } catch (const std::exception&) {
     }
     return std::nullopt;
+}
+
+std::optional<Real> parse_real(const std::string& s) {
+    try {
+        std::size_t pos = 0;
+        Real v = std::stod(s, &pos);
+        while (pos < s.size() && s[pos] == ' ')
+            ++pos;
+        if (pos == s.size()) return v;
+    } catch (const std::exception&) {
+    }
+    return std::nullopt;
+}
+
+std::vector<std::string> split_tokens(const std::string& s) {
+    std::istringstream is(s);
+    std::vector<std::string> out;
+    for (std::string tok; is >> tok;)
+        out.push_back(std::move(tok));
+    return out;
 }
 
 std::string col_name(Int col) {
@@ -554,6 +576,445 @@ private:
     TreeType m_tree;
 };
 
+class BPlusTreeTab final : public ContainerTab {
+public:
+    BPlusTreeTab()
+        : ContainerTab("BPlusTree", "Árbol B+: claves en hojas enlazadas en orden; los nodos internos solo guían la búsqueda.",
+                       "Nodos: claves separadas por '|'. Las hojas enlazan en orden para consultas de rango.") {
+        for (Int v : {10, 20, 30, 40, 50, 60, 70, 80, 90})
+            m_tree.insert(v, m_next_ref++);
+    }
+    std::string summary() const override { return std::to_string(m_tree.size()) + " claves"; }
+    std::vector<Action> actions() const override {
+        return {{'a', "Insertar", "Valor a insertar (entero)"},
+                {'d', "Eliminar", "Valor a eliminar (entero)"},
+                {'f', "Buscar", "Valor a buscar (entero)"},
+                {'r', "Buscar rango", "Rango min max (ej. 20 60)"},
+                {'c', "Vaciar", ""}};
+    }
+    Msg run(Char k, const std::string& in) override {
+        if (k == 'c') {
+            m_tree.clear();
+            return {"clear()"};
+        }
+        if (k == 'r') {
+            auto toks = split_tokens(in);
+            if (toks.size() != 2) return {"formato esperado: min max (ej. 20 60)", false};
+            auto lo = parse_int(toks[0]), hi = parse_int(toks[1]);
+            if (!lo || !hi) return bad_int;
+            std::string found;
+            Count n = m_tree.range(*lo, *hi, [&](const auto& node) {
+                if (!found.empty()) found += ", ";
+                found += std::to_string(node.getValue());
+            });
+            std::string hdr = "rango [" + std::to_string(*lo) + ", " + std::to_string(*hi) + "]: ";
+            return n ? Msg{hdr + found + " (" + std::to_string(n) + ")"} : Msg{hdr + "sin resultados", false};
+        }
+        auto v = parse_int(in);
+        if (!v) return bad_int;
+        auto n = std::to_string(*v);
+        if (k == 'a') return m_tree.insert(*v, m_next_ref++) ? Msg{"insert(" + n + ")"} : Msg{n + " ya está en el árbol", false};
+        if (k == 'd') return m_tree.remove(*v) ? Msg{"remove(" + n + ")"} : Msg{n + " no está en el árbol", false};
+        if (k == 'f') return m_tree.contains(*v) ? Msg{n + " encontrado"} : Msg{n + " no encontrado", false};
+        return {};
+    }
+    void render(Screen& s, Rect a) const override {
+        if (m_tree.empty()) return empty_hint(s, a);
+        Int x = a.x + s.text(a.x, a.y, "Hojas (" + std::to_string(m_tree.leaf_count()) + "): ", color::dim, a.w);
+        Bool first = true;
+        for (auto it = m_tree.begin(); it != m_tree.end() && x < a.x + a.w; ++it) {
+            if (!first) x += s.text(x, a.y, " → ", color::frame, a.x + a.w - x);
+            x += s.text(x, a.y, std::to_string((*it).getValue()), color::value, a.x + a.w - x);
+            first = false;
+        }
+        draw_tree(s, {a.x, a.y + 2, a.w, a.h - 2}, m_tree.tree_view(), m_sx, m_sy);
+    }
+
+private:
+    BPlusTreeOf<Int> m_tree;
+};
+
+class RTreeTab final : public ContainerTab {
+public:
+    using RBox = ::Rect<Real>;
+
+    RTreeTab()
+        : ContainerTab("RTree", "Árbol R: índice espacial de rectángulos (MBR); busca por ventana y vecino más cercano.",
+                       "Nodos: [minx miny maxx maxy] y, en hojas, los ids de sus rectángulos.") {
+        const RBox shapes[] = {{0, 0, 2, 2}, {1, 1, 3, 3}, {5, 5, 7, 7}, {7, 1, 9, 3}, {2, 6, 4, 8}, {8, 7, 10, 9}};
+        for (const auto& box : shapes) {
+            Ref id = m_next_ref++;
+            m_tree.insert(box, id);
+            m_entries.emplace_back(id, box);
+        }
+    }
+    std::string summary() const override { return std::to_string(m_tree.size()) + " rect"; }
+    std::vector<Action> actions() const override {
+        return {{'a', "Insertar rectángulo", "minx miny maxx maxy (ej. 2 2 5 4)"},
+                {'d', "Eliminar por id", "Id del rectángulo a eliminar (ej. 1)"},
+                {'s', "Buscar ventana", "Ventana minx miny maxx maxy (ej. 0 0 4 4)"},
+                {'n', "Más cercano a (x,y)", "Punto x y (ej. 5 5)"},
+                {'c', "Vaciar", ""}};
+    }
+    Msg run(Char k, const std::string& in) override {
+        if (k == 'c') {
+            m_tree.clear();
+            m_entries.clear();
+            return {"clear()"};
+        }
+        if (k == 'a' || k == 's') {
+            auto toks = split_tokens(in);
+            if (toks.size() != 4) return {"formato esperado: minx miny maxx maxy (ej. 0 0 4 4)", false};
+            auto x1 = parse_real(toks[0]), y1 = parse_real(toks[1]), x2 = parse_real(toks[2]), y2 = parse_real(toks[3]);
+            if (!x1 || !y1 || !x2 || !y2) return {"coordenadas numéricas inválidas", false};
+            RBox box{*x1, *y1, *x2, *y2};
+            if (!box.valid()) return {"rectángulo invertido (min debe ser <= max)", false};
+            if (k == 'a') {
+                Ref id = m_next_ref++;
+                m_tree.insert(box, id);
+                m_entries.emplace_back(id, box);
+                return {"insert id=" + std::to_string(id) + " [" + to_str(box) + "]"};
+            }
+            std::string found;
+            Count n = m_tree.search(box, [&](const RBox&, Ref ref) {
+                if (!found.empty()) found += ", ";
+                found += std::to_string(ref);
+            });
+            std::string hdr = "ventana [" + to_str(box) + "]: ";
+            return n ? Msg{hdr + "ids " + found + " (" + std::to_string(n) + ")"} : Msg{hdr + "sin coincidencias", false};
+        }
+        if (k == 'd') {
+            auto id = parse_int(in);
+            if (!id) return bad_int;
+            auto it = std::find_if(m_entries.begin(), m_entries.end(),
+                                   [&](const auto& e) { return e.first == static_cast<Ref>(*id); });
+            if (it == m_entries.end()) return {"no existe id " + std::to_string(*id), false};
+            m_tree.remove(it->second, it->first);
+            m_entries.erase(it);
+            return {"remove id=" + std::to_string(*id)};
+        }
+        if (k == 'n') {
+            auto toks = split_tokens(in);
+            if (toks.size() != 2) return {"formato esperado: x y (ej. 5 5)", false};
+            auto x = parse_real(toks[0]), y = parse_real(toks[1]);
+            if (!x || !y) return {"coordenadas numéricas inválidas", false};
+            auto res = m_tree.nearest(*x, *y);
+            if (!res) return {"el árbol está vacío", false};
+            return {"más cercano a (" + to_str(*x) + ", " + to_str(*y) + "): id=" + std::to_string(res->getRef()) + " [" +
+                    to_str(res->getValue()) + "]"};
+        }
+        return {};
+    }
+    void render(Screen& s, Rect a) const override {
+        if (m_tree.empty()) return empty_hint(s, a);
+        Int x = a.x + s.text(a.x, a.y, "MBR: ", color::dim, a.w);
+        x += s.text(x, a.y, "[" + to_str(m_tree.bounds()) + "]", color::accent, a.x + a.w - x);
+        x += s.text(x, a.y, "   altura: ", color::dim, a.x + a.w - x);
+        s.text(x, a.y, std::to_string(m_tree.height()), color::value, a.x + a.w - x);
+
+        x = a.x + s.text(a.x, a.y + 1, "Entradas: ", color::dim, a.w);
+        for (const auto& [id, box] : m_entries) {
+            if (x >= a.x + a.w) break;
+            x += s.text(x, a.y + 1, std::to_string(id) + ":[" + to_str(box) + "]  ", color::value, a.x + a.w - x);
+        }
+        draw_tree(s, {a.x, a.y + 3, a.w, a.h - 3}, m_tree.tree_view(), m_sx, m_sy);
+    }
+
+private:
+    RTreeOf<Real, 4> m_tree;
+    std::vector<std::pair<Ref, RBox>> m_entries;
+};
+
+class GraphTab final : public ContainerTab {
+public:
+    GraphTab()
+        : ContainerTab("Graph", "Grafo ponderado con posiciones 2D: recorridos BFS/DFS y camino mínimo (A* / Dijkstra).",
+                       "Mapa: vértices en su (x,y), aristas con su peso, flecha si es dirigida. Debajo, la adyacencia.") {
+        for (const auto& [k, x, y] : {std::tuple<const Char*, Real, Real>{"A", 0, 0}, {"B", 2, 0}, {"C", 1, 2},
+                                      {"D", 4, 1}, {"E", 5, 3}, {"F", 6, 0}})
+            add_v(k, x, y);
+        for (const auto& [u, v, w] : {std::tuple<const Char*, const Char*, Real>{"A", "B", 2}, {"A", "C", 2.5},
+                                      {"B", "D", 2.5}, {"C", "D", 3.2}, {"D", "E", 2.2}, {"B", "F", 4}})
+            m_graph.add_edge(u, v, w);
+    }
+    std::string summary() const override {
+        return std::to_string(m_graph.vertex_count()) + "V · " + std::to_string(m_graph.edge_count()) + "A";
+    }
+    std::vector<Action> actions() const override {
+        return {{'v', "Agregar vértice", "nombre [x y] (ej. G 3 4)"},
+                {'a', "Agregar arista", "origen destino [peso] [d] (ej. A D 3)"},
+                {'d', "Quitar arista", "origen destino [d] (ej. A B)"},
+                {'b', "BFS desde vértice", "Vértice inicial (ej. A)"},
+                {'f', "DFS desde vértice", "Vértice inicial (ej. A)"},
+                {'p', "Camino mínimo (A*)", "origen destino (ej. A E)"},
+                {'c', "Vaciar", ""}};
+    }
+    Msg run(Char k, const std::string& in) override {
+        if (k == 'c') {
+            m_graph.clear();
+            m_vertices.clear();
+            m_highlight.clear();
+            m_is_path = false;
+            m_last_info.clear();
+            return {"clear()"};
+        }
+        auto toks = split_tokens(in);
+        if (k == 'v') {
+            if (toks.empty() || toks.size() == 2 || toks.size() > 3)
+                return {"formato esperado: nombre [x y] (ej. G 3 4)", false};
+            Real x = 0, y = 0;
+            if (toks.size() == 3) {
+                auto px = parse_real(toks[1]), py = parse_real(toks[2]);
+                if (!px || !py) return {"coordenadas numéricas inválidas", false};
+                x = *px;
+                y = *py;
+            }
+            add_v(toks[0], x, y);
+            return {"add_vertex(" + toks[0] + ", " + to_str(x) + ", " + to_str(y) + ")"};
+        }
+        if (k == 'a') {
+            if (toks.size() < 2 || toks.size() > 4) return {"formato esperado: origen destino [peso] [d]", false};
+            Real w = 1;
+            Bool directed = false;
+            if (toks.size() >= 3) {
+                if (toks[2] == "d" || toks[2] == "D") {
+                    directed = true;
+                } else {
+                    auto pw = parse_real(toks[2]);
+                    if (!pw) return {"peso numérico inválido", false};
+                    w = *pw;
+                }
+            }
+            if (toks.size() == 4) {
+                if (toks[3] != "d" && toks[3] != "D") return {"usa 'd' al final para arista dirigida", false};
+                directed = true;
+            }
+            m_graph.add_edge(toks[0], toks[1], w, directed);
+            m_highlight.clear();
+            m_is_path = false;
+            m_last_info.clear();
+            return {toks[0] + (directed ? " → " : " — ") + toks[1] + " (peso " + to_str(w) + ")"};
+        }
+        if (k == 'd') {
+            if (toks.size() < 2 || toks.size() > 3) return {"formato esperado: origen destino [d]", false};
+            Bool directed = toks.size() == 3 && (toks[2] == "d" || toks[2] == "D");
+            if (toks.size() == 3 && !directed) return {"usa 'd' al final para quitar solo dirigida", false};
+            Bool ok = m_graph.remove_edge(toks[0], toks[1], directed);
+            m_highlight.clear();
+            m_is_path = false;
+            m_last_info.clear();
+            return ok ? Msg{"arista eliminada"} : Msg{"no existía la arista", false};
+        }
+        if (k == 'b' || k == 'f') {
+            if (toks.size() != 1) return {"ingresa un único vértice inicial (ej. A)", false};
+            if (!m_graph.has_vertex(toks[0])) return {"no existe el vértice '" + toks[0] + "'", false};
+            m_highlight.clear();
+            m_is_path = false;
+            auto visit = [&](const std::string& v) { m_highlight.push_back(v); };
+            if (k == 'b') m_graph.bfs(toks[0], visit);
+            else m_graph.dfs(toks[0], visit);
+            std::string seq;
+            for (std::size_t i = 0; i < m_highlight.size(); ++i)
+                seq += (i ? " → " : "") + m_highlight[i];
+            m_last_info = std::string(k == 'b' ? "BFS(" : "DFS(") + toks[0] + "): " + seq;
+            return {m_last_info};
+        }
+        if (k == 'p') {
+            if (toks.size() != 2) return {"formato esperado: origen destino (ej. A E)", false};
+            if (!m_graph.has_vertex(toks[0]) || !m_graph.has_vertex(toks[1]))
+                return {"vértice origen o destino no existe", false};
+            auto path = m_graph.shortest_path(toks[0], toks[1]);
+            m_highlight.clear();
+            m_is_path = path.found;
+            if (!path.found) {
+                m_last_info = "Sin camino de " + toks[0] + " a " + toks[1];
+                return {m_last_info, false};
+            }
+            std::string seq;
+            for (Count i = 0; i < path.vertices.size(); ++i) {
+                const auto& v = path.vertices[i].getValue();
+                m_highlight.push_back(v);
+                seq += (i ? " → " : "") + v;
+            }
+            m_last_info = "A* " + seq + "  [costo " + to_str(path.cost) + "]";
+            return {m_last_info};
+        }
+        return {};
+    }
+    void render(Screen& s, Rect a) const override {
+        if (m_graph.empty()) return empty_hint(s, a);
+        Int top = a.y;
+        if (!m_last_info.empty()) {
+            s.text(a.x, top, m_last_info, color::accent, a.w);
+            top += 2;
+        }
+        Int left = a.y + a.h - top;
+        Int table_h = static_cast<Int>(m_vertices.size()) + 3;
+        Int map_h = std::clamp(left - table_h, std::min(left, 8), left);
+        draw_map(s, {a.x, top, a.w, map_h});
+        if (left - map_h > 1) draw_table(s, {a.x, top + map_h + 1, a.w, left - map_h - 1});
+    }
+
+private:
+    Bool highlighted(const std::string& key) const {
+        return std::find(m_highlight.begin(), m_highlight.end(), key) != m_highlight.end();
+    }
+
+    /** Indica si `a → b` es un tramo consecutivo del último camino de A*. */
+    Bool on_path(const std::string& a, const std::string& b) const {
+        if (!m_is_path) return false;
+        for (std::size_t i = 0; i + 1 < m_highlight.size(); ++i)
+            if ((m_highlight[i] == a && m_highlight[i + 1] == b) || (m_highlight[i] == b && m_highlight[i + 1] == a))
+                return true;
+        return false;
+    }
+
+    /** Dibuja el grafo en el plano: aristas en Braille (2×4 puntos por celda), pesos, flechas y vértices encima. */
+    void draw_map(Screen& s, Rect m) const {
+        if (m.w < 4 || m.h < 3) return;
+        Int kw = 1;
+        Real minx = m_vertices.front().x, maxx = minx, miny = m_vertices.front().y, maxy = miny;
+        for (const auto& v : m_vertices) {
+            kw = std::max(kw, width_of(v.key));
+            minx = std::min(minx, v.x), maxx = std::max(maxx, v.x);
+            miny = std::min(miny, v.y), maxy = std::max(maxy, v.y);
+        }
+        Real usable_w = 2.0 * std::max<Int>(1, m.w - kw - 2) - 1, usable_h = 4.0 * (m.h - 2) - 1;
+        Real dx = maxx - minx, dy = maxy - miny;
+        Real scale = std::min(dx > 0 ? usable_w / dx : 1e9, dy > 0 ? usable_h / dy : 1e9);
+        if (scale >= 1e9) scale = 1;
+        Real offx = 2 + (usable_w - dx * scale) / 2, offy = 4 + (usable_h - dy * scale) / 2;
+        auto px = [&](Real x) { return static_cast<Int>(std::lround(offx + (x - minx) * scale)); };
+        auto py = [&](Real y) { return static_cast<Int>(std::lround(offy + (maxy - y) * scale)); };
+
+        const Int sw = m.w * 2, sh = m.h * 4;
+        std::vector<Byte> dots(static_cast<std::size_t>(m.w * m.h), 0);
+        std::vector<Bool> hot(dots.size(), false);
+        static constexpr Byte bit[4][2] = {{0x01, 0x08}, {0x02, 0x10}, {0x04, 0x20}, {0x40, 0x80}};
+        auto plot = [&](Int x, Int y, Bool path) {
+            if (x < 0 || y < 0 || x >= sw || y >= sh) return;
+            auto i = static_cast<std::size_t>((y / 4) * m.w + x / 2);
+            dots[i] |= bit[y % 4][x % 2];
+            hot[i] = hot[i] || path;
+        };
+        struct Label {
+            Int x, y;
+            std::string text;
+            std::string_view style;
+        };
+        std::vector<Label> labels;
+        for (const auto& v : m_vertices)
+            m_graph.neighbors(v.key, [&](const std::string& nb, Real w) {
+                const VInfo& to = *std::find_if(m_vertices.begin(), m_vertices.end(), [&](const VInfo& u) { return u.key == nb; });
+                Bool directed = !m_graph.has_edge(nb, v.key);
+                if (!directed && nb < v.key) return;
+                Bool path = on_path(v.key, nb);
+                Int x0 = px(v.x), y0 = py(v.y), x1 = px(to.x), y1 = py(to.y);
+                Int ex = std::abs(x1 - x0), ey = -std::abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+                for (Int x = x0, y = y0, err = ex + ey;;) {
+                    plot(x, y, path);
+                    if (x == x1 && y == y1) break;
+                    Int e2 = 2 * err;
+                    if (e2 >= ey) err += ey, x += sx;
+                    if (e2 <= ex) err += ex, y += sy;
+                }
+                auto style = path ? color::accent : color::dim;
+                labels.push_back({(x0 + x1) / 4, (y0 + y1) / 8, to_str(w), style});
+                if (directed && (x0 != x1 || y0 != y1)) {
+                    static constexpr std::string_view arrows[] = {"→", "↗", "↑", "↖", "←", "↙", "↓", "↘"};
+                    Real ang = std::atan2(static_cast<Real>(y0 - y1), static_cast<Real>(x1 - x0));
+                    auto octant = static_cast<std::size_t>(std::lround(ang / (std::numbers::pi / 4)) + 8) % 8;
+                    labels.push_back({(x0 + 3 * x1) / 8, (y0 + 3 * y1) / 16, std::string(arrows[octant]),
+                                      path ? color::accent : color::frame_on});
+                }
+            });
+
+        for (Int cy = 0; cy < m.h; ++cy)
+            for (Int cx = 0; cx < m.w; ++cx) {
+                auto i = static_cast<std::size_t>(cy * m.w + cx);
+                if (!dots[i]) continue;
+                Int cp = 0x2800 + dots[i];
+                const Char g[] = {static_cast<Char>(0xE2), static_cast<Char>(0x80 | (cp >> 6 & 0x3F)),
+                                  static_cast<Char>(0x80 | (cp & 0x3F))};
+                s.put(m.x + cx, m.y + cy, std::string_view(g, 3), hot[i] ? color::accent : color::frame);
+            }
+        for (const auto& l : labels)
+            put_clipped(s, m, m.x + l.x - width_of(l.text) / 2, m.y + l.y, l.text, l.style);
+        for (std::size_t i = 0; i < m_vertices.size(); ++i) {
+            const auto& v = m_vertices[i];
+            Int cx = m.x + px(v.x) / 2, cy = m.y + py(v.y) / 4;
+            Bool hl = highlighted(v.key);
+            put_clipped(s, m, cx, cy, "●", hl ? color::accent : color::hue(i));
+            put_clipped(s, m, cx + 1, cy, v.key, hl ? color::sel : color::hue(i));
+        }
+    }
+
+    /** Tabla de adyacencia: vértice, posición y vecinos con su peso. */
+    void draw_table(Screen& s, Rect a) const {
+        Int y = a.y - m_sy;
+        Int kw = 7, pw = 5;
+        for (const auto& v : m_vertices) {
+            kw = std::max(kw, width_of(v.key));
+            pw = std::max(pw, width_of("(" + to_str(v.x) + "," + to_str(v.y) + ")"));
+        }
+        Int col_pos = a.x + kw + 2;
+        Int col_sep = col_pos + pw + 1;
+        put_clipped(s, a, a.x, y, "Vértice", color::title_on);
+        put_clipped(s, a, col_pos, y, "Pos", color::title_on);
+        put_clipped(s, a, col_sep, y, "│ Vecinos (peso)", color::title_on);
+        std::string rule;
+        for (Int i = 0; i < col_sep - a.x; ++i)
+            rule += "─";
+        put_clipped(s, a, a.x, y + 1, rule + "┼──────────────────", color::frame);
+        y += 2;
+        for (const auto& v : m_vertices) {
+            Bool hl = std::find(m_highlight.begin(), m_highlight.end(), v.key) != m_highlight.end();
+            put_clipped(s, a, a.x, y, v.key, hl ? color::accent : color::str);
+            put_clipped(s, a, col_pos, y, "(" + to_str(v.x) + "," + to_str(v.y) + ")", color::dim);
+            put_clipped(s, a, col_sep, y, "│", color::frame);
+            Int x = col_sep + 2 - m_sx;
+            Int count = 0;
+            m_graph.neighbors(v.key, [&](const std::string& nb, Real w) {
+                if (count > 0) {
+                    put_clipped(s, a, x, y, "  ", color::text);
+                    x += 2;
+                }
+                Bool nb_hl = std::find(m_highlight.begin(), m_highlight.end(), nb) != m_highlight.end();
+                std::string lbl = nb + "(" + to_str(w) + ")";
+                put_clipped(s, a, x, y, lbl, (hl && nb_hl) ? color::accent : color::value);
+                x += width_of(lbl);
+                ++count;
+            });
+            if (count == 0) put_clipped(s, a, col_sep + 2 - m_sx, y, "(aislado)", color::dim);
+            ++y;
+        }
+    }
+
+private:
+    struct VInfo {
+        std::string key;
+        Real x = 0, y = 0;
+    };
+
+    void add_v(const std::string& key, Real x, Real y) {
+        m_graph.add_vertex(key, x, y);
+        for (auto& v : m_vertices) {
+            if (v.key == key) {
+                v.x = x;
+                v.y = y;
+                return;
+            }
+        }
+        m_vertices.push_back({key, x, y});
+    }
+
+    GraphOf<std::string> m_graph;
+    std::vector<VInfo> m_vertices;
+    std::vector<std::string> m_highlight;
+    Bool m_is_path = false;
+    std::string m_last_info;
+};
+
 class HashTableTab final : public ContainerTab {
 public:
     HashTableTab()
@@ -814,7 +1275,7 @@ enum class Mode { Normal, Input, Help };
 class App {
 public:
     App() {
-        m_groups.resize(3);
+        m_groups.resize(4);
         auto& lists = m_groups[0];
         lists.title = "Listas";
         lists.tabs.push_back(std::make_unique<VectorTab>());
@@ -839,12 +1300,18 @@ public:
             "AVL", "BST autobalanceado: las alturas de los subárboles difieren a lo más en 1."));
         trees.tabs.push_back(std::make_unique<SearchTreeTab<BTreeOf<Int>>>(
             "BTree", "Árbol B*: páginas con varias claves ordenadas; reparte o divide al desbordarse."));
+        trees.tabs.push_back(std::make_unique<BPlusTreeTab>());
+        trees.tabs.push_back(std::make_unique<RTreeTab>());
         trees.tabs.push_back(std::make_unique<MerkleTab>());
 
         auto& tables = m_groups[2];
         tables.title = "Tablas";
         tables.tabs.push_back(std::make_unique<HashTableTab>());
         tables.tabs.push_back(std::make_unique<SpreadsheetTab>());
+
+        auto& graphs = m_groups[3];
+        graphs.title = "Grafos";
+        graphs.tabs.push_back(std::make_unique<GraphTab>());
 
         m_log.push_back({"Bienvenido. Elige un container con ↑↓ y usa las teclas del panel Acciones. ? = ayuda"});
     }
@@ -1023,8 +1490,8 @@ private:
         std::vector<std::pair<std::string, std::string>> rows = {
             {"", "Navegación"},
             {"↑ ↓  j k", "elegir container"},
-            {"← →  h l", "cambiar de grupo (Listas, Árboles, Tablas)"},
-            {"1 2 3", "saltar a un grupo"},
+            {"← →  h l", "cambiar de grupo (Listas, Árboles, Tablas, Grafos)"},
+            {"1 2 3 4", "saltar a un grupo"},
             {"Enter  0", "entrar al panel principal"},
             {"←↑↓→", "dentro del panel: desplazar / mover celda"},
             {"Esc", "volver a la lista"},
@@ -1122,6 +1589,8 @@ private:
 
         if (is_key(ev, K::Up, 'k')) move_selection(-1);
         else if (is_key(ev, K::Down, 'j')) move_selection(1);
+        else if (is_key(ev, K::Left, 'h')) m_group = (m_group + m_groups.size() - 1) % m_groups.size();
+        else if (is_key(ev, K::Right, 'l')) m_group = (m_group + 1) % m_groups.size();
         else if (ev.kind == K::Enter) m_main_focus = true;
     }
 };
