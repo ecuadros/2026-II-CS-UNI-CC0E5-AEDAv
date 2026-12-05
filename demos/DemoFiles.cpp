@@ -47,6 +47,16 @@ static void WriteText(const std::string& path, const std::string& text) {
     std::ofstream(path, std::ios::trunc) << text;
 }
 
+/** Carga el archivo manual "id valor" en un @p Container y comprueba que quedaron los 3 registros. */
+template <typename Container> void LoadManual(const std::string& name, const std::string& path) {
+    Container container;
+    std::size_t count = container.load_records(path);
+    std::cout << "  " << name << ": ";
+    PrintColor(container);
+    Expect(count == 3 && Sorted(container) == ArrayOf<std::pair<TX, Ref>>{{1, 10}, {2, 20}, {3, 30}},
+           name + ": registros mal leidos desde el archivo manual");
+}
+
 void DemoFiles() {
     PrintColor("DemoFiles");
     const Values<VectorOf<TX>> numbers{{5, 50}, {1, 10}, {4, 40}, {2, 20}, {7, 70}};
@@ -81,6 +91,18 @@ void DemoFiles() {
     index.load_records(path);
     Expect(index.find_ref(1) == std::optional<Ref>(10) && index.find_ref(2) == std::optional<Ref>(20),
            "Files: B+ desde registros");
+
+    PrintColor("DemoFiles (el mismo archivo en todos los contenedores)");
+    LoadManual<VectorOf<TX>>("Vector", path);
+    LoadManual<SortedLinkedList<TX>>("LinkedList", path);
+    LoadManual<SortedCircularLinkedList<TX>>("CircularLinkedList", path);
+    LoadManual<SortedDoubleLinkedList<TX>>("DoubleLinkedList", path);
+    LoadManual<SortedCircularDoubleLinkedList<TX>>("CircularDoubleLinkedList", path);
+    LoadManual<MinHeap<TX>>("Heap", path);
+    LoadManual<BinarySearchTree<TX>>("BinaryTree", path);
+    LoadManual<AVLSearchTree<TX>>("AVL", path);
+    LoadManual<BTreeOf<TX>>("BTree", path);
+    LoadManual<BPlusTreeOf<TX>>("BPlusTree", path);
 
     const auto before = Sorted(tree);
     for (const char* bad : {"30 3\nxx 5\n", "30\n", "30 abc\n", "30 3 extra\n40\n"}) {

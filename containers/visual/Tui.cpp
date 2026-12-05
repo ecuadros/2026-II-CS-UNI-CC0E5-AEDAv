@@ -640,7 +640,7 @@ public:
 
     RTreeTab()
         : ContainerTab("RTree", "Árbol R: índice espacial de rectángulos (MBR); busca por ventana y vecino más cercano.",
-                       "Nodos: [minx miny maxx maxy] y, en hojas, los ids de sus rectángulos.") {
+                       "Nodos: [minx miny maxx maxy] y, en hojas, los ids. A la derecha, el mapa de los rectángulos.") {
         const RBox shapes[] = {{0, 0, 2, 2}, {1, 1, 3, 3}, {5, 5, 7, 7}, {7, 1, 9, 3}, {2, 6, 4, 8}, {8, 7, 10, 9}};
         for (const auto& box : shapes) {
             Ref id = m_next_ref++;
@@ -717,10 +717,54 @@ public:
             if (x >= a.x + a.w) break;
             x += s.text(x, a.y + 1, std::to_string(id) + ":[" + to_str(box) + "]  ", color::value, a.x + a.w - x);
         }
-        draw_tree(s, {a.x, a.y + 3, a.w, a.h - 3}, m_tree.tree_view(), m_sx, m_sy);
+        Rect body{a.x, a.y + 3, a.w, a.h - 3};
+        constexpr Int min_map = 24;
+        if (body.w < 2 * min_map) return draw_tree(s, body, m_tree.tree_view(), m_sx, m_sy);
+        Int mw = std::max(min_map, body.w / 3);
+        Rect map{body.x + body.w - mw, body.y, mw, body.h};
+        for (Int y = body.y; y < body.y + body.h; ++y)
+            s.put(map.x - 1, y, "│", color::dim);
+        draw_tree(s, {body.x, body.y, body.w - mw - 1, body.h}, m_tree.tree_view(), m_sx, m_sy);
+        draw_boxes(s, map);
     }
 
 private:
+    void draw_boxes(Screen& s, Rect m) const {
+        if (m.w < 4 || m.h < 3) return;
+        RBox b = m_tree.bounds();
+        Real dx = b.maxx - b.minx, dy = b.maxy - b.miny;
+        Real k = std::min(dx > 0 ? (m.w - 1) / (2 * dx) : 1e9, dy > 0 ? (m.h - 1) / dy : 1e9);
+        if (k >= 1e9) k = 1;
+        auto col = [&](Real x) { return m.x + static_cast<Int>(std::lround((x - b.minx) * 2 * k)); };
+        auto row = [&](Real y) { return m.y + static_cast<Int>(std::lround((b.maxy - y) * k)); };
+        for (const auto& [id, box] : m_entries) {
+            Int x0 = col(box.minx), x1 = col(box.maxx), y0 = row(box.maxy), y1 = row(box.miny);
+            auto st = color::hue(static_cast<std::size_t>(id));
+            if (x0 == x1 && y0 == y1) {
+                put_clipped(s, m, x0, y0, "●", st);
+            } else {
+                for (Int x = x0; x <= x1; ++x) {
+                    put_clipped(s, m, x, y0, "─", st);
+                    put_clipped(s, m, x, y1, "─", st);
+                }
+                if (y0 != y1)
+                    for (Int y = y0; y <= y1; ++y) {
+                        put_clipped(s, m, x0, y, "│", st);
+                        put_clipped(s, m, x1, y, "│", st);
+                    }
+                if (x0 != x1 && y0 != y1) {
+                    put_clipped(s, m, x0, y0, "┌", st);
+                    put_clipped(s, m, x1, y0, "┐", st);
+                    put_clipped(s, m, x0, y1, "└", st);
+                    put_clipped(s, m, x1, y1, "┘", st);
+                }
+            }
+            std::string label = std::to_string(id);
+            if (y1 - y0 >= 2 && x1 - x0 > width_of(label)) put_clipped(s, m, x0 + 1, y0 + 1, label, st);
+            else put_clipped(s, m, x1 + 1, y0, label, st);
+        }
+    }
+
     RTreeOf<Real, 4> m_tree;
     std::vector<std::pair<Ref, RBox>> m_entries;
 };
