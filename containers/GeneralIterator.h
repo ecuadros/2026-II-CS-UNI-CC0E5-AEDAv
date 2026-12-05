@@ -1,11 +1,22 @@
+/**
+ * @file GeneralIterator.h
+ * @ingroup containers
+ * @brief Base CRTP de iteradores forward (`GeneralIterator`) para todos los contenedores.
+ */
+
 #ifndef __GENERAL_ITERATOR_H__
 #define __GENERAL_ITERATOR_H__
 
 #include <iostream>
 #include <stdexcept>
-#include <algorithm> // para std::swap
+#include <algorithm>
 
-// CRTP
+/**
+ * @class GeneralIterator
+ * @brief Iterador base CRTP que provee desreferencia y comparacion por puntero `m_ptr`.
+ * @tparam Derived Tipo del iterador concreto derivado.
+ * @tparam T Tipo de elemento apuntado (`GeneralNode<...>`).
+ */
 template <typename Derived, typename T>
 class GeneralIterator {
 public:

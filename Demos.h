@@ -10,5 +10,8 @@ void DemoLinkedList();
 void DemoHeap();
 void DemoBinaryTree();
 void DemoAVLTree();
+void DemoBPlusTree();
+void DemoGraph();
+void DemoRTree();
 
-#endif // __DEMOS_H__
+#endif

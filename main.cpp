@@ -4,14 +4,25 @@
 
 using namespace std;
 
-// Compilar asi: make
-// Ejecutar asi: ./main
 int main() {
-    DemoVector();
-    DemoRaceCondition();
-    DemoLinkedList();
-    DemoHeap();
-    DemoBinaryTree();
-    DemoAVLTree();
+    constexpr bool showVector           = false;
+    constexpr bool showRaceCondition    = false;
+    constexpr bool showLinkedList       = false;
+    constexpr bool showHeap             = false;
+    constexpr bool showBinaryTree = false;
+    constexpr bool showAVLTree    = false;
+    constexpr bool showBPlusTree  = true;
+    constexpr bool showGraph      = true;
+    constexpr bool showRTree      = true;
+
+    if (showVector)        DemoVector();
+    if (showRaceCondition) DemoRaceCondition();
+    if (showLinkedList)    DemoLinkedList();
+    if (showHeap)          DemoHeap();
+    if (showBinaryTree)    DemoBinaryTree();
+    if (showAVLTree)       DemoAVLTree();
+    if (showBPlusTree)     DemoBPlusTree();
+    if (showGraph)         DemoGraph();
+    if (showRTree)         DemoRTree();
     return 0;
 }
