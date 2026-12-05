@@ -1386,6 +1386,11 @@ void DemoBPlusTree() {
     TestTreeConcurrency<BPlusTree<BPlusTreeAscTraits<TX>>>("BPlusTree");
 }
 
+// Etiqueta verde OK o roja FALLA
+static string Verdict(bool ok) {
+    return ok ? styled(" OK    ").pure_black().bg_bright_green().str() : styled(" FALLA ").pure_black().bg_bright_red().str();
+}
+
 // Elementos como texto en una lista ordenada: compara sin importar el orden
 template <typename Container>
 string SortedText(const Container& container) {
@@ -1419,8 +1424,7 @@ bool TestFile(const Container& container, const string& name, const string& file
     read << loaded;
     bool same  = written.str() == read.str();
     bool ok    = same || SortedText(container) == SortedText(loaded);   // R-Tree: sin orden total
-    cout << (ok ? styled(" OK    ").pure_black().bg_bright_green() : styled(" FALLA ").pure_black().bg_bright_red())
-         << " " << name << "  ->  " << file_path.string()
+    cout << Verdict(ok) << " " << name << "  ->  " << file_path.string()
          << (ok && !same ? "  (mismo contenido, otro orden)" : "") << "\n"
          << "        escrito: " << written.str() << "\n"
          << "        leido:   " << read.str() << "\n";
@@ -1436,10 +1440,56 @@ bool TestCorruptFile(Container& container, const string& name, const string& tex
     bad >> container;
     after << container;
     bool ok = bad.fail() && before.str() == after.str();
-    cout << (ok ? styled(" OK    ").pure_black().bg_bright_green() : styled(" FALLA ").pure_black().bg_bright_red())
-         << " " << name << " con " << quoted(text) << "\n"
+    cout << Verdict(ok) << " " << name << " con " << quoted(text) << "\n"
          << "        queda: " << after.str() << "\n";
     return ok;
+}
+
+// Escribe `text` en `path`
+static void WriteText(const filesystem::path& path, const string& text) {
+    ofstream(path, ios::trunc) << text;
+}
+
+// Carga un archivo de registros escrito a mano y lo compara con `reference`
+template <typename Container, typename Reference>
+bool TestRecords(const string& name, const filesystem::path& path, const Reference& reference) {
+    Container container;
+    size_t count = container.loadRecords(path.string());
+    ostringstream got, want;
+    got << container;
+    want << reference;
+    bool ok = got.str() == want.str() || SortedText(container) == SortedText(reference);
+    cout << Verdict(ok) << " " << name << ": " << count << " registros -> " << container << "\n";
+    return ok;
+}
+
+// Un archivo de registros inválido debe lanzar un error sin tocar el contenedor
+template <typename Container>
+bool TestBadRecords(Container& container, const string& name, const filesystem::path& path, const string& text) {
+    WriteText(path, text);
+    string before = SortedText(container), error;
+    try {
+        container.loadRecords(path.string());
+    } catch (const runtime_error& e) {
+        error = e.what();
+    }
+    bool ok = !error.empty() && SortedText(container) == before;
+    cout << Verdict(ok) << " " << name << " con " << quoted(text) << "\n"
+         << "        error: " << (error.empty() ? "(ninguno)" : error) << "\n";
+    return ok;
+}
+
+// `load` de un archivo que no existe debe lanzar un error
+template <typename Container>
+bool TestMissingFile(Container& container, const string& name) {
+    string error;
+    try {
+        container.load("no_existe.txt");
+    } catch (const runtime_error& e) {
+        error = e.what();
+    }
+    cout << Verdict(!error.empty()) << " " << name << ".load(\"no_existe.txt\"): " << error << "\n";
+    return !error.empty();
 }
 
 void DemoFile() {
@@ -1549,5 +1599,87 @@ void DemoFile() {
     badOk += TestCorruptFile(peru, "Graph (arista a un vertice que no existe)", "0 [(\"Lima\" [(300,7)],0)]"); ++bad;
     badOk += TestCorruptFile(peru, "Graph (vertice repetido)", "0 [(\"Lima\" [],0),(\"Lima\" [],1)]"); ++bad;
     badOk += TestCorruptFile(numbers, "Graph (cortado)", "1 [(1 [(7,1)],0),(2 [(5"); ++bad;
+    badOk += TestCorruptFile(vec, "Vector (delimitadores { ; })", "[{1;11}]"); ++bad;
+    badOk += TestCorruptFile(vec, "Vector (delimitador |)", "[(1,11),(2|22)]"); ++bad;
+    badOk += TestCorruptFile(vec, "Vector (letras como delimitadores)", "[x1y11z]"); ++bad;
+    badOk += TestCorruptFile(htable, "HashTable (';' en vez de ':')", "[((\"x\";1),0)]"); ++bad;
+    badOk += TestCorruptFile(rtree, "RTree (caja con min > max)", "[({9,9,1,1} \"Mal\",0)]"); ++bad;
     cout << "\n" << badOk << " de " << bad << " archivos corruptos se rechazaron sin tocar el contenedor\n";
+
+    cout << "\n-- save / load con ruta --\n";
+    size_t io = 0, ioOk = 0;
+    BPlusTree<BPlusTreeAscTraits<TX>> bpCopy;
+    bp.save((OUTPUT_DIR_PATH / "save_bplus.txt").string());
+    bpCopy.load((OUTPUT_DIR_PATH / "save_bplus.txt").string());
+    bool sameBp = SortedText(bp) == SortedText(bpCopy);
+    ioOk += sameBp; ++io;
+    cout << Verdict(sameBp) << " BPlusTree.save / load: " << bpCopy << "\n";
+    Graph<GraphTraits<string, TX>> peruCopy;
+    peru.save((OUTPUT_DIR_PATH / "save_graph.txt").string());
+    peruCopy.load((OUTPUT_DIR_PATH / "save_graph.txt").string());
+    ostringstream g1, g2;
+    g1 << peru;
+    g2 << peruCopy;
+    ioOk += g1.str() == g2.str(); ++io;
+    cout << Verdict(g1.str() == g2.str()) << " Graph.save / load: " << g2.str() << "\n";
+    ioOk += TestMissingFile(bpCopy, "BPlusTree"); ++io;
+    ioOk += TestMissingFile(peruCopy, "Graph"); ++io;
+    ioOk += TestMissingFile(rtree, "RTree"); ++io;
+
+    cout << "\n-- Archivo escrito a mano (una linea 'valor,ref' por elemento) en todos los contenedores --\n";
+    filesystem::path datos = OUTPUT_DIR_PATH / "datos.txt";
+    WriteText(datos, "# valor,ref  (la ref es opcional)\n30,3\n10,1\n\n   20 , 2   \r\n");
+    cout << "datos.txt:  # comentario | 30,3 | 10,1 | (linea vacia) | '   20 , 2   \\r'\n";
+    Vector<VectorAscTraits<TX>> esperado;
+    InsertElements(esperado, {{10, 1}, {20, 2}, {30, 3}});
+    size_t rec = 0, recOk = 0;
+    recOk += TestRecords<Vector<VectorAscTraits<TX>>>("Vector", datos, esperado); ++rec;
+    recOk += TestRecords<LinkedList<LinkedListAscTraits<TX>>>("LinkedList", datos, esperado); ++rec;
+    recOk += TestRecords<DoubleLinkedList<DoubleLinkedListAscTraits<TX>>>("DoubleLinkedList", datos, esperado); ++rec;
+    recOk += TestRecords<CircularLinkedList<LinkedListAscTraits<TX>>>("CircularLinkedList", datos, esperado); ++rec;
+    recOk += TestRecords<CircularDoubleLinkedList<DoubleLinkedListAscTraits<TX>>>("CircularDoubleLinkedList", datos, esperado); ++rec;
+    recOk += TestRecords<Deque<DequeTraits<TX>>>("Deque", datos, esperado); ++rec;
+    recOk += TestRecords<Queue<DequeTraits<TX>>>("Queue", datos, esperado); ++rec;
+    recOk += TestRecords<Stack<DequeTraits<TX>>>("Stack", datos, esperado); ++rec;
+    recOk += TestRecords<MinHeap>("MinHeap", datos, esperado); ++rec;
+    recOk += TestRecords<MaxHeap>("MaxHeap", datos, esperado); ++rec;
+    recOk += TestRecords<BinaryTree<BinaryTreeAscTraits<TX>>>("BinaryTree", datos, esperado); ++rec;
+    recOk += TestRecords<AVLTree<BinaryTreeAscTraits<TX>>>("AVLTree", datos, esperado); ++rec;
+    recOk += TestRecords<BTree<BTreeAscTraits<TX>>>("BTree", datos, esperado); ++rec;
+    recOk += TestRecords<BPlusTree<BPlusTreeAscTraits<TX>>>("BPlusTree", datos, esperado); ++rec;
+
+    filesystem::path textos = OUTPUT_DIR_PATH / "datos_texto.txt";
+    WriteText(textos, "\"hola, mundo\",101\nsegunda linea,102\n  con espacios  \n");
+    Vector<VectorAscTraits<string>> textosEsperados;
+    InsertElements(textosEsperados, {{"hola, mundo", 101}, {"segunda linea", 102}, {"con espacios", 2}});
+    recOk += TestRecords<Vector<VectorAscTraits<string>>>("Vector<string>", textos, textosEsperados); ++rec;
+    recOk += TestRecords<MerkleTree<>>("MerkleTree", textos, textosEsperados); ++rec;
+
+    filesystem::path claves = OUTPUT_DIR_PATH / "datos_hash.txt";
+    WriteText(claves, "(\"a\":42),0\n(\"San Juan\":7),0\n");
+    recOk += TestRecords<HashTable<HashTableTraits<string, TX>>>("HashTable", claves, htable); ++rec;
+
+    filesystem::path lugares = OUTPUT_DIR_PATH / "datos_rtree.txt";
+    rtree.saveRecords(lugares.string());   // una linea {caja} "lugar",ref por entrada
+    recOk += TestRecords<RTree<RTreeTraits<string, double>>>("RTree (saveRecords -> loadRecords)", lugares, rtree); ++rec;
+    cout << "\n" << recOk << " de " << rec << " contenedores cargaron el archivo de registros\n";
+
+    cout << "\n-- Registros invalidos: error con el numero de linea y el contenedor sin cambios --\n";
+    filesystem::path malo = OUTPUT_DIR_PATH / "datos_malo.txt";
+    size_t badRec = 0, badRecOk = 0;
+    badRecOk += TestBadRecords(bp, "BPlusTree", malo, "30,3\nxx,5\n"); ++badRec;
+    badRecOk += TestBadRecords(bp, "BPlusTree", malo, "30,abc\n"); ++badRec;
+    badRecOk += TestBadRecords(bp, "BPlusTree", malo, "30,3 extra\n"); ++badRec;
+    badRecOk += TestBadRecords(bp, "BPlusTree", malo, "30;3\n"); ++badRec;
+    badRecOk += TestBadRecords(rtree, "RTree", malo, "{1,1,1,1} \"Casa\",0\n{2,2} \"Mal\"\n"); ++badRec;
+    string missing;
+    try {
+        bp.loadRecords("no_existe.txt");
+    } catch (const runtime_error& e) {
+        missing = e.what();
+    }
+    badRecOk += !missing.empty(); ++badRec;
+    cout << Verdict(!missing.empty()) << " BPlusTree.loadRecords(\"no_existe.txt\"): " << missing << "\n";
+    cout << "\n" << badRecOk << " de " << badRec << " registros invalidos se rechazaron; save/load: "
+         << ioOk << " de " << io << " OK\n";
 }

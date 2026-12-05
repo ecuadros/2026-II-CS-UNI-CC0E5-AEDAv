@@ -8,6 +8,7 @@
 #define __MIXINS__
 #include "../../foreach.h"
 #include "container_core.h"
+#include "file_io.h"
 #include <ostream>
 #include <istream>
 #include <memory>
@@ -67,6 +68,24 @@ class Printable : virtual public IterableCore<Traits> {
         os << "[";
         for (const auto& e : iterable) { os << sep << e; sep = ","; };
         return os << "]";
+    }
+public:
+    /** @brief Guarda el contenedor en `path` con el formato de `operator<<`. @throws std::runtime_error si no se puede escribir. */
+    template <typename Self>
+    void save(this const Self& self, const std::string& path) {
+        std::ofstream out = openOutput(path);
+        out << self;
+    }
+
+    /** @brief Guarda una línea `valor,ref` por elemento; se lee con `loadRecords`. @throws std::runtime_error si no se puede escribir. */
+    template <typename Self>
+    void saveRecords(this const Self& self, const std::string& path) {
+        std::ofstream out = openOutput(path);
+        std::lock_guard lock(self.mutex());
+        for (const auto& e : self) {
+            const auto& value = e.getValue();
+            out << streamValue(value) << "," << e.getRef() << "\n";
+        }
     }
 };
 
@@ -171,6 +190,50 @@ class Readable : virtual public ContainerCore<Traits> {
         for (size_t i = 0; i < n; ++i)
             container.push_back(buffer[i].getValue(), buffer[i].getRef());
         return is;
+    }
+public:
+    /**
+     * @brief Lee el contenedor desde `path` (formato de `save`). Si falla, el contenedor no cambia.
+     * @throws std::runtime_error si el archivo no existe o su formato es inválido.
+     */
+    template <typename Self>
+    void load(this Self& self, const std::string& path) {
+        std::ifstream in = openInput(path);
+        if (!(in >> self)) throw std::runtime_error(path + ": formato invalido");
+    }
+
+    /**
+     * @brief Lee un archivo escrito a mano con una línea `valor` o `valor,ref` por elemento.
+     *
+     * Salta las líneas vacías y las que empiezan con `#`. Sin ref, se usa el número de registro.
+     * Si una línea es inválida no se inserta nada y el contenedor no cambia.
+     * @param path Archivo de registros.
+     * @return Cantidad de registros leídos.
+     * @throws std::runtime_error si el archivo no existe o una línea es inválida (indica cuál).
+     */
+    template <typename Self>
+    size_t loadRecords(this Self& self, const std::string& path) {
+        using Node = GeneralNode<typename Traits::value_type>;   // mismo formato (v,ref) para todos
+        std::ifstream in = openInput(path);
+        std::ostringstream text;   // los registros pasan al formato [(v,ref),...] y se leen con >>
+        std::string line, error;
+        size_t lineNo = 0, count = 0;
+        text << "[";
+        while (std::getline(in, line)) {
+            ++lineNo;
+            typename Traits::value_type value{};
+            Ref ref = (Ref)count;
+            RecordLine kind = parseRecord(line, value, ref, error);
+            if (kind == RecordLine::Skip) continue;
+            if (kind == RecordLine::Bad)
+                throw std::runtime_error(path + ":" + std::to_string(lineNo) + ": " + error);
+            text << (count ? "," : "") << Node(value, ref);
+            ++count;
+        }
+        text << "]";
+        std::istringstream all(text.str());
+        if (!(all >> self)) throw std::runtime_error(path + ": registros invalidos");
+        return count;
     }
 };
 

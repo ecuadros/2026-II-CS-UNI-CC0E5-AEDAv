@@ -221,6 +221,17 @@ public:
         return is;
     }
 
+    /** @brief Guarda el grafo en `path` con el formato de `operator<<`. @throws std::runtime_error si no se puede escribir. */
+    void save(const std::string& path) const {
+        std::ofstream out = openOutput(path);
+        out << *this;
+    }
+    /** @brief Lee el grafo desde `path`; si falla no cambia. @throws std::runtime_error si no existe o es inválido. */
+    void load(const std::string& path) {
+        std::ifstream in = openInput(path);
+        if (!(in >> *this)) throw std::runtime_error(path + ": formato invalido");
+    }
+
     /** @brief Una línea por vértice: `Lima -> Ica(300) Cusco(1100)`. */
     std::ostream& print_graph(std::ostream& os) const;
 
