@@ -12,7 +12,7 @@ VTK_INC    := -I/usr/include/vtk-$(VTK_VER)
 VTK_MODS   := CommonCore vtksys CommonDataModel CommonExecutionModel FiltersSources \
               RenderingCore RenderingOpenGL2 RenderingFreeType InteractionStyle IOImage \
               InfovisCore InfovisLayout ViewsCore ViewsInfovis \
-              RenderingLabel RenderingContextOpenGL2 FiltersGeneral FiltersCore
+              RenderingLabel RenderingContextOpenGL2 FiltersGeneral FiltersCore IOLegacy IOCore
 VTK_LIBS   := $(foreach m,$(VTK_MODS),$(if $(filter vtksys,$(m)),-lvtksys-$(VTK_VER),-lvtk$(m)-$(VTK_VER)))
 VTK_TARGET := vtk_main
 VTK_SRCS   := vtk_main.cpp
@@ -27,7 +27,7 @@ $(TARGET): $(SRCS)
 run: $(TARGET)
 	./$(TARGET)
 
-$(VTK_TARGET): $(VTK_SRCS)
+$(VTK_TARGET): $(VTK_SRCS) utilities/vtk_graph.h utilities/vtk_rtree.h
 	$(CXX) $(CXXFLAGS) $(VTK_INC) $(VTK_SRCS) -o $(VTK_TARGET) $(VTK_LIBS)
 
 vtk: $(VTK_TARGET)

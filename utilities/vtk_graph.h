@@ -36,6 +36,13 @@
 #include <vtkInteractorStyleImage.h>
 #include <vtkWindowToImageFilter.h>
 #include <vtkPNGWriter.h>
+#include <vtkPolyDataWriter.h>
+#include <vtkPolyData.h>
+#include <vtkCellArray.h>
+#include <vtkCellData.h>
+#include <vtkPointData.h>
+#include <vtkIdList.h>
+#include <cmath>
 
 /** @brief Convierte un valor a texto para las etiquetas. */
 template <typename T>
@@ -182,6 +189,93 @@ inline void BuildVtkScene(vtkRenderer* renderer, vtkGraph* g, bool directed) {
     AddVtkLabels(renderer, centers->GetOutputPort(), "arista", 15, 0.75, 0.1, 0.1);
 }
 
+/** @brief Pasa el camino de vértices a sus índices en `graph`. */
+template <typename Graph>
+VtkPath VtkPathIndexes(const Graph& graph, const Vector<VectorAscTraits<typename Graph::Vertex>>& path) {
+    VtkPath indexes;
+    for (size_t k = 0; k < path.size(); ++k) {
+        size_t i;
+        if (graph.indexOf(path[k].getValue(), i)) indexes.push_back(i, k);
+    }
+    return indexes;
+}
+
+/** @brief Agrega a cada arista una punta de flecha (dos trazos en V) con el color de la arista. */
+inline void AddVtkArrowHeads(vtkPolyData* poly) {
+    vtkCellArray* lines = poly->GetLines();
+    vtkPoints* points = poly->GetPoints();
+    auto* colors = vtkUnsignedCharArray::SafeDownCast(poly->GetCellData()->GetArray("color"));
+    auto* labels = vtkStringArray::SafeDownCast(poly->GetCellData()->GetAbstractArray("arista"));
+    vtkIdType edges = lines->GetNumberOfCells();
+    vtkNew<vtkIdList> ids;
+    for (vtkIdType c = 0; c < edges; ++c) {
+        lines->GetCellAtId(c, ids);
+        double a[3], b[3];
+        points->GetPoint(ids->GetId(0), a);
+        points->GetPoint(ids->GetId(ids->GetNumberOfIds() - 1), b);
+        double dx = b[0] - a[0], dy = b[1] - a[1], len = std::sqrt(dx * dx + dy * dy);
+        if (len == 0) continue;
+        dx /= len; dy /= len;
+        double size = 0.08, tip[3] = {a[0] + 0.85 * (b[0] - a[0]), a[1] + 0.85 * (b[1] - a[1]), 0};
+        vtkIdType v[3];
+        v[0] = points->InsertNextPoint(tip[0] - size * (dx + 0.5 * dy), tip[1] - size * (dy - 0.5 * dx), 0);
+        v[1] = points->InsertNextPoint(tip);
+        v[2] = points->InsertNextPoint(tip[0] - size * (dx - 0.5 * dy), tip[1] - size * (dy + 0.5 * dx), 0);
+        lines->InsertNextCell(3, v);
+        if (colors) colors->InsertNextTuple(colors->GetTuple(c));
+        if (labels) labels->InsertNextValue("");
+    }
+    // los puntos nuevos también necesitan color y etiqueta (vacía)
+    auto* pointColors = vtkUnsignedCharArray::SafeDownCast(poly->GetPointData()->GetArray("color"));
+    auto* pointLabels = vtkStringArray::SafeDownCast(poly->GetPointData()->GetAbstractArray("vertice"));
+    unsigned char gray[3] = {120, 120, 120};
+    for (vtkIdType i = pointColors ? pointColors->GetNumberOfTuples() : 0; pointColors && i < points->GetNumberOfPoints(); ++i)
+        pointColors->InsertNextTypedTuple(gray);
+    for (vtkIdType i = pointLabels ? pointLabels->GetNumberOfValues() : 0; pointLabels && i < points->GetNumberOfPoints(); ++i)
+        pointLabels->InsertNextValue("");
+}
+
+/** @brief Ubica los vértices en círculo y escribe puntos, líneas, colores y etiquetas en `file`. */
+inline void WriteVtkGraph(vtkGraph* g, const std::string& file, bool directed) {
+    vtkNew<vtkGraphLayout> layout;
+    layout->SetInputData(g);
+    vtkNew<vtkCircularLayoutStrategy> circle;
+    layout->SetLayoutStrategy(circle);
+    vtkNew<vtkGraphToPolyData> toPoly;
+    toPoly->SetInputConnection(layout->GetOutputPort());
+    toPoly->Update();
+    vtkNew<vtkPolyData> poly;
+    poly->DeepCopy(toPoly->GetOutput());
+    if (directed) AddVtkArrowHeads(poly);
+    vtkNew<vtkPolyDataWriter> writer;
+    writer->SetFileName(file.c_str());
+    writer->SetInputData(poly);
+    writer->Write();
+}
+
+/**
+ * @brief Guarda `graph` en un archivo `.vtk` (formato legacy) para abrirlo en ParaView.
+ *
+ * Si es dirigido, cada arista lleva su punta de flecha como dos trazos, así ParaView la muestra sin filtros.
+ * @param graph Grafo del repo (`Graph<GraphTraits<V, E>>`).
+ * @param file Archivo de salida, por ejemplo `grafo.vtk`.
+ * @param path Camino a marcar con el color naranja; vacío = ninguno.
+ */
+template <typename Graph>
+void SaveGraphVtk(const Graph& graph, const std::string& file,
+                  const Vector<VectorAscTraits<typename Graph::Vertex>>& path = {}) {
+    VtkPath indexes = VtkPathIndexes(graph, path);
+    if (graph.directed()) {
+        vtkNew<vtkMutableDirectedGraph> g;
+        FillVtkGraph(graph, g.GetPointer(), indexes);
+        WriteVtkGraph(g, file, true);
+    } else {
+        vtkNew<vtkMutableUndirectedGraph> g;
+        FillVtkGraph(graph, g.GetPointer(), indexes);
+        WriteVtkGraph(g, file, false);
+    }
+}
+
 /**
  * @brief Dibuja `graph` en una ventana, o en `png` si se indica un archivo.
  * @param graph Grafo del repo (`Graph<GraphTraits<V, E>>`).
@@ -192,11 +286,7 @@ inline void BuildVtkScene(vtkRenderer* renderer, vtkGraph* g, bool directed) {
 template <typename Graph>
 void DrawGraphVtk(const Graph& graph, const std::string& title, const std::string& png = "",
                   const Vector<VectorAscTraits<typename Graph::Vertex>>& path = {}) {
-    VtkPath indexes;
-    for (size_t k = 0; k < path.size(); ++k) {
-        size_t i;
-        if (graph.indexOf(path[k].getValue(), i)) indexes.push_back(i, k);
-    }
+    VtkPath indexes = VtkPathIndexes(graph, path);
     vtkNew<vtkRenderer> renderer;
     renderer->SetBackground(1.0, 1.0, 1.0);
     if (graph.directed()) {

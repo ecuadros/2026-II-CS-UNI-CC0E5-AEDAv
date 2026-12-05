@@ -5,6 +5,7 @@
  *
  * Compilar: make vtk    Ejecutar: make vtk-run
  * Sin ventana: ./vtk_main --png carpeta   (guarda un PNG por dibujo)
+ * Para ParaView: ./vtk_main --vtk carpeta  (guarda un archivo .vtk por dibujo)
  */
 
 #include <vtkAutoInit.h>
@@ -15,6 +16,7 @@ VTK_MODULE_INIT(vtkRenderingContextOpenGL2);
 
 #include <iostream>
 #include <string>
+#include <filesystem>
 #include "containers/graphs/graph.h"
 #include "utilities/vtk_graph.h"
 #include "containers/trees/r_tree.h"
@@ -38,7 +40,7 @@ Vector<VectorAscTraits<typename Graph::Vertex>> Camino(const Graph& graph, const
 }
 
 // Grafos con el camino de A* resaltado
-void VtkGraphs(const string& folder) {
+void VtkGraphs(const string& mode, const string& folder) {
     Graph<GraphTraits<string, TX>> peru;
     peru.addEdge("Lima", "Ica", 300);
     peru.addEdge("Lima", "Huancayo", 310);
@@ -48,8 +50,10 @@ void VtkGraphs(const string& folder) {
     peru.addEdge("Arequipa", "Puno", 290);
     peru.addEdge("Cusco", "Puno", 390);
     peru.addVertex("San Martin");
-    DrawGraphVtk(peru, "Graph<string, int>: Lima -> Puno", folder.empty() ? "" : folder + "graph_string.png",
-                 Camino(peru, string("Lima"), string("Puno")));
+    auto caminoPeru = Camino(peru, string("Lima"), string("Puno"));
+    if (mode == "--vtk") SaveGraphVtk(peru, folder + "graph_string.vtk", caminoPeru);
+    else DrawGraphVtk(peru, "Graph<string, int>: Lima -> Puno", folder.empty() ? "" : folder + "graph_string.png",
+                      caminoPeru);
 
     Graph<GraphTraits<TX, TX>> numbers(true);
     numbers.addEdge(1, 2, 7);
@@ -57,12 +61,14 @@ void VtkGraphs(const string& folder) {
     numbers.addEdge(2, 4, 10);
     numbers.addEdge(3, 4, 2);
     numbers.addEdge(4, 1, 5);
-    DrawGraphVtk(numbers, "Graph<int, int>: 4 -> 3", folder.empty() ? "" : folder + "graph_int.png",
-                 Camino(numbers, 4, 3));
+    auto caminoNumbers = Camino(numbers, 4, 3);
+    if (mode == "--vtk") SaveGraphVtk(numbers, folder + "graph_int.vtk", caminoNumbers);
+    else DrawGraphVtk(numbers, "Graph<int, int>: 4 -> 3", folder.empty() ? "" : folder + "graph_int.png",
+                      caminoNumbers);
 }
 
 // R-Tree: mapa de 100 x 100 con puntos y rectángulos (M = 4)
-void VtkRTree(const string& folder) {
+void VtkRTree(const string& mode, const string& folder) {
     using Tree = RTree<RTreeTraits<string, double>>;
     using Box  = Tree::Box;
     Tree tree(4);
@@ -80,12 +86,17 @@ void VtkRTree(const string& folder) {
     tree.print_tree(cout);
 
     Box zona(0, 50, 50, 100);
-    DrawRTreeVtk(tree, "RTree (M = 4): niveles y busqueda", folder.empty() ? "" : folder + "rtree.png", &zona);
+    if (mode == "--vtk") SaveRTreeVtk(tree, folder + "rtree.vtk", &zona);
+    else DrawRTreeVtk(tree, "RTree (M = 4): niveles y busqueda", folder.empty() ? "" : folder + "rtree.png", &zona);
 }
 
 int main(int argc, char** argv) {
-    string folder = (argc > 2 && string(argv[1]) == "--png") ? string(argv[2]) + "/" : "";
-    // VtkGraphs(folder);
-    VtkRTree(folder);
+    // --png carpeta: un PNG por dibujo · --vtk carpeta: un .vtk por dibujo · sin nada: ventanas
+    string mode   = argc > 2 ? string(argv[1]) : "";
+    string folder = (mode == "--png" || mode == "--vtk") ? string(argv[2]) + "/" : "";
+    if (!folder.empty()) filesystem::create_directories(folder);
+    VtkGraphs(mode, folder);
+    VtkRTree(mode, folder);
+    if (mode == "--vtk") cout << "Archivos .vtk en " << folder << " (abrir con: paraview archivo.vtk)\n";
     return 0;
 }

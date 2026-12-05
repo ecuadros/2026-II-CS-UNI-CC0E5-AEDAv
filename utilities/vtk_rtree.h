@@ -33,6 +33,7 @@
 #include <vtkInteractorStyleImage.h>
 #include <vtkWindowToImageFilter.h>
 #include <vtkPNGWriter.h>
+#include <vtkPolyDataWriter.h>
 
 /** @brief Color de cada nivel: 0 = datos, 1, 2, ... = MBR de las páginas. */
 inline void RTreeLevelColor(size_t level, unsigned char rgb[3]) {
@@ -94,6 +95,62 @@ void CollectRTreePage(const Page* page, VtkRTreeScene& scene, const Box* area) {
         oss << e.value;
         scene.dataLabels->InsertNextValue(oss.str());
     }
+}
+
+/**
+ * @brief Guarda `tree` en un archivo `.vtk` (formato legacy) para abrirlo en ParaView.
+ *
+ * Un solo `vtkPolyData`: cada dato es un vértice (celda `VERTICES`) y cada caja una línea cerrada
+ * (celda `LINES`). El color y la etiqueta van por celda: primero los datos, luego las cajas.
+ * @param tree R-Tree del repo (`RTree<RTreeTraits<V, T>>`).
+ * @param file Archivo de salida, por ejemplo `rtree.vtk`.
+ * @param area Zona de búsqueda a guardar en rojo; `nullptr` = ninguna.
+ */
+template <typename Tree>
+void SaveRTreeVtk(const Tree& tree, const std::string& file, const typename Tree::Box* area = nullptr) {
+    VtkRTreeScene scene;
+    if (tree.root() && !tree.root()->empty())
+        CollectRTreePage(tree.root(), scene, area);
+    if (area) {
+        unsigned char red[3] = {220, 0, 0};
+        AddVtkRect(scene.rectPoints, scene.rectLines, scene.rectColors, *area, 0.0, red);
+    }
+
+    vtkNew<vtkPoints> points;   // primero las esquinas de las cajas, luego los datos
+    vtkIdType offset = scene.rectPoints->GetNumberOfPoints();
+    for (vtkIdType i = 0; i < offset; ++i)
+        points->InsertNextPoint(scene.rectPoints->GetPoint(i));
+    vtkNew<vtkCellArray> verts;
+    for (vtkIdType i = 0; i < scene.dataPoints->GetNumberOfPoints(); ++i) {
+        vtkIdType id = points->InsertNextPoint(scene.dataPoints->GetPoint(i));
+        verts->InsertNextCell(1, &id);
+    }
+
+    vtkNew<vtkUnsignedCharArray> colors;
+    colors->SetName("color");
+    colors->SetNumberOfComponents(3);
+    vtkNew<vtkStringArray> labels;
+    labels->SetName("lugar");
+    for (vtkIdType i = 0; i < scene.dataColors->GetNumberOfTuples(); ++i) {
+        colors->InsertNextTuple(scene.dataColors->GetTuple(i));
+        labels->InsertNextValue(scene.dataLabels->GetValue(i));
+    }
+    for (vtkIdType i = 0; i < scene.rectColors->GetNumberOfTuples(); ++i) {
+        colors->InsertNextTuple(scene.rectColors->GetTuple(i));
+        labels->InsertNextValue("");
+    }
+
+    vtkNew<vtkPolyData> data;
+    data->SetPoints(points);
+    data->SetVerts(verts);
+    data->SetLines(scene.rectLines);
+    data->GetCellData()->SetScalars(colors);
+    data->GetCellData()->AddArray(labels);
+
+    vtkNew<vtkPolyDataWriter> writer;
+    writer->SetFileName(file.c_str());
+    writer->SetInputData(data);
+    writer->Write();
 }
 
 /**
