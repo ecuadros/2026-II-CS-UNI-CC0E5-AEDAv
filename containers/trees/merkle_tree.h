@@ -362,19 +362,18 @@ public:
 
     /** @brief Deserializa `[("dato",ref),...]` y reconstruye el árbol de Merkle en una sola pasada. */
     friend std::istream& operator>>(std::istream& is, BaseMerkleTree& tree) {
-        std::lock_guard lock(tree.m_mutex);
-        tree.clear();
+        // Lee en `staged` y solo reemplaza el árbol si el formato es válido
+        RawDataContainer staged;
         char ch = 0;
         if (!(is >> ch) || ch != '[') {
             is.setstate(std::ios::failbit);
             return is;
         }
-        if (is >> ch && ch == ']') {
-            return is;
-        }
-        is.unget();
+        bool empty = (is >> ch) && ch == ']';
+        if (!is) return is;
+        if (!empty) is.unget();
 
-        while (true) {
+        while (!empty) {
             char open_p = 0, comma = 0, close_p = 0, sep = 0;
             std::string data;
             Ref ref = 0;
@@ -386,13 +385,16 @@ public:
                 is.setstate(std::ios::failbit);
                 return is;
             }
-            tree.m_raw_data.push_back(std::move(data), ref);
-            if (!(is >> sep) || sep == ']') break;
-            if (sep != ',') {
+            staged.push_back(std::move(data), ref);
+            if (!(is >> sep) || (sep != ',' && sep != ']')) {   // sin ']' final = archivo cortado
                 is.setstate(std::ios::failbit);
                 return is;
             }
+            if (sep == ']') break;
         }
+        std::lock_guard lock(tree.m_mutex);
+        tree.clear();
+        tree.m_raw_data = staged;
         tree.rebuild();
         return is;
     }

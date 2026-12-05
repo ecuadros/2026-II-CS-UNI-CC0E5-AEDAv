@@ -185,22 +185,39 @@ public:
             os << (i ? "," : "") << graph.m_vertices[i];
         return os << "]";
     }
-    /** @brief Lee el formato de `operator<<`, incluido si es dirigido. */
+    /**
+     * @brief Lee el formato de `operator<<`, incluido si es dirigido.
+     *
+     * Lee en un grafo aparte y solo lo publica si el formato es válido, no hay vértices
+     * repetidos y cada arista apunta a un vértice que existe. Si no, deja `is` en fallo
+     * y el grafo sin cambios.
+     */
     friend std::istream& operator>>(std::istream& is, BaseGraph& graph) {
-        std::lock_guard lock(graph.m_mutex);
-        graph.clear();
         int directed = 0;
         typename Node::Delim d;
-        if (!(is >> directed >> d) || d != '[') return is;
-        graph.m_directed = directed != 0;
-        if (is >> d && d != ']') {
+        BaseGraph staged(false);
+        size_t read = 0;
+        bool ok = (is >> directed >> d) && d == '[' && (is >> d);
+        if (ok && d != ']') {
             is.unget();
+            ok = false;
             Node node;
-            while (is >> node >> d) {
-                graph.push_back(node.getValue(), node.getRef());
-                if (d == ']') break;
+            while (is >> node >> d && (d == ',' || d == ']')) {
+                staged.push_back(node.getValue(), node.getRef());
+                ++read;
+                if (d == ']') { ok = true; break; }
             }
         }
+        ok = ok && staged.size() == read;   // un vértice repetido movería los índices
+        for (size_t i = 0; ok && i < staged.size(); ++i)
+            for (const auto& edge : staged.edgesOf(i))
+                if ((size_t)edge.getRef() >= staged.size()) ok = false;
+        if (!ok) {
+            is.setstate(std::ios::failbit);
+            return is;
+        }
+        staged.m_directed = directed != 0;
+        graph = std::move(staged);
         return is;
     }
 

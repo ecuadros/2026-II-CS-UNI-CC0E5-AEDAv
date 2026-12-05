@@ -10,6 +10,7 @@
 #include "container_core.h"
 #include <ostream>
 #include <istream>
+#include <memory>
 
 // Mixins de consulta
 
@@ -130,23 +131,46 @@ public:
  */
 template <typename Traits>
 class Readable : virtual public ContainerCore<Traits> {
-    /** @brief Lee nodos desde `is` y los inserta en el contenedor limpiando su contenido previo. */
+    /**
+     * @brief Lee `[n1,n2,...]` desde `is` y reemplaza el contenido del contenedor.
+     *
+     * Lee en dos fases: primero todos los nodos a un buffer y, solo si el formato es válido,
+     * vacía el contenedor y los inserta. Si el texto es inválido deja `is` en fallo y el
+     * contenedor sin cambios.
+     */
     friend std::istream& operator>>(std::istream& is, Readable& container) {
-        std::lock_guard lock(container.mutex());
-        typename Traits::Node::Delim d;
-        typename Traits::Node node;
-        container.clear();
+        using Node = typename Traits::Node;
+        typename Node::Delim d;
+        size_t n = 0, cap = 8;
+        auto buffer = std::make_unique<Node[]>(cap);
 
-        is >> d;
-        if (is >> d && d != ']'){
+        // Fase 1: leer sin tocar el contenedor
+        bool ok = (is >> d) && d == '[' && (is >> d);
+        if (ok && d != ']') {
             is.unget();
-            while(is >> node >> d){
-                container.push_back(node.getValue(), node.getRef());
-                if (d == ']') break;
-            }    
+            ok = false;
+            Node node;
+            while (is >> node >> d && (d == ',' || d == ']')) {
+                if (n == cap) {
+                    auto bigger = std::make_unique<Node[]>(cap *= 2);
+                    for (size_t i = 0; i < n; ++i) bigger[i] = std::move(buffer[i]);
+                    buffer = std::move(bigger);
+                }
+                buffer[n++] = node;
+                if (d == ']') { ok = true; break; }
+            }
+        }
+        if (!ok) {
+            is.setstate(std::ios::failbit);
+            return is;
         }
 
-        return is; 
+        // Fase 2: el formato es válido, recién se reemplaza el contenido
+        std::lock_guard lock(container.mutex());
+        container.clear();
+        for (size_t i = 0; i < n; ++i)
+            container.push_back(buffer[i].getValue(), buffer[i].getRef());
+        return is;
     }
 };
 
