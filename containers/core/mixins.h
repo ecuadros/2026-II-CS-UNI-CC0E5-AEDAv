@@ -70,22 +70,22 @@ class Printable : virtual public IterableCore<Traits> {
         return os << "]";
     }
 public:
-    /** @brief Guarda el contenedor en `path` con el formato de `operator<<`. @throws std::runtime_error si no se puede escribir. */
+    /** @brief Guarda el contenedor en `path` con el formato de `operator<<`, de forma atómica. @throws std::runtime_error si no se puede escribir. */
     template <typename Self>
     void save(this const Self& self, const std::string& path) {
-        std::ofstream out = openOutput(path);
-        out << self;
+        writeAtomically(path, [&](std::ostream& out) { out << self; });
     }
 
-    /** @brief Guarda una línea `valor,ref` por elemento; se lee con `loadRecords`. @throws std::runtime_error si no se puede escribir. */
+    /** @brief Guarda una línea `valor,ref` por elemento, de forma atómica; se lee con `loadRecords`. @throws std::runtime_error si no se puede escribir. */
     template <typename Self>
     void saveRecords(this const Self& self, const std::string& path) {
-        std::ofstream out = openOutput(path);
-        std::lock_guard lock(self.mutex());
-        for (const auto& e : self) {
-            const auto& value = e.getValue();
-            out << streamValue(value) << "," << e.getRef() << "\n";
-        }
+        writeAtomically(path, [&](std::ostream& out) {
+            std::lock_guard lock(self.mutex());
+            for (const auto& e : self) {
+                const auto& value = e.getValue();
+                out << streamValue(value) << "," << e.getRef() << "\n";
+            }
+        });
     }
 };
 

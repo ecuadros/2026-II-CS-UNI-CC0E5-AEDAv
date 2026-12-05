@@ -1,11 +1,12 @@
 /**
  * @file file_io.h
  * @ingroup core
- * @brief Apertura de archivos con error claro y lectura de registros `valor,ref` escritos a mano.
+ * @brief Apertura de archivos con error claro, escritura atómica y lectura de registros `valor,ref` escritos a mano.
  */
 
 #ifndef __FILE_IO_H__
 #define __FILE_IO_H__
+#include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
@@ -19,11 +20,34 @@ inline std::ifstream openInput(const std::string& path) {
     return in;
 }
 
-/** @brief Abre `path` para escribir (lo vacía); lanza `std::runtime_error` si no se puede. */
-inline std::ofstream openOutput(const std::string& path) {
-    std::ofstream out(path, std::ios::trunc);
-    if (!out) throw std::runtime_error("no se puede escribir " + path);
-    return out;
+/**
+ * @brief Escribe `path` de forma atómica: primero en `path.tmp` y, si todo salió bien, lo renombra.
+ *
+ * Si la escritura falla a la mitad, `path` conserva su contenido anterior y el temporal se borra.
+ * @param path Archivo destino.
+ * @param write Función que recibe el `std::ostream` del temporal y escribe en él.
+ * @throws std::runtime_error si no se puede crear, escribir o renombrar el temporal.
+ */
+template <typename Writer>
+void writeAtomically(const std::string& path, Writer write) {
+    std::string tmp = path + ".tmp";
+    {
+        std::ofstream out(tmp, std::ios::trunc);
+        if (!out) throw std::runtime_error("no se puede escribir " + path);
+        write(out);
+        out.flush();
+        if (!out) {
+            out.close();
+            std::filesystem::remove(tmp);
+            throw std::runtime_error("error al escribir " + path);
+        }
+    }
+    std::error_code error;
+    std::filesystem::rename(tmp, path, error);   // atómico dentro del mismo sistema de archivos
+    if (error) {
+        std::filesystem::remove(tmp);
+        throw std::runtime_error("no se puede reemplazar " + path + ": " + error.message());
+    }
 }
 
 /** @brief Quita espacios, tabs y `\r` (archivos de Windows) a ambos lados. */

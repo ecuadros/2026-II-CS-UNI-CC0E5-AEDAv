@@ -1622,6 +1622,20 @@ void DemoFile() {
     g2 << peruCopy;
     ioOk += g1.str() == g2.str(); ++io;
     cout << Verdict(g1.str() == g2.str()) << " Graph.save / load: " << g2.str() << "\n";
+    bool noTmp = !filesystem::exists(OUTPUT_DIR_PATH / "save_bplus.txt.tmp");
+    ioOk += noTmp; ++io;
+    cout << Verdict(noTmp) << " save atomico: no queda save_bplus.txt.tmp despues de guardar\n";
+    string before = SortedText(bpCopy), saveError;
+    filesystem::create_directories(OUTPUT_DIR_PATH / "es_carpeta");
+    try {
+        bp.save((OUTPUT_DIR_PATH / "es_carpeta").string());   // el destino es una carpeta: no se puede reemplazar
+    } catch (const runtime_error& e) {
+        saveError = e.what();
+    }
+    bool atomicOk = !saveError.empty() && filesystem::is_directory(OUTPUT_DIR_PATH / "es_carpeta") &&
+                    !filesystem::exists(OUTPUT_DIR_PATH / "es_carpeta.tmp");
+    ioOk += atomicOk; ++io;
+    cout << Verdict(atomicOk) << " save sobre un destino invalido: error y sin temporal -> " << saveError << "\n";
     ioOk += TestMissingFile(bpCopy, "BPlusTree"); ++io;
     ioOk += TestMissingFile(peruCopy, "Graph"); ++io;
     ioOk += TestMissingFile(rtree, "RTree"); ++io;

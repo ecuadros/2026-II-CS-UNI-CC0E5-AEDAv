@@ -221,10 +221,9 @@ public:
         return is;
     }
 
-    /** @brief Guarda el grafo en `path` con el formato de `operator<<`. @throws std::runtime_error si no se puede escribir. */
+    /** @brief Guarda el grafo en `path` con el formato de `operator<<`, de forma atómica. @throws std::runtime_error si no se puede escribir. */
     void save(const std::string& path) const {
-        std::ofstream out = openOutput(path);
-        out << *this;
+        writeAtomically(path, [&](std::ostream& out) { out << *this; });
     }
     /** @brief Lee el grafo desde `path`; si falla no cambia. @throws std::runtime_error si no existe o es inválido. */
     void load(const std::string& path) {
