@@ -41,5 +41,7 @@ void DemoGraph();
 void DemoRTree();
 /** @brief Guarda y lee de archivo todos los contenedores y compara el resultado. */
 void DemoFile();
+/** @brief Menú interactivo para probar el B+, el grafo con A*, el R-Tree y los archivos (`./main --explorar`). */
+void Explorer();
 
 #endif // __DEMOS_H__

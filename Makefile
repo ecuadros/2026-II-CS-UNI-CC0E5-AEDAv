@@ -17,7 +17,7 @@ VTK_LIBS   := $(foreach m,$(VTK_MODS),$(if $(filter vtksys,$(m)),-lvtksys-$(VTK_
 VTK_TARGET := vtk_main
 VTK_SRCS   := vtk_main.cpp
 
-.PHONY: all run pr docs clean vtk vtk-run
+.PHONY: all run explorar pr docs clean vtk vtk-run
 
 all: clean $(TARGET) run
 
@@ -26,6 +26,9 @@ $(TARGET): $(SRCS)
 
 run: $(TARGET)
 	./$(TARGET)
+
+explorar: $(TARGET)
+	./$(TARGET) --explorar
 
 $(VTK_TARGET): $(VTK_SRCS) utilities/vtk_graph.h utilities/vtk_rtree.h
 	$(CXX) $(CXXFLAGS) $(VTK_INC) $(VTK_SRCS) -o $(VTK_TARGET) $(VTK_LIBS)

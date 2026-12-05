@@ -1697,3 +1697,220 @@ void DemoFile() {
     cout << "\n" << badRecOk << " de " << badRec << " registros invalidos se rechazaron; save/load: "
          << ioOk << " de " << io << " OK\n";
 }
+
+// Explorador interactivo: un menú numerado por estructura (./main --explorar)
+
+// Muestra el prompt y lee una línea; false si se acabó la entrada (Ctrl+D)
+static bool ReadCommand(const string& prompt, string& line) {
+    cout << styled(prompt).bright_cyan().bold() << " " << flush;
+    if (getline(cin, line)) return true;
+    cout << "\n";
+    return false;
+}
+
+// Mensaje de error en rojo
+static void PrintError(const string& message) {
+    cout << styled("error: ").bright_red().bold() << message << "\n";
+}
+
+static void ExploreBPlusTree() {
+    BPlusTree<BPlusTreeAscTraits<TX>> tree(4);
+    TX keys[] = {10, 20, 30, 40, 50, 60, 70, 80, 25, 35};
+    for (TX k : keys) tree.push_back(k, k * 10);
+    string file = (OUTPUT_DIR_PATH / "explorar_bplus.txt").string(), line;
+    while (true) {
+        cout << "\n" << styled(" Arbol B+ (orden 4): " + to_string(tree.size()) + " claves, altura " +
+                               to_string(tree.height()) + " ").pure_black().bg_bright_green() << "\n";
+        tree.print_tree(cout);
+        cout << "  i <clave>  insertar        e <clave>  eliminar      b <clave>  buscar\n"
+             << "  r <a> <b>  rango [a, b]    g  guardar               c  cargar lo guardado\n"
+             << "  f <ruta>   cargar un archivo de registros 'valor,ref'          0  volver\n";
+        if (!ReadCommand("B+>", line)) return;
+        istringstream in(line);
+        string cmd, path;
+        TX a = 0, b = 0;
+        in >> cmd;
+        try {
+            if (cmd == "0") return;
+            if (cmd == "i" && in >> a) {
+                tree.push_back(a, a * 10);
+                cout << "insertado " << a << " (ref " << a * 10 << ")\n";
+            } else if (cmd == "e" && in >> a) {
+                cout << (tree.remove(a) ? "eliminado " : "no existe ") << a << "\n";
+            } else if (cmd == "b" && in >> a) {
+                Ref ref = 0;
+                if (tree.find(a, ref)) cout << a << " encontrado, ref " << ref << "\n";
+                else cout << a << " no existe\n";
+            } else if (cmd == "r" && in >> a >> b) {
+                TestRange(tree, a, b);
+            } else if (cmd == "g") {
+                tree.save(file);
+                cout << "guardado en " << file << "\n";
+            } else if (cmd == "c") {
+                tree.load(file);
+                cout << "cargado desde " << file << "\n";
+            } else if (cmd == "f" && in >> quoted(path)) {
+                cout << tree.loadRecords(path) << " registros cargados desde " << path << "\n";
+            } else {
+                PrintError("comando no valido");
+            }
+        } catch (const runtime_error& e) {
+            PrintError(e.what());
+        }
+    }
+}
+
+static void ExploreGraph() {
+    Graph<GraphTraits<string, TX>> peru;
+    peru.addEdge("Lima", "Ica", 300);
+    peru.addEdge("Lima", "Huancayo", 310);
+    peru.addEdge("Ica", "Arequipa", 700);
+    peru.addEdge("Huancayo", "Cusco", 600);
+    peru.addEdge("Arequipa", "Cusco", 500);
+    peru.addEdge("Arequipa", "Puno", 290);
+    peru.addEdge("Cusco", "Puno", 390);
+    peru.addVertex("San Martin");
+
+    // Heurística en línea recta; 0 para un vértice sin coordenadas (sigue siendo admisible)
+    HashTable<HashTableTraits<string, Punto>> pos;
+    pos["Lima"]       = Punto{-77.04 * 108.6, -12.05 * 111};
+    pos["Ica"]        = Punto{-75.73 * 108.6, -14.07 * 111};
+    pos["Huancayo"]   = Punto{-75.21 * 108.6, -12.07 * 111};
+    pos["Arequipa"]   = Punto{-71.54 * 108.6, -16.41 * 111};
+    pos["Cusco"]      = Punto{-71.97 * 108.6, -13.53 * 111};
+    pos["Puno"]       = Punto{-70.02 * 108.6, -15.84 * 111};
+    pos["San Martin"] = Punto{-76.36 * 108.6,  -6.49 * 111};
+    auto rectaKm = [&pos](const string& a, const string& b) -> TX {
+        Punto p{0, 0}, q{0, 0};
+        if (!pos.find(a, p) || !pos.find(b, q)) return 0;
+        return DistanciaKm(p, q);
+    };
+
+    string file = (OUTPUT_DIR_PATH / "explorar_grafo.txt").string(), line;
+    while (true) {
+        cout << "\n" << styled(" Grafo de ciudades: " + to_string(peru.size()) + " vertices, " +
+                               to_string(peru.edges()) + " aristas ").pure_black().bg_bright_magenta() << "\n";
+        peru.print_graph(cout);
+        cout << "  p <origen> <destino>  camino: Dijkstra y A* (cuantos vertices expande cada uno)\n"
+             << "  a <origen> <destino> <km>  agregar arista     t <vertice>  recorridos BFS y DFS\n"
+             << "  g  guardar     c  cargar lo guardado     0  volver      (nombres con espacio: \"San Martin\")\n";
+        if (!ReadCommand("Grafo>", line)) return;
+        istringstream in(line);
+        string cmd, from, to;
+        TX km = 0;
+        in >> cmd;
+        try {
+            if (cmd == "0") return;
+            if (cmd == "p" && in >> quoted(from) >> quoted(to)) {
+                TestAStar(peru, from, to, Identidad<TX>, SinHeuristica<string>, "Dijkstra");
+                TestAStar(peru, from, to, Identidad<TX>, rectaKm, "A*      ");
+            } else if (cmd == "a" && in >> quoted(from) >> quoted(to) >> km) {
+                peru.addEdge(from, to, km);
+                cout << "arista " << from << " - " << to << " (" << km << " km) agregada\n";
+            } else if (cmd == "t" && in >> quoted(from)) {
+                TestGraphTraversal(peru, from);
+            } else if (cmd == "g") {
+                peru.save(file);
+                cout << "guardado en " << file << "\n";
+            } else if (cmd == "c") {
+                peru.load(file);
+                cout << "cargado desde " << file << "\n";
+            } else {
+                PrintError("comando no valido");
+            }
+        } catch (const runtime_error& e) {
+            PrintError(e.what());
+        }
+    }
+}
+
+static void ExploreRTree() {
+    using Tree = RTree<RTreeTraits<string, double>>;
+    using Box  = Tree::Box;
+    Tree tree(4);
+    InsertMapPlaces(tree);
+    string file = (OUTPUT_DIR_PATH / "explorar_rtree.txt").string(), line;
+    while (true) {
+        cout << "\n" << styled(" R-Tree (M = 4): " + to_string(tree.size()) + " lugares, altura " +
+                               to_string(tree.height()) + " ").pure_black().bg_bright_blue() << "\n";
+        tree.print_tree(cout);
+        cout << "  s <x1> <y1> <x2> <y2>  buscar en una zona      i <x> <y> <nombre>  insertar un lugar\n"
+             << "  g  guardar     c  cargar lo guardado     0  volver\n";
+        if (!ReadCommand("R-Tree>", line)) return;
+        istringstream in(line);
+        string cmd, name;
+        double x1 = 0, y1 = 0, x2 = 0, y2 = 0;
+        in >> cmd;
+        try {
+            if (cmd == "0") return;
+            if (cmd == "s" && in >> x1 >> y1 >> x2 >> y2) {
+                cout << "Lugares en " << Box(x1, y1, x2, y2) << ": ";
+                tree.search(Box(x1, y1, x2, y2), PrintEntry<Tree::value_type>, cout);
+                cout << "\n";
+            } else if (cmd == "i" && in >> x1 >> y1 >> quoted(name)) {
+                tree.insert(Box(x1, y1), name);
+                cout << name << " insertado en (" << x1 << ", " << y1 << ")\n";
+            } else if (cmd == "g") {
+                tree.save(file);
+                cout << "guardado en " << file << "\n";
+            } else if (cmd == "c") {
+                tree.load(file);
+                cout << "cargado desde " << file << "\n";
+            } else {
+                PrintError("comando no valido");
+            }
+        } catch (const runtime_error& e) {
+            PrintError(e.what());
+        }
+    }
+}
+
+static void ExploreFiles() {
+    string line;
+    while (true) {
+        cout << "\n" << styled(" Archivos y pruebas de persistencia ").pure_black().bg_bright_yellow() << "\n"
+             << "  t  correr todas las pruebas de persistencia (DemoFile)\n"
+             << "  l  listar los archivos de " << OUTPUT_DIR_PATH.string() << "/\n"
+             << "  v <ruta>  ver un archivo (tamano y primeras lineas)          0  volver\n";
+        if (!ReadCommand("Archivos>", line)) return;
+        istringstream in(line);
+        string cmd, path;
+        in >> cmd;
+        if (cmd == "0") return;
+        if (cmd == "t") {
+            DemoFile();
+        } else if (cmd == "l") {
+            for (const auto& entry : filesystem::directory_iterator(OUTPUT_DIR_PATH))
+                if (entry.is_regular_file())
+                    cout << "  " << entry.path().filename().string() << "  (" << entry.file_size() << " bytes)\n";
+        } else if (cmd == "v" && in >> quoted(path)) {
+            ifstream file(path);
+            if (!file) {
+                PrintError("no se puede abrir " + path);
+                continue;
+            }
+            cout << path << " (" << filesystem::file_size(path) << " bytes):\n";
+            string text;
+            for (size_t i = 0; i < 10 && getline(file, text); ++i)
+                cout << "  " << (text.size() > 100 ? text.substr(0, 100) + "..." : text) << "\n";
+        } else {
+            PrintError("comando no valido");
+        }
+    }
+}
+
+void Explorer() {
+    init_directories();
+    string line;
+    while (true) {
+        cout << "\n" << styled(" AEDAv: explorador de estructuras ").pure_black().bg_bright_white() << "\n"
+             << "  1) Arbol B+      2) Grafo y A*      3) R-Tree      4) Archivos y pruebas      0) Salir\n";
+        if (!ReadCommand(">", line)) return;
+        if (line == "0") return;
+        if (line == "1") ExploreBPlusTree();
+        else if (line == "2") ExploreGraph();
+        else if (line == "3") ExploreRTree();
+        else if (line == "4") ExploreFiles();
+        else PrintError("elige 0, 1, 2, 3 o 4");
+    }
+}
