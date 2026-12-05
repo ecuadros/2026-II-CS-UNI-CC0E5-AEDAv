@@ -1385,3 +1385,169 @@ void DemoBPlusTree() {
     TestRange(desc, 60, 25);   // descendente: de mayor a menor
     TestTreeConcurrency<BPlusTree<BPlusTreeAscTraits<TX>>>("BPlusTree");
 }
+
+// Elementos como texto en una lista ordenada: compara sin importar el orden
+template <typename Container>
+string SortedText(const Container& container) {
+    LinkedList<LinkedListAscTraits<string>> sorted;
+    for (const auto& node : container) {
+        ostringstream os;
+        os << node;
+        sorted.insert(os.str(), 0);
+    }
+    ostringstream out;
+    out << sorted;
+    return out.str();
+}
+
+// Guarda el contenedor, lo lee en uno nuevo y compara los dos
+template <typename Container>
+bool TestFile(const Container& container, const string& name, const string& filename) {
+    init_directories();
+    filesystem::path file_path = OUTPUT_DIR_PATH / filename;
+    ofstream of(file_path);
+    of << container;
+    of.close();
+
+    Container loaded;
+    ifstream in(file_path);
+    in >> loaded;
+    in.close();
+
+    ostringstream written, read;
+    written << container;
+    read << loaded;
+    bool same  = written.str() == read.str();
+    bool ok    = same || SortedText(container) == SortedText(loaded);   // R-Tree: sin orden total
+    cout << (ok ? styled(" OK    ").pure_black().bg_bright_green() : styled(" FALLA ").pure_black().bg_bright_red())
+         << " " << name << "  ->  " << file_path.string()
+         << (ok && !same ? "  (mismo contenido, otro orden)" : "") << "\n"
+         << "        escrito: " << written.str() << "\n"
+         << "        leido:   " << read.str() << "\n";
+    return ok;
+}
+
+// Lee un texto inválido: el contenedor debe quedar igual y el stream en fallo
+template <typename Container>
+bool TestCorruptFile(Container& container, const string& name, const string& text) {
+    ostringstream before, after;
+    before << container;
+    istringstream bad(text);
+    bad >> container;
+    after << container;
+    bool ok = bad.fail() && before.str() == after.str();
+    cout << (ok ? styled(" OK    ").pure_black().bg_bright_green() : styled(" FALLA ").pure_black().bg_bright_red())
+         << " " << name << " con " << quoted(text) << "\n"
+         << "        queda: " << after.str() << "\n";
+    return ok;
+}
+
+void DemoFile() {
+    cout << styled(" █ Leer y guardar archivos en todos los contenedores ").pure_black().bg_bright_yellow() << "\n\n";
+    size_t total = 0, ok = 0;
+
+    Vector<VectorAscTraits<TX>> vec;
+    InsertElements(vec, {{5, 15}, {1, 11}, {3, 13}});
+    ok += TestFile(vec, "Vector<int>", "file_vector.txt"); ++total;
+
+    Vector<VectorAscTraits<string>> strVec;
+    InsertElements(strVec, {{"San Juan", 1}, {"Lima", 2}});
+    ok += TestFile(strVec, "Vector<string>", "file_vector_str.txt"); ++total;
+
+    LinkedList<LinkedListAscTraits<TX>> list;
+    InsertElements(list, {{5, 15}, {1, 11}, {3, 13}});
+    ok += TestFile(list, "LinkedList", "file_linked_list.txt"); ++total;
+
+    DoubleLinkedList<DoubleLinkedListAscTraits<TX>> dlist;
+    InsertElements(dlist, {{5, 15}, {1, 11}, {3, 13}});
+    ok += TestFile(dlist, "DoubleLinkedList", "file_double_linked_list.txt"); ++total;
+
+    CircularLinkedList<LinkedListAscTraits<TX>> clist;
+    InsertElements(clist, {{5, 15}, {1, 11}, {3, 13}});
+    ok += TestFile(clist, "CircularLinkedList", "file_circular_linked_list.txt"); ++total;
+
+    CircularDoubleLinkedList<DoubleLinkedListAscTraits<TX>> cdlist;
+    InsertElements(cdlist, {{5, 15}, {1, 11}, {3, 13}});
+    ok += TestFile(cdlist, "CircularDoubleLinkedList", "file_circular_double_linked_list.txt"); ++total;
+
+    Deque<DequeTraits<TX>> deque;
+    InsertElements(deque, {{3, 3}, {4, 4}});
+    deque.push_front(2, 2);
+    ok += TestFile(deque, "Deque", "file_deque.txt"); ++total;
+
+    Queue<DequeTraits<string>> queue;
+    InsertElements(queue, {{"Lima", 1}, {"Ica", 2}, {"San Juan", 3}});
+    ok += TestFile(queue, "Queue", "file_queue.txt"); ++total;
+
+    Stack<DequeTraits<string>> stack;
+    InsertElements(stack, {{"Lima", 1}, {"Ica", 2}, {"San Juan", 3}});
+    ok += TestFile(stack, "Stack", "file_stack.txt"); ++total;
+
+    MinHeap minHeap;
+    InsertElements(minHeap, {{50, 1}, {10, 2}, {30, 3}, {20, 4}});
+    ok += TestFile(minHeap, "MinHeap", "file_min_heap.txt"); ++total;
+
+    MaxHeap maxHeap;
+    InsertElements(maxHeap, {{50, 1}, {10, 2}, {30, 3}, {20, 4}});
+    ok += TestFile(maxHeap, "MaxHeap", "file_max_heap.txt"); ++total;
+
+    BinaryTree<BinaryTreeAscTraits<TX>> btree;
+    InsertElements(btree, {{50, 1}, {30, 2}, {70, 3}, {20, 4}});
+    ok += TestFile(btree, "BinaryTree", "file_binary_tree.txt"); ++total;
+
+    AVLTree<BinaryTreeAscTraits<TX>> avl;
+    InsertElements(avl, {{10, 1}, {20, 2}, {30, 3}, {40, 4}});
+    ok += TestFile(avl, "AVLTree", "file_avl_tree.txt"); ++total;
+
+    HashTable<HashTableTraits<string, TX>> htable;
+    htable["a"] = 42;
+    htable["San Juan"] = 7;
+    ok += TestFile(htable, "HashTable", "file_hash_table.txt"); ++total;
+
+    MerkleTree<> merkle;
+    merkle.push_back("Tx0: Alice -> Bob", 0);
+    merkle.push_back("Tx1: Bob -> Eve", 1);
+    merkle.push_back("Tx2: Eve -> Dan", 2);
+    ok += TestFile(merkle, "MerkleTree", "file_merkle_tree.txt"); ++total;
+
+    BTree<BTreeAscTraits<TX>> bt(3);
+    BPlusTree<BPlusTreeAscTraits<TX>> bp(3);
+    TX keys[] = {10, 20, 30, 40, 50, 60, 25};
+    for (TX k : keys) {
+        bt.push_back(k, k * 10);
+        bp.push_back(k, k * 10);
+    }
+    ok += TestFile(bt, "BTree", "file_btree.txt"); ++total;
+    ok += TestFile(bp, "BPlusTree", "file_bplus_tree.txt"); ++total;
+
+    Graph<GraphTraits<string, TX>> peru;
+    peru.addEdge("Lima", "Ica", 300);
+    peru.addEdge("Ica", "Arequipa", 700);
+    peru.addVertex("San Martin");
+    ok += TestFile(peru, "Graph<string, int>", "file_graph_string.txt"); ++total;
+
+    Graph<GraphTraits<TX, TX>> numbers(true);
+    numbers.addEdge(1, 2, 7);
+    numbers.addEdge(2, 1, 5);
+    ok += TestFile(numbers, "Graph<int, int> dirigido", "file_graph_int.txt"); ++total;
+
+    RTree<RTreeTraits<string, double>> rtree(4);
+    InsertMapPlaces(rtree);
+    ok += TestFile(rtree, "RTree", "file_rtree.txt"); ++total;
+
+    cout << "\n" << ok << " de " << total << " contenedores se leyeron igual a como se guardaron\n";
+
+    cout << "\n-- ARCHIVO CORRUPTO: el contenedor no debe cambiar --\n";
+    size_t bad = 0, badOk = 0;
+    badOk += TestCorruptFile(vec, "Vector", "[(1,1),(2,2),(xx"); ++bad;
+    badOk += TestCorruptFile(list, "LinkedList", "(1,1),(2,2)]"); ++bad;
+    badOk += TestCorruptFile(bp, "BPlusTree", "[(1,1),(2,2),(3"); ++bad;
+    badOk += TestCorruptFile(bp, "BPlusTree", "[(1,1);(2,2)]"); ++bad;
+    badOk += TestCorruptFile(rtree, "RTree", "[({1,1,1,1} \"Casa\",0),({2,2"); ++bad;
+    badOk += TestCorruptFile(htable, "HashTable", "[((\"x\":1),0),"); ++bad;
+    badOk += TestCorruptFile(merkle, "MerkleTree", "[(\"Tx9\",9)"); ++bad;
+    badOk += TestCorruptFile(peru, "Graph (arista a un vertice que no existe)", "0 [(\"Lima\" [(300,7)],0)]"); ++bad;
+    badOk += TestCorruptFile(peru, "Graph (vertice repetido)", "0 [(\"Lima\" [],0),(\"Lima\" [],1)]"); ++bad;
+    badOk += TestCorruptFile(numbers, "Graph (cortado)", "1 [(1 [(7,1)],0),(2 [(5"); ++bad;
+    cout << "\n" << badOk << " de " << bad << " archivos corruptos se rechazaron sin tocar el contenedor\n";
+}

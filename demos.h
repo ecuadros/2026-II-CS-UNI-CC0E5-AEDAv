@@ -39,5 +39,7 @@ void DemoDeque();
 void DemoGraph();
 /** @brief Demostración del R-Tree (`RTree`): inserción, búsqueda por zona, copia y lectura desde archivo. */
 void DemoRTree();
+/** @brief Guarda y lee de archivo todos los contenedores y compara el resultado. */
+void DemoFile();
 
 #endif // __DEMOS_H__
