@@ -12,6 +12,14 @@
 #include <type_traits>
 #include "../../types.h" // Ref
 
+/** @brief Lee un carácter y deja `is` en fallo si no es `expected`. */
+inline bool readDelim(std::istream& is, char expected) {
+    char c;
+    if (is >> c && c == expected) return true;
+    is.setstate(std::ios::failbit);
+    return false;
+}
+
 /** @brief Para `<<` y `>>`: los `string` van entre comillas para poder leerlos con espacios y comas. */
 template <typename U>
 decltype(auto) streamValue(U& val) {
@@ -63,10 +71,10 @@ public:
         return os;
     }
 
-    /** @brief Deserializa un nodo con formato `(valor,ref)` desde un flujo de entrada. */
+    /** @brief Deserializa un nodo con formato `(valor,ref)`; si un delimitador no coincide, `is` queda en fallo. */
     friend std::istream &operator >>(std::istream &is, GeneralNode<T> &node){
-        Delim d;
-        is >> d >> streamValue(node.m_value) >> d >> node.m_ref >> d;
+        readDelim(is, '(') && is >> streamValue(node.m_value) && readDelim(is, ',') &&
+            is >> node.m_ref && readDelim(is, ')');
         return is;
     }
 };

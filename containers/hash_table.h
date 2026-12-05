@@ -65,10 +65,11 @@ public:
         return os << "(" << elem(entry.m_key) << ":" << elem(entry.m_value) << ")";
     }
 
-    /** @brief Deserializa una entrada con formato `(clave:valor)`. */
+    /** @brief Deserializa una entrada con formato `(clave:valor)`; si un delimitador no coincide, `is` queda en fallo. */
     friend std::istream& operator>>(std::istream& is, HashEntry& entry) {
-        Delim open_d, sep, close_d;
-        return is >> open_d >> elem(entry.m_key) >> sep >> elem(entry.m_value) >> close_d;
+        readDelim(is, '(') && is >> elem(entry.m_key) && readDelim(is, ':') &&
+            is >> elem(entry.m_value) && readDelim(is, ')');
+        return is;
     }
 };
 

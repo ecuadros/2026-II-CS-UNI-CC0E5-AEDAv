@@ -45,9 +45,13 @@ struct Rect {
     friend std::ostream& operator<<(std::ostream& os, const Rect& r) {
         return os << "{" << r.minX << "," << r.minY << "," << r.maxX << "," << r.maxY << "}";
     }
+    /** @brief Lee `{minX,minY,maxX,maxY}`; falla si un delimitador no coincide o si min > max. */
     friend std::istream& operator>>(std::istream& is, Rect& r) {
-        char d;
-        return is >> d >> r.minX >> d >> r.minY >> d >> r.maxX >> d >> r.maxY >> d;
+        if (readDelim(is, '{') && is >> r.minX && readDelim(is, ',') && is >> r.minY && readDelim(is, ',') &&
+            is >> r.maxX && readDelim(is, ',') && is >> r.maxY && readDelim(is, '}') &&
+            (r.minX > r.maxX || r.minY > r.maxY))
+            is.setstate(std::ios::failbit);
+        return is;
     }
 };
 
