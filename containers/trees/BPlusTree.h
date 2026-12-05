@@ -6,7 +6,6 @@
 #include "../core/traversalops.h"
 #include <algorithm>
 #include <concepts>
-#include <functional>
 #include <initializer_list>
 #include <iterator>
 #include <memory>
@@ -444,9 +443,9 @@ public:
 /**
  * Árbol B+ en memoria: los valores viven solo en las hojas, que están enlazadas, y las claves no se repiten.
  * @tparam Traits Tipos de valor, referencia, comparador, nodo e iteradores, y el orden por defecto.
- * @tparam Ops Mixins de recorrido, impresión y lectura (el árbol define su propio `ApplyFunction`).
+ * @tparam Ops Mixins de recorrido, impresión y lectura.
  */
-template <typename Traits, typename Ops = SearchTraversalOps>
+template <typename Traits, typename Ops = FullTraversalOps>
     requires BPlusTreeTraitsConcept<Traits> && BPlusPageConcept<typename Traits::Page>
 class BPlusTree : public Ops {
 public:
@@ -633,14 +632,9 @@ public:
         return visited;
     }
 
-    /**
-     * Aplica @p func(nodo, args...) a cada elemento, que puede modificarlo, y vuelve a calcular las separadoras.
-     * Se puede cambiar la clave siempre que no se altere su orden relativo.
-     */
-    template <typename Func, typename... Args> void ApplyFunction(Func&& func, Args&&... args) {
+    /** Vuelve a calcular las separadoras; `ApplyFunction` lo llama tras modificar elementos, que pueden cambiar de clave sin alterar su orden relativo. */
+    void refresh_separators() {
         std::lock_guard lock(this->m_mutex);
-        for (auto it = begin(); it != end(); ++it)
-            std::invoke(func, *it, args...);
         if (m_size) m_root.refresh();
     }
 

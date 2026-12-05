@@ -121,14 +121,19 @@ public:
     }
 };
 
+template <class Container>
+concept HasSeparators = requires(Container& container) { container.refresh_separators(); };
+
 /** Mixin que aporta `ApplyFunction`. */
 class ApplyFunctionOp {
 public:
-    /** Aplica @p func a cada elemento, que puede modificarlo. */
+    /** Aplica @p func a cada elemento, que puede modificarlo; si el contenedor tiene separadoras las recalcula al final. */
     template <class Self, class Func, class... Args>
     void ApplyFunction(this Self& c, Func&& func, Args&&... args) {
+        auto lock = LockedTraversal::guard(c);
         LockedTraversal::run<false>(c, traversal_detail::for_each,
                                     std::forward<Func>(func), std::forward<Args>(args)...);
+        if constexpr (HasSeparators<Self>) c.refresh_separators();
     }
 };
 
