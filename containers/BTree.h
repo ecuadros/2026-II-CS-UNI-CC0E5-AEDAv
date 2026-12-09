@@ -379,9 +379,7 @@ protected:
 	 * @param useCounter Initial usage counter restored from serialized data.
 	 * @return True when insertion succeeds.
 	 */
-	bool insert_unlocked(const key_type& key,
-		const object_id_type& objectId,
-		std::uint64_t useCounter = 0);
+	bool insert_unlocked(const key_type& key, const object_id_type& objectId, uint64_t useCounter = 0);
 
 	/**
 	 * @brief Removes an entry while the caller already holds the tree mutex.
@@ -478,9 +476,7 @@ BTreeIterator<keyType, ObjIDType, IsConst>::BTreeIterator(
 template <typename keyType, typename ObjIDType, bool IsConst>
 BTreeIterator<keyType, ObjIDType, IsConst>::BTreeIterator(
 	PagePointer root, PagePointer page, std::size_t index) noexcept
-	: Parent(page&& index < page->size()
-		? &page->NodeAt(index)
-		: nullptr),
+	: Parent(page&& index < page->size() ? &page->NodeAt(index) : nullptr),
 	m_Root(root),
 	m_Page(page),
 	m_Index(index)
@@ -511,9 +507,7 @@ void BTreeIterator<keyType, ObjIDType, IsConst>::set_position(
 {
 	m_Page = page;
 	m_Index = index;
-	this->m_ptr = page && index < page->size()
-		? &page->NodeAt(index)
-		: nullptr;
+	this->m_ptr = page && index < page->size() ? &page->NodeAt(index) : nullptr;
 }
 
 template <typename keyType, typename ObjIDType, bool IsConst>
@@ -932,7 +926,7 @@ std::istream& BaseBTree<Traits, Mixins...>::read(
 	{
 		key_type key{};
 		object_id_type objectId{};
-		std::uint64_t useCounter = 0;
+		uint64_t useCounter = 0;
 		if (!(is >> key >> objectId >> useCounter))
 			return is;
 
@@ -956,7 +950,7 @@ template <typename Traits, template <typename> typename... Mixins>
 bool BaseBTree<Traits, Mixins...>::insert_unlocked(
 	const key_type& key,
 	const object_id_type& objectId,
-	std::uint64_t useCounter)
+	uint64_t useCounter)
 {
 	const bt_ErrorCode result = m_Root.Insert(key, objectId, useCounter);
 	if (result == bt_duplicate)

@@ -16,6 +16,9 @@
 #include "containers/HashTable.h"
 #include "containers/MerkleTree.h"
 #include "containers/BTree.h"
+#include "containers/BPlusTree.h"
+#include "containers/graph.h"
+#include "containers/RTree.h"
 #include "utilities/printcolored.h"
 #include "Demos.h"
 using namespace std;
@@ -580,4 +583,348 @@ void DemoBTree() {
 
     cout << "BTree cargado tras clear: " << loaded << endl;
     cout << "Empty: " << loaded.empty() << endl;
+}
+
+void DemoBPlusTree()
+{
+	PrintColored(std::cout, "Pruebas para BPlusTree", Color::Yellow);
+
+	BPlusTree<int, int> tree(4, true);
+	const std::vector<std::pair<int, int>> values = {
+		{ 50, 5 }, { 20, 2 }, { 80, 8 }, { 10, 1 },
+		{ 30, 3 }, { 70, 7 }, { 90, 9 }, { 40, 4 },
+		{ 60, 6 }, { 100, 10 }, { 110, 11 }, { 120, 12 },
+		{ 15, 15 }, { 25, 25 }, { 35, 35 }, { 45, 45 },
+		{ 55, 55 }, { 65, 65 }, { 75, 75 }, { 85, 85 },
+		{ 95, 95 }, { 105, 105 }, { 115, 115 }, { 125, 125 }
+	};
+
+	// Insercion: el orden desordenado fuerza divisiones de hojas y paginas internas.
+	for (const auto& [key, objectRef] : values)
+	{
+		if (!tree.Insert(key, objectRef))
+			std::cout << "No se pudo insertar: " << key << '\n';
+	}
+
+	std::cout << "BPlusTree tras inserciones: ";
+	tree.Print(std::cout);
+	std::cout << "\nSize: " << tree.size()
+		<< ", Height: " << tree.height()
+		<< ", Order: " << tree.GetOrder() << '\n';
+
+	// Recorrido ascendente por las hojas enlazadas
+	std::cout << "\nRecorrido ascendente (hojas enlazadas):\n";
+	for (auto it = tree.begin(); it != tree.end(); ++it)
+		std::cout << "Key: " << it->key << ", ObjectID: " << it->ObjID << ", UseCounter: " << it->UseCounter << '\n';
+
+	// Recorrido descendente mediante reverse_iterator
+	std::cout << "\nRecorrido descendente:\n";
+	for (auto it = tree.rbegin(); it != tree.rend(); ++it)
+		std::cout << '(' << it->key << ',' << it->ObjID << ") ";
+	std::cout << '\n';
+
+	// Busqueda por clave y por pareja exacta (key, ObjID)
+	std::cout << "\nPruebas de Search:\n";
+	for (int key : { 10, 50, 90, 125, 999 })
+	{
+		const auto objectRef = tree.Search(key);
+		if (objectRef)
+			std::cout << "Key " << key << " encontrada. ObjectID: " << *objectRef << '\n';
+		else
+			std::cout << "Key " << key << " no encontrada.\n";
+	}
+
+	std::uint64_t useCounter = 0;
+	if (tree.Search(70, 7, &useCounter))
+		std::cout << "Busqueda exacta (70,7), UseCounter: " << useCounter << '\n';
+
+	// Consulta por intervalo inclusivo [low, high]
+	std::cout << "\nRange(30, 90): ";
+	for (const auto& entry : tree.Range(30, 90))
+		std::cout << '(' << entry.key << ',' << entry.ObjID << ") ";
+	std::cout << '\n';
+
+	// Eliminaciones que fuerzan redistribuciones, fusiones y posible contraccion
+	std::cout << "\nPruebas de Remove:\n";
+    
+    auto elements = std::vector<std::pair<int, int>>{
+		{ 10, 1 }, { 30, 3 }, { 50, 5 }, { 70, 7 },
+		{ 90, 9 }, { 110, 11 }, { 120, 12 }, { 125, 125 }
+	};
+	for (const auto& [key, objectRef] : elements)
+	{
+		if (tree.Remove(key, objectRef))
+			std::cout << "Eliminado: " << key << '\n';
+		else
+			std::cout << "No se pudo eliminar: " << key << '\n';
+	}
+
+	std::cout << "BPlusTree tras eliminaciones: ";
+	tree.Print(std::cout);
+	std::cout << "\nSize: " << tree.size() << ", Height: " << tree.height() << '\n';
+
+	// Persistencia: el operador << escribe el formato BPTREE versionado.
+	{
+		std::ofstream out("bplustree.txt", std::ios::trunc);
+		out << tree;
+	}
+
+	BPlusTree<int, int> loaded(4, true);
+	{
+		std::ifstream in("bplustree.txt");
+		if (!(in >> loaded))
+			std::cout << "Error al leer bplustree.txt\n";
+	}
+
+	std::cout << "BPlusTree leido desde archivo: ";
+	loaded.Print(std::cout);
+	std::cout << "\nSize: " << loaded.size() << ", Height: " << loaded.height() << '\n';
+
+	// Concurrencia: varios escritores insertan claves distintas en el mismo arbol.
+	constexpr std::size_t WorkerCount = 4;
+	constexpr int ConcurrentCount = 4000;
+	BPlusTree<int, int> concurrent(8, true);
+	std::array<std::thread, WorkerCount> workers;
+	for (std::size_t worker = 0; worker < WorkerCount; ++worker)
+	{
+		workers[worker] = std::thread([&concurrent, worker]()
+		{
+			for (int key = static_cast<int>(worker); key < ConcurrentCount;
+				key += static_cast<int>(WorkerCount))
+				concurrent.Insert(key, key);
+		});
+	}
+	for (std::thread& worker : workers)
+		worker.join();
+
+	std::cout << "Insercion concurrente: esperados " << ConcurrentCount
+		<< ", obtenidos " << concurrent.size() << '\n';
+
+	loaded.clear();
+	std::cout << "BPlusTree cargado tras clear: " << loaded.empty() << '\n';
+}
+RTreeBox<3> MakeDemoRTreeBox(double minX, double minY, double minZ,double maxX, double maxY, double maxZ)
+{
+	RTreeBox<3> box;
+	box.min = { minX, minY, minZ };
+	box.max = { maxX, maxY, maxZ };
+	return box;
+}
+
+void DemoRTree()
+{
+	PrintColored(std::cout, "Pruebas para RTree", Color::Yellow);
+
+	using Geometry = RTreeBox<3>;
+	using SpatialIndex = RTree<Geometry, 3>;
+
+	SpatialIndex tree;
+
+	// Insercion de una coleccion de cajas distribuidas en una cuadricula 3D.
+	for (int i = 0; i < 18; ++i)
+	{
+		const double x = static_cast<double>(i % 3) * 2.5;
+		const double y = static_cast<double>((i / 3) % 3) * 2.5;
+		const double z = static_cast<double>(i / 9) * 2.5;
+		tree.Insert(MakeDemoRTreeBox(x, y, z, x + 1.0, y + 1.0, z + 1.0));
+	}
+
+	std::cout << "RTree tras inserciones: Size: " << tree.size()
+		<< ", Height: " << tree.height() << '\n';
+	std::cout << "Invariantes internas validas: "
+		<< (tree.Validate() ? "si" : "no") << '\n';
+
+	// Consulta espacial: las cajas que intersectan el volumen de consulta.
+	const Geometry query = MakeDemoRTreeBox(
+		-0.25, -0.25, -0.25,
+		3.75, 3.75, 1.75);
+	const std::vector<const Geometry*> hits = tree.search_intersects(query);
+
+	std::cout << "\nConsulta por interseccion. Candidatos encontrados: "
+		<< hits.size() << '\n';
+	for (const Geometry* geometry : hits)
+		std::cout << "MBR: " << *geometry << '\n';
+
+	// Persistencia: se guardan las geometrias y se reconstruye el indice al leer.
+	{
+		std::ofstream out("rtree.txt", std::ios::trunc);
+		out << tree;
+	}
+
+	SpatialIndex loaded;
+	{
+		std::ifstream in("rtree.txt");
+		if (!(in >> loaded))
+			std::cout << "Error al leer rtree.txt\n";
+	}
+
+	std::cout << "RTree leido desde archivo: Size: " << loaded.size()
+		<< ", Height: " << loaded.height()
+		<< ", Invariantes validas: " << (loaded.Validate() ? "si" : "no") << '\n';
+
+	// Exportacion VTK legacy: visualiza MBR de paginas y geometria.
+	if (tree.WriteVTK("rtree_demo.vtk"))
+		std::cout << "Archivo VTK generado: rtree_demo.vtk\n";
+	else
+		std::cout << "No se pudo escribir rtree_demo.vtk\n";
+
+	// Concurrencia: inserciones independientes protegidas por el mutex exclusivo.
+	constexpr std::size_t WorkerCount = 4;
+	constexpr int EntriesPerWorker = 40;
+	SpatialIndex concurrent;
+	std::array<std::thread, WorkerCount> workers;
+	for (std::size_t worker = 0; worker < WorkerCount; ++worker)
+	{
+		workers[worker] = std::thread([&concurrent, worker]()
+		{
+			for (int i = 0; i < EntriesPerWorker; ++i)
+			{
+				const double x = static_cast<double>(worker * EntriesPerWorker + i) * 1.5;
+				concurrent.Insert(MakeDemoRTreeBox(x, 0.0, 0.0, x + 0.5, 0.5, 0.5));
+			}
+		});
+	}
+	for (std::thread& worker : workers)
+		worker.join();
+
+	std::cout << "Insercion concurrente: esperados "
+		<< WorkerCount * EntriesPerWorker
+		<< ", obtenidos " << concurrent.size()
+		<< ", invariantes validas: " << (concurrent.Validate() ? "si" : "no") << '\n';
+
+	loaded.clear();
+	std::cout << "RTree cargado tras clear: " << loaded.empty() << '\n';
+}
+
+struct DemoGraphPoint3D
+{
+	double x = 0.0;
+	double y = 0.0;
+	double z = 0.0;
+
+	friend std::ostream& operator<<(std::ostream& os, const DemoGraphPoint3D& point)
+	{
+		return os << point.x << ' ' << point.y << ' ' << point.z;
+	}
+
+	friend std::istream& operator>>(std::istream& is, DemoGraphPoint3D& point)
+	{
+		return is >> point.x >> point.y >> point.z;
+	}
+};
+
+void DemoGraph()
+{
+	PrintColored(std::cout, "Pruebas para Graph", Color::Yellow);
+
+	using DirectedGraph = Graph<DemoGraphPoint3D>;
+	using NodePtr = DirectedGraph::NodePtr;
+
+	DirectedGraph graph;
+	NodePtr a = graph.InsertNode({ 0.0, 0.0, 0.0 });
+	NodePtr b = graph.InsertNode({ 1.0, 0.0, 0.0 });
+	NodePtr c = graph.InsertNode({ 1.0, 1.0, 0.0 });
+	NodePtr d = graph.InsertNode({ 2.0, 1.0, 0.0 });
+	NodePtr e = graph.InsertNode({ 2.0, 2.0, 0.0 });
+	NodePtr f = graph.InsertNode({ 3.0, 2.0, 0.0 });
+
+	// Aristas dirigidas: a -> b no implica b -> a.
+	graph.InsertEdge(a, b, 1.0);
+	graph.InsertEdge(a, c, 2.2);
+	graph.InsertEdge(b, c, 1.2);
+	graph.InsertEdge(b, d, 2.4);
+	graph.InsertEdge(c, d, 1.1);
+	graph.InsertEdge(c, e, 2.0);
+	graph.InsertEdge(d, f, 1.0);
+	graph.InsertEdge(e, f, 1.2);
+
+	std::cout << "Graph dirigido y disperso: Nodes: " << graph.node_count()
+		<< ", Edges: " << graph.edge_count() << '\n';
+	std::cout << "Grado saliente de c: " << graph.out_degree(c) << '\n';
+	std::cout << "Aristas salientes de c:\n";
+	for (const auto& edge : graph.out_edges(c))
+	{
+		const auto value = graph.value_of(edge.target);
+		if (value)
+			std::cout << " -> (" << value->x << ',' << value->y << ',' << value->z
+				<< ") peso=" << edge.weight << '\n';
+	}
+
+	// A*: devuelve una secuencia de punteros y el coste acumulado.
+	const auto path = graph.AStar(a, f);
+	if (path.found)
+	{
+		std::cout << "\nRuta A* (heuristica default = 0), costo: " << path.cost << '\n';
+		for (NodePtr node : path.nodes)
+		{
+			const auto value = graph.value_of(node);
+			if (value)
+				std::cout << '(' << value->x << ',' << value->y << ',' << value->z << ") ";
+		}
+		std::cout << '\n';
+	}
+	else
+		std::cout << "No existe ruta de a hasta f\n";
+
+	const auto reversePath = graph.AStar(f, a);
+	std::cout << "Ruta inversa f -> a existente: " << (reversePath.found ? "si" : "no") << '\n';
+
+	// Persistencia: los indices del archivo reconstruyen las aristas como punteros.
+	{
+		std::ofstream out("graph.txt", std::ios::trunc);
+		out << graph;
+	}
+
+	DirectedGraph loaded;
+	{
+		std::ifstream in("graph.txt");
+		if (!(in >> loaded))
+			std::cout << "Error al leer graph.txt\n";
+	}
+	std::cout << "Graph leido desde archivo: Nodes: " << loaded.node_count()
+		<< ", Edges: " << loaded.edge_count() << '\n';
+
+	if (graph.WriteVTK("graph_demo.vtk"))
+		std::cout << "Archivo VTK generado: graph_demo.vtk\n";
+	else
+		std::cout << "No se pudo escribir graph_demo.vtk\n";
+
+	// Concurrencia: cada worker crea una cadena independiente de nodos.
+	constexpr std::size_t WorkerCount = 4;
+	constexpr int NodesPerWorker = 16;
+	DirectedGraph concurrent;
+	std::array<std::vector<NodePtr>, WorkerCount> workerNodes;
+	std::array<std::thread, WorkerCount> workers;
+
+	for (std::size_t worker = 0; worker < WorkerCount; ++worker)
+	{
+		workers[worker] = std::thread([&concurrent, &workerNodes, worker]()
+		{
+			auto& nodes = workerNodes[worker];
+			nodes.reserve(NodesPerWorker);
+			for (int i = 0; i < NodesPerWorker; ++i)
+			{
+				const double x = static_cast<double>(i);
+				const double y = static_cast<double>(worker) * 2.0;
+				nodes.push_back(concurrent.InsertNode({ x, y, 0.0 }));
+			}
+		});
+	}
+	for (std::thread& worker : workers)
+		worker.join();
+
+	// Los enlaces se agregan tras el join para no compartir listas de trabajo.
+	for (const auto& nodes : workerNodes)
+		for (std::size_t i = 1; i < nodes.size(); ++i)
+			concurrent.InsertEdge(nodes[i - 1], nodes[i], 1.0);
+
+	std::cout << "Grafo concurrente: Nodes: " << concurrent.node_count()
+		<< ", Edges: " << concurrent.edge_count() << '\n';
+	const auto concurrentPath = concurrent.AStar(workerNodes[0].front(), workerNodes[0].back());
+	std::cout << "Ruta en cadena concurrente encontrada: "
+		<< (concurrentPath.found ? "si" : "no")
+		<< ", costo: " << concurrentPath.cost << '\n';
+
+	loaded.clear();
+	std::cout << "Graph cargado tras clear: " << loaded.empty() << '\n';
 }
