@@ -17,8 +17,7 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-#include "BTree.h"
+#include "GeneralContainer.h"
 
 /**
  * @brief Value stored in a B+ tree leaf.
@@ -70,7 +69,7 @@ private:
 
     template <typename, bool>
     friend class BPlusTreeIterator;
-    template <typename, std::size_t>
+    template <typename, std::size_t, template <typename> typename...>
     friend class BPlusTreeBase;
 
     BPlusTreeIterator(PagePointer leaf, PagePointer lastLeaf,
@@ -187,6 +186,7 @@ struct BPlusTreeTraits : BTreeTraits<KeyType, ObjIDType>
 template <typename Entry>
 struct BPlusTreePage
 {
+    using Delim = Entry;
     bool leaf = true;
     BPlusTreePage* parent = nullptr;
     BPlusTreePage* prev = nullptr;
@@ -217,13 +217,13 @@ struct BPlusTreePage
  *       owns CBTreePage pages and BTreeIterator navigation state; inheriting
  *       those concrete algorithms would violate B+ tree leaf-only storage.
  */
-template <typename Traits, std::size_t Order = DEFAULT_BTREE_ORDER>
-class BPlusTreeBase
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+class BPlusTreeBase : public GeneralContainer<Traits, Mixins...>
 {
     static_assert(Order >= 3, "B+ tree order must be at least three");
 
 public:
-    using MySelf = BPlusTreeBase<Traits, Order>;
+    using MySelf = BPlusTreeBase<Traits, Order, Mixins...>;
     using key_type = typename Traits::key_type;
     using object_id_type = typename Traits::object_id_type;
     using value_type = typename Traits::value_type;
@@ -323,6 +323,9 @@ public:
         return Remove(key, objectId);
     }
 
+    /** @brief Implement ContainerCore */
+    void push_back(const value_type& value, Ref ref) override { Insert(value.key, static_cast<object_id_type>(ref)); }
+
     /** @brief Finds the first object reference associated with a key. */
     std::optional<object_id_type> Search(const key_type& key) const;
 
@@ -357,10 +360,10 @@ public:
     ForwardIterator end();
 
     /** @brief Returns a const iterator to the smallest value. */
-    ConstIterator begin() const;
+    ForwardIterator begin() const override;
 
     /** @brief Returns a const past-the-end iterator. */
-    ConstIterator end() const;
+    ForwardIterator end() const override;
 
     /** @brief Returns a reverse iterator to the greatest value. */
     BackwardIterator rbegin() { return BackwardIterator(end()); }
@@ -369,10 +372,10 @@ public:
     BackwardIterator rend() { return BackwardIterator(begin()); }
 
     /** @brief Returns a const reverse iterator to the greatest value. */
-    ConstBackwardIterator rbegin() const { return ConstBackwardIterator(end()); }
+    BackwardIterator rbegin() const { return BackwardIterator(end()); }
 
     /** @brief Returns a const reverse past-the-beginning iterator. */
-    ConstBackwardIterator rend() const { return ConstBackwardIterator(begin()); }
+    BackwardIterator rend() const { return BackwardIterator(begin()); }
 
     /** @brief Prints values in sorted order. */
     void Print(std::ostream& os) const;
@@ -395,19 +398,19 @@ private:
 
 /** @brief B+ tree specialization using the inherited BTreeTraits contract. */
 template <typename KeyType, typename ObjIDType = long, std::size_t Order = DEFAULT_BTREE_ORDER>
-using BPlusTree = BPlusTreeBase<BPlusTreeTraits<KeyType, ObjIDType>, Order>;
+using BPlusTree = BPlusTreeBase<BPlusTreeTraits<KeyType, ObjIDType>, Order, Callable, Applicable, Searchable, ReverseCallable>;
 
 // implementations
-template <typename Traits, std::size_t Order>
-auto BPlusTreeBase<Traits, Order>::minimum_value(const Node* page) -> const BPlusTreeBase::value_type&
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+auto BPlusTreeBase<Traits, Order, Mixins...>::minimum_value(const Node* page) -> const typename BPlusTreeBase<Traits, Order, Mixins...>::value_type&
 {
     while (!page->leaf)
         page = page->children.front();
     return page->entries.front();
 }
 
-template <typename Traits, std::size_t Order>
-void BPlusTreeBase<Traits, Order>::destroy_page(Node* page) noexcept
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+void BPlusTreeBase<Traits, Order, Mixins...>::destroy_page(Node* page) noexcept
 {
     if (!page)
         return;
@@ -416,8 +419,8 @@ void BPlusTreeBase<Traits, Order>::destroy_page(Node* page) noexcept
     delete page;
 }
 
-template <typename Traits, std::size_t Order>
-auto BPlusTreeBase<Traits, Order>::find_leaf(const value_type& value) const -> Node*
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+auto BPlusTreeBase<Traits, Order, Mixins...>::find_leaf(const value_type& value) const -> Node*
 {
     Node* page = m_Root;
     while (!page->leaf)
@@ -432,8 +435,8 @@ auto BPlusTreeBase<Traits, Order>::find_leaf(const value_type& value) const -> N
     return page;
 }
 
-template <typename Traits, std::size_t Order>
-auto BPlusTreeBase<Traits, Order>::find_leaf_by_key(const key_type& key) const -> Node*
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+auto BPlusTreeBase<Traits, Order, Mixins...>::find_leaf_by_key(const key_type& key) const -> Node*
 {
     Node* page = m_Root;
     while (!page->leaf)
@@ -447,15 +450,15 @@ auto BPlusTreeBase<Traits, Order>::find_leaf_by_key(const key_type& key) const -
     return page;
 }
 
-template <typename Traits, std::size_t Order>
-std::size_t BPlusTreeBase<Traits, Order>::lower_bound_value(const Node* leaf, const value_type& value)
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+std::size_t BPlusTreeBase<Traits, Order, Mixins...>::lower_bound_value(const Node* leaf, const value_type& value)
 {
     return static_cast<std::size_t>(std::lower_bound(
         leaf->entries.begin(), leaf->entries.end(), value, Compare{}) - leaf->entries.begin());
 }
 
-template <typename Traits, std::size_t Order>
-void BPlusTreeBase<Traits, Order>::refresh_separators(Node* page)
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+void BPlusTreeBase<Traits, Order, Mixins...>::refresh_separators(Node* page)
 {
     if (!page || page->leaf)
         return;
@@ -465,8 +468,8 @@ void BPlusTreeBase<Traits, Order>::refresh_separators(Node* page)
         page->separators.push_back(minimum_value(page->children[i]));
 }
 
-template <typename Traits, std::size_t Order>
-void BPlusTreeBase<Traits, Order>::refresh_to_root(Node* page)
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+void BPlusTreeBase<Traits, Order, Mixins...>::refresh_to_root(Node* page)
 {
     while (page)
     {
@@ -475,16 +478,16 @@ void BPlusTreeBase<Traits, Order>::refresh_to_root(Node* page)
     }
 }
 
-template <typename Traits, std::size_t Order>
-void BPlusTreeBase<Traits, Order>::update_height_unlocked() noexcept
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+void BPlusTreeBase<Traits, Order, Mixins...>::update_height_unlocked() noexcept
 {
     m_Height = 1;
     for (Node* page = m_Root; page && !page->leaf; page = page->children.front())
         ++m_Height;
 }
 
-template <typename Traits, std::size_t Order>
-void BPlusTreeBase<Traits, Order>::insert_parent(Node* left, const value_type& separator, Node* right)
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+void BPlusTreeBase<Traits, Order, Mixins...>::insert_parent(Node* left, const value_type& separator, Node* right)
 {
     Node* parent = left->parent;
     if (!parent)
@@ -513,8 +516,8 @@ void BPlusTreeBase<Traits, Order>::insert_parent(Node* left, const value_type& s
         refresh_to_root(parent);
 }
 
-template <typename Traits, std::size_t Order>
-void BPlusTreeBase<Traits, Order>::split_leaf(Node* leaf)
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+void BPlusTreeBase<Traits, Order, Mixins...>::split_leaf(Node* leaf)
 {
     Node* right = new Node(true);
     const std::size_t middle = leaf->entries.size() / 2;
@@ -535,8 +538,8 @@ void BPlusTreeBase<Traits, Order>::split_leaf(Node* leaf)
     insert_parent(leaf, right->entries.front(), right);
 }
 
-template <typename Traits, std::size_t Order>
-void BPlusTreeBase<Traits, Order>::split_internal(Node* page)
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+void BPlusTreeBase<Traits, Order, Mixins...>::split_internal(Node* page)
 {
     Node* right = new Node(false);
     const std::size_t middle = page->separators.size() / 2;
@@ -558,8 +561,8 @@ void BPlusTreeBase<Traits, Order>::split_internal(Node* page)
     insert_parent(page, promoted, right);
 }
 
-template <typename Traits, std::size_t Order>
-bool BPlusTreeBase<Traits, Order>::insert_unlocked(const key_type& key, const object_id_type& objectId, std::uint64_t useCounter)
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+bool BPlusTreeBase<Traits, Order, Mixins...>::insert_unlocked(const key_type& key, const object_id_type& objectId, std::uint64_t useCounter)
 {
     value_type value{ key, objectId, useCounter };
     if (m_Unique)
@@ -595,8 +598,8 @@ bool BPlusTreeBase<Traits, Order>::insert_unlocked(const key_type& key, const ob
     return true;
 }
 
-template <typename Traits, std::size_t Order>
-void BPlusTreeBase<Traits, Order>::remove_child(Node* parent, std::size_t childIndex)
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+void BPlusTreeBase<Traits, Order, Mixins...>::remove_child(Node* parent, std::size_t childIndex)
 {
     parent->children.erase(parent->children.begin() + static_cast<std::ptrdiff_t>(childIndex));
     if (!parent->separators.empty())
@@ -607,8 +610,8 @@ void BPlusTreeBase<Traits, Order>::remove_child(Node* parent, std::size_t childI
     refresh_separators(parent);
 }
 
-template <typename Traits, std::size_t Order>
-void BPlusTreeBase<Traits, Order>::collapse_root()
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+void BPlusTreeBase<Traits, Order, Mixins...>::collapse_root()
 {
     if (!m_Root->leaf && m_Root->children.size() == 1)
     {
@@ -626,8 +629,8 @@ void BPlusTreeBase<Traits, Order>::collapse_root()
     }
 }
 
-template <typename Traits, std::size_t Order>
-void BPlusTreeBase<Traits, Order>::rebalance_internal(Node* page)
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+void BPlusTreeBase<Traits, Order, Mixins...>::rebalance_internal(Node* page)
 {
     if (page == m_Root)
     {
@@ -693,8 +696,8 @@ void BPlusTreeBase<Traits, Order>::rebalance_internal(Node* page)
     rebalance_internal(parent);
 }
 
-template <typename Traits, std::size_t Order>
-void BPlusTreeBase<Traits, Order>::rebalance_leaf(Node* leaf)
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+void BPlusTreeBase<Traits, Order, Mixins...>::rebalance_leaf(Node* leaf)
 {
     if (leaf == m_Root)
         return;
@@ -750,8 +753,8 @@ void BPlusTreeBase<Traits, Order>::rebalance_leaf(Node* leaf)
     rebalance_internal(parent);
 }
 
-template <typename Traits, std::size_t Order>
-bool BPlusTreeBase<Traits, Order>::remove_unlocked(const key_type& key, const object_id_type& objectId)
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+bool BPlusTreeBase<Traits, Order, Mixins...>::remove_unlocked(const key_type& key, const object_id_type& objectId)
 {
     const value_type value{ key, objectId, 0 };
     Node* leaf = find_leaf(value);
@@ -777,8 +780,8 @@ bool BPlusTreeBase<Traits, Order>::remove_unlocked(const key_type& key, const ob
     return true;
 }
 
-template <typename Traits, std::size_t Order>
-void BPlusTreeBase<Traits, Order>::swap_state_unlocked(MySelf& other) noexcept
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+void BPlusTreeBase<Traits, Order, Mixins...>::swap_state_unlocked(MySelf& other) noexcept
 {
     std::swap(m_Root, other.m_Root);
     std::swap(m_FirstLeaf, other.m_FirstLeaf);
@@ -789,16 +792,16 @@ void BPlusTreeBase<Traits, Order>::swap_state_unlocked(MySelf& other) noexcept
     std::swap(m_Order, other.m_Order);
 }
 
-template <typename Traits, std::size_t Order>
-void BPlusTreeBase<Traits, Order>::write_entries(std::ostream& os, const Node* leaf)
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+void BPlusTreeBase<Traits, Order, Mixins...>::write_entries(std::ostream& os, const Node* leaf)
 {
     for (; leaf; leaf = leaf->next)
         for (const value_type& value : leaf->entries)
             os << value << '\n';
 }
 
-template <typename Traits, std::size_t Order>
-auto BPlusTreeBase<Traits, Order>::Search(const key_type& key) const -> std::optional<object_id_type>
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+auto BPlusTreeBase<Traits, Order, Mixins...>::Search(const key_type& key) const -> std::optional<object_id_type>
 {
     std::shared_lock lock(m_Mutex);
     Node* leaf = find_leaf_by_key(key);
@@ -817,8 +820,8 @@ auto BPlusTreeBase<Traits, Order>::Search(const key_type& key) const -> std::opt
     return std::nullopt;
 }
 
-template <typename Traits, std::size_t Order>
-bool BPlusTreeBase<Traits, Order>::Search(const key_type& key, const object_id_type& objectId, std::uint64_t* useCounter) const
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+bool BPlusTreeBase<Traits, Order, Mixins...>::Search(const key_type& key, const object_id_type& objectId, std::uint64_t* useCounter) const
 {
     std::shared_lock lock(m_Mutex);
     const value_type target{ key, objectId, 0 };
@@ -832,8 +835,8 @@ bool BPlusTreeBase<Traits, Order>::Search(const key_type& key, const object_id_t
     return true;
 }
 
-template <typename Traits, std::size_t Order>
-auto BPlusTreeBase<Traits, Order>::Range(const key_type& low, const key_type& high) const -> std::vector<value_type>
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+auto BPlusTreeBase<Traits, Order, Mixins...>::Range(const key_type& low, const key_type& high) const -> std::vector<value_type>
 {
     if (std::less<key_type>{}(high, low))
         throw std::invalid_argument("B+ tree range has high < low");
@@ -854,43 +857,43 @@ auto BPlusTreeBase<Traits, Order>::Range(const key_type& low, const key_type& hi
     return result;
 }
 
-template <typename Traits, std::size_t Order>
-std::size_t BPlusTreeBase<Traits, Order>::size() const
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+std::size_t BPlusTreeBase<Traits, Order, Mixins...>::size() const
 {
     std::shared_lock lock(m_Mutex);
     return m_NumEntries;
 }
 
-template <typename Traits, std::size_t Order>
-bool BPlusTreeBase<Traits, Order>::empty() const
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+bool BPlusTreeBase<Traits, Order, Mixins...>::empty() const
 {
     std::shared_lock lock(m_Mutex);
     return m_NumEntries == 0;
 }
 
-template <typename Traits, std::size_t Order>
-std::size_t BPlusTreeBase<Traits, Order>::height() const
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+std::size_t BPlusTreeBase<Traits, Order, Mixins...>::height() const
 {
     std::shared_lock lock(m_Mutex);
     return m_Height;
 }
 
-template <typename Traits, std::size_t Order>
-std::size_t BPlusTreeBase<Traits, Order>::GetOrder() const
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+std::size_t BPlusTreeBase<Traits, Order, Mixins...>::GetOrder() const
 {
     std::shared_lock lock(m_Mutex);
     return m_Order;
 }
 
-template <typename Traits, std::size_t Order>
-bool BPlusTreeBase<Traits, Order>::unique() const
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+bool BPlusTreeBase<Traits, Order, Mixins...>::unique() const
 {
     std::shared_lock lock(m_Mutex);
     return m_Unique;
 }
 
-template <typename Traits, std::size_t Order>
-void BPlusTreeBase<Traits, Order>::clear()
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+void BPlusTreeBase<Traits, Order, Mixins...>::clear()
 {
     std::unique_lock lock(m_Mutex);
     destroy_page(m_Root);
@@ -900,8 +903,8 @@ void BPlusTreeBase<Traits, Order>::clear()
     m_Height = 1;
 }
 
-template <typename Traits, std::size_t Order>
-auto BPlusTreeBase<Traits, Order>::begin() -> ForwardIterator
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+auto BPlusTreeBase<Traits, Order, Mixins...>::begin() -> ForwardIterator
 {
     std::shared_lock lock(m_Mutex);
     if (m_NumEntries == 0)
@@ -909,31 +912,31 @@ auto BPlusTreeBase<Traits, Order>::begin() -> ForwardIterator
     return ForwardIterator(m_FirstLeaf, m_LastLeaf, 0, this);
 }
 
-template <typename Traits, std::size_t Order>
-auto BPlusTreeBase<Traits, Order>::end() -> ForwardIterator
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+auto BPlusTreeBase<Traits, Order, Mixins...>::end() -> ForwardIterator
 {
     std::shared_lock lock(m_Mutex);
     return end_unlocked();
 }
 
-template <typename Traits, std::size_t Order>
-auto BPlusTreeBase<Traits, Order>::begin() const -> ConstIterator
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+auto BPlusTreeBase<Traits, Order, Mixins...>::begin() const -> ForwardIterator
 {
     std::shared_lock lock(m_Mutex);
     if (m_NumEntries == 0)
-        return ConstIterator(nullptr, m_LastLeaf, 0, this);
-    return ConstIterator(m_FirstLeaf, m_LastLeaf, 0, this);
+        return ForwardIterator(nullptr, m_LastLeaf, 0, this);
+    return ForwardIterator(m_FirstLeaf, m_LastLeaf, 0, this);
 }
 
-template <typename Traits, std::size_t Order>
-auto BPlusTreeBase<Traits, Order>::end() const -> ConstIterator
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+auto BPlusTreeBase<Traits, Order, Mixins...>::end() const -> ForwardIterator
 {
     std::shared_lock lock(m_Mutex);
-    return ConstIterator(nullptr, m_LastLeaf, 0, this);
+    return ForwardIterator(nullptr, m_LastLeaf, 0, this);
 }
 
-template <typename Traits, std::size_t Order>
-void BPlusTreeBase<Traits, Order>::Print(std::ostream& os) const
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+void BPlusTreeBase<Traits, Order, Mixins...>::Print(std::ostream& os) const
 {
     std::shared_lock lock(m_Mutex);
     os << '[';
@@ -951,8 +954,8 @@ void BPlusTreeBase<Traits, Order>::Print(std::ostream& os) const
     os << ']';
 }
 
-template <typename Traits, std::size_t Order>
-std::ostream& BPlusTreeBase<Traits, Order>::write(std::ostream& os, const MySelf& tree)
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+std::ostream& BPlusTreeBase<Traits, Order, Mixins...>::write(std::ostream& os, const MySelf& tree)
 {
     std::shared_lock lock(tree.m_Mutex);
     os << "BPTREE 1 " << tree.m_Order << ' '
@@ -961,8 +964,8 @@ std::ostream& BPlusTreeBase<Traits, Order>::write(std::ostream& os, const MySelf
     return os;
 }
 
-template <typename Traits, std::size_t Order>
-std::istream& BPlusTreeBase<Traits, Order>::read(std::istream& is, MySelf& tree)
+template <typename Traits, std::size_t Order, template <typename> typename... Mixins>
+std::istream& BPlusTreeBase<Traits, Order, Mixins...>::read(std::istream& is, MySelf& tree)
 {
     std::string magic;
     int version = 0;
