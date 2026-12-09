@@ -18,6 +18,8 @@
 #include <utility>
 #include <vector>
 
+#include "GeneralContainer.h"
+#include "mixins.h"
 /**
  * @brief Axis-aligned bounding box in an arbitrary number of dimensions.
  * @tparam Dimensions Number of spatial dimensions.
@@ -138,7 +140,7 @@ template <typename Geometry,
  * Pointers returned by search_intersects() refer to internal geometry values
  * and are invalidated by clear(), destruction, or future erase support.
  */
-template <typename Traits, std::size_t MaxEntries = 8, std::size_t MinEntries = MaxEntries / 2>
+template <typename Traits, std::size_t MaxEntries = 8, std::size_t MinEntries = MaxEntries / 2, template <typename> typename... Mixins>
 class RTreeBase
 {
     static_assert(MaxEntries >= 4, "R-tree nodes need at least four entries");
@@ -146,7 +148,7 @@ class RTreeBase
         "R-tree MinEntries must be >= 2 and <= MaxEntries / 2");
 
 public:
-    using MySelf = RTreeBase<Traits, MaxEntries, MinEntries>;
+    using MySelf = RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>;
     using geometry_type = typename Traits::geometry_type;
     using Box = typename Traits::box_type;
     using GeometryAdapter = typename Traits::GeometryAdapterType;
@@ -291,12 +293,12 @@ template <typename Geometry,
     typename GeometryAdapter = DefaultRTreeGeometryAdapter<Geometry, Dimensions>,
     std::size_t MaxEntries = 8,
     std::size_t MinEntries = MaxEntries / 2>
-using RTree = RTreeBase<RTreeTraits<Geometry, Dimensions, GeometryAdapter>, MaxEntries, MinEntries>;
+using RTree = RTreeBase<RTreeTraits<Geometry, Dimensions, GeometryAdapter>, MaxEntries, MinEntries, Callable, Applicable, Searchable>;
 
 // implementations
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-bool RTreeBase<Traits, MaxEntries, MinEntries>::Insert(const geometry_type& geometry)
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+bool RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::Insert(const geometry_type& geometry)
 {
     Box bounds = GeometryAdapter::bounds(geometry);
     if (!bounds.valid())
@@ -329,8 +331,8 @@ bool RTreeBase<Traits, MaxEntries, MinEntries>::Insert(const geometry_type& geom
     }
 }
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-auto RTreeBase<Traits, MaxEntries, MinEntries>::search_intersects(const Box& query) const -> std::vector<const geometry_type*>
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+auto RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::search_intersects(const Box& query) const -> std::vector<const geometry_type*>
 {
     if (!query.valid())
         throw std::invalid_argument("RTree query box is invalid");
@@ -341,36 +343,36 @@ auto RTreeBase<Traits, MaxEntries, MinEntries>::search_intersects(const Box& que
     return result;
 }
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-bool RTreeBase<Traits, MaxEntries, MinEntries>::Validate() const
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+bool RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::Validate() const
 {
     std::shared_lock lock(m_Mutex);
     return validate_node(m_Root, nullptr, true);
 }
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-std::size_t RTreeBase<Traits, MaxEntries, MinEntries>::size() const
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+std::size_t RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::size() const
 {
     std::shared_lock lock(m_Mutex);
     return m_Size;
 }
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-std::size_t RTreeBase<Traits, MaxEntries, MinEntries>::height() const
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+std::size_t RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::height() const
 {
     std::shared_lock lock(m_Mutex);
     return m_Height;
 }
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-bool RTreeBase<Traits, MaxEntries, MinEntries>::empty() const
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+bool RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::empty() const
 {
     std::shared_lock lock(m_Mutex);
     return m_Size == 0;
 }
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-void RTreeBase<Traits, MaxEntries, MinEntries>::clear()
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+void RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::clear()
 {
     std::unique_lock lock(m_Mutex);
     destroy_node(m_Root);
@@ -379,8 +381,8 @@ void RTreeBase<Traits, MaxEntries, MinEntries>::clear()
     m_Height = 1;
 }
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-bool RTreeBase<Traits, MaxEntries, MinEntries>::WriteVTK(const char* filename) const
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+bool RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::WriteVTK(const char* filename) const
 {
     static_assert(Dimensions == 3, "RTree::WriteVTK currently exports 3D boxes only");
     std::shared_lock lock(m_Mutex);
@@ -419,8 +421,8 @@ bool RTreeBase<Traits, MaxEntries, MinEntries>::WriteVTK(const char* filename) c
     return static_cast<bool>(os);
 }
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-std::ostream& RTreeBase<Traits, MaxEntries, MinEntries>::write(std::ostream& os, const MySelf& tree)
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+std::ostream& RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::write(std::ostream& os, const MySelf& tree)
 {
     std::shared_lock lock(tree.m_Mutex);
     os << "RTREE 1 " << Dimensions << ' ' << tree.m_Size << '\n';
@@ -428,8 +430,8 @@ std::ostream& RTreeBase<Traits, MaxEntries, MinEntries>::write(std::ostream& os,
     return os;
 }
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-std::istream& RTreeBase<Traits, MaxEntries, MinEntries>::read(std::istream& is, MySelf& tree)
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+std::istream& RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::read(std::istream& is, MySelf& tree)
 {
     std::string magic;
     int version = 0;
@@ -458,8 +460,8 @@ std::istream& RTreeBase<Traits, MaxEntries, MinEntries>::read(std::istream& is, 
 
 // private impl
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-double RTreeBase<Traits, MaxEntries, MinEntries>::volume(const Box& box) noexcept
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+double RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::volume(const Box& box) noexcept
 {
     double result = 1.0;
     for (std::size_t i = 0; i < Dimensions; ++i)
@@ -467,8 +469,8 @@ double RTreeBase<Traits, MaxEntries, MinEntries>::volume(const Box& box) noexcep
     return result;
 }
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-auto RTreeBase<Traits, MaxEntries, MinEntries>::unite(const Box& left, const Box& right) noexcept -> Box
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+auto RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::unite(const Box& left, const Box& right) noexcept -> Box
 {
     Box result;
     for (std::size_t i = 0; i < Dimensions; ++i)
@@ -479,8 +481,8 @@ auto RTreeBase<Traits, MaxEntries, MinEntries>::unite(const Box& left, const Box
     return result;
 }
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-void RTreeBase<Traits, MaxEntries, MinEntries>::destroy_node(Node* node) noexcept
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+void RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::destroy_node(Node* node) noexcept
 {
     if (!node)
         return;
@@ -491,8 +493,8 @@ void RTreeBase<Traits, MaxEntries, MinEntries>::destroy_node(Node* node) noexcep
     delete node;
 }
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-void RTreeBase<Traits, MaxEntries, MinEntries>::recalculate(Node* node) noexcept
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+void RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::recalculate(Node* node) noexcept
 {
     node->has_bounds = false;
     if (node->leaf)
@@ -525,8 +527,8 @@ void RTreeBase<Traits, MaxEntries, MinEntries>::recalculate(Node* node) noexcept
     }
 }
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-auto RTreeBase<Traits, MaxEntries, MinEntries>::choose_subtree(Node* node, const Box& bounds) -> Node*
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+auto RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::choose_subtree(Node* node, const Box& bounds) -> Node*
 {
     std::size_t bestIndex = 0;
     double bestEnlargement = std::numeric_limits<double>::max();
@@ -547,8 +549,8 @@ auto RTreeBase<Traits, MaxEntries, MinEntries>::choose_subtree(Node* node, const
     return node->children[bestIndex];
 }
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-std::size_t RTreeBase<Traits, MaxEntries, MinEntries>::widest_axis(const std::vector<Box>& boxes)
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+std::size_t RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::widest_axis(const std::vector<Box>& boxes)
 {
     std::size_t bestAxis = 0;
     double bestSpread = -1.0;
@@ -571,8 +573,8 @@ std::size_t RTreeBase<Traits, MaxEntries, MinEntries>::widest_axis(const std::ve
     return bestAxis;
 }
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-auto RTreeBase<Traits, MaxEntries, MinEntries>::split_node(Node* node) -> Node*
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+auto RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::split_node(Node* node) -> Node*
 {
     Node* sibling = new Node(node->leaf);
     try
@@ -641,8 +643,8 @@ auto RTreeBase<Traits, MaxEntries, MinEntries>::split_node(Node* node) -> Node*
     }
 }
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-auto RTreeBase<Traits, MaxEntries, MinEntries>::insert_recursive(Node* node, Entry* entry) -> Node*
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+auto RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::insert_recursive(Node* node, Entry* entry) -> Node*
 {
     if (node->leaf)
         node->entries.push_back(entry);
@@ -661,8 +663,8 @@ auto RTreeBase<Traits, MaxEntries, MinEntries>::insert_recursive(Node* node, Ent
     return count > MaxEntries ? split_node(node) : nullptr;
 }
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-void RTreeBase<Traits, MaxEntries, MinEntries>::search_recursive(const Node* node, const Box& query, std::vector<const geometry_type*>& result)
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+void RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::search_recursive(const Node* node, const Box& query, std::vector<const geometry_type*>& result)
 {
     if (!node->has_bounds || !node->bounds.intersects(query))
         return;
@@ -677,16 +679,16 @@ void RTreeBase<Traits, MaxEntries, MinEntries>::search_recursive(const Node* nod
         search_recursive(child, query, result);
 }
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-std::size_t RTreeBase<Traits, MaxEntries, MinEntries>::calculate_height(const Node* node) noexcept
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+std::size_t RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::calculate_height(const Node* node) noexcept
 {
     if (!node || node->leaf)
         return node ? 1 : 0;
     return 1 + calculate_height(node->children.front());
 }
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-void RTreeBase<Traits, MaxEntries, MinEntries>::swap_state_unlocked(MySelf& other) noexcept
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+void RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::swap_state_unlocked(MySelf& other) noexcept
 {
     std::swap(m_Root, other.m_Root);
     std::swap(m_Size, other.m_Size);
@@ -697,8 +699,8 @@ void RTreeBase<Traits, MaxEntries, MinEntries>::swap_state_unlocked(MySelf& othe
         other.m_Root->parent = nullptr;
 }
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-void RTreeBase<Traits, MaxEntries, MinEntries>::write_entries(std::ostream& os, const Node* node)
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+void RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::write_entries(std::ostream& os, const Node* node)
 {
     if (node->leaf)
     {
@@ -710,8 +712,8 @@ void RTreeBase<Traits, MaxEntries, MinEntries>::write_entries(std::ostream& os, 
         write_entries(os, child);
 }
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-bool RTreeBase<Traits, MaxEntries, MinEntries>::same_box(const Box& left, const Box& right) noexcept
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+bool RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::same_box(const Box& left, const Box& right) noexcept
 {
     for (std::size_t i = 0; i < Dimensions; ++i)
         if (left.min[i] != right.min[i] || left.max[i] != right.max[i])
@@ -719,8 +721,8 @@ bool RTreeBase<Traits, MaxEntries, MinEntries>::same_box(const Box& left, const 
     return true;
 }
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-bool RTreeBase<Traits, MaxEntries, MinEntries>::validate_node(const Node* node, const Node* parent, bool root)
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+bool RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::validate_node(const Node* node, const Node* parent, bool root)
 {
     if (!node || node->parent != parent)
         return false;
@@ -745,8 +747,8 @@ bool RTreeBase<Traits, MaxEntries, MinEntries>::validate_node(const Node* node, 
         (!copy.has_bounds || same_box(copy.bounds, node->bounds));
 }
 
-template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries>
-void RTreeBase<Traits, MaxEntries, MinEntries>::collect_boxes(const Node* node, std::vector<VisualBox>& boxes)
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+void RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::collect_boxes(const Node* node, std::vector<VisualBox>& boxes)
 {
     if (!node)
         return;
