@@ -22,6 +22,11 @@
 #include <unordered_set>
 #include <utility>
 #include <vector>
+#include <iterator>
+#include <string>
+
+#include "GeneralContainer.h"
+#include "mixins.h"
 
 /**
  * @brief Default A* heuristic. A zero heuristic is admissible for every graph
@@ -80,18 +85,6 @@ struct DefaultGraphPosition
     }
 };
 
-template <typename ValueType,
-    typename WeightType = double,
-    typename HeuristicType = DefaultGraphHeuristic<ValueType>,
-    typename PositionAccessor = DefaultGraphPosition<ValueType>>
-    struct GraphTraits
-{
-    using value_type = ValueType;
-    using weight_type = WeightType;
-    using Heuristic = HeuristicType;
-    using Position = PositionAccessor;
-};
-
 /**
  * @brief A graph vertex with a stable address and pointer-based adjacency.
  * @tparam ValueType Vertex payload type.
@@ -105,6 +98,10 @@ template <typename ValueType, typename WeightType = double>
 class GraphNode
 {
 public:
+    using Delim = char;
+
+    const ValueType& getValue() const noexcept { return m_Value; }
+
     struct Edge
     {
         GraphNode* target = nullptr;
@@ -116,7 +113,7 @@ private:
     std::vector<Edge> m_Edges;
     const void* m_Owner = nullptr;
 
-    template <typename>
+    template <typename, template <typename> typename...>
     friend class GraphBase;
 
 public:
@@ -129,6 +126,67 @@ public:
      *          a shared lock; this direct reference is not independently locked.
      */
     const ValueType& value() const noexcept { return m_Value; }
+};
+
+template <typename NodeType>
+class GraphForwardIterator
+{
+    const std::vector<NodeType*>* m_Nodes = nullptr;
+    std::size_t m_Index = 0;
+
+public:
+    using iterator_category = std::forward_iterator_tag;
+    using value_type = NodeType;
+    using difference_type = std::ptrdiff_t;
+    using pointer = const NodeType*;
+    using reference = const NodeType&;
+
+    GraphForwardIterator() = default;
+
+    GraphForwardIterator(
+        const std::vector<NodeType*>* nodes,
+        std::size_t index) noexcept
+        : m_Nodes(nodes), m_Index(index) {
+    }
+
+    reference operator*() const { return *m_Nodes->at(m_Index); }
+    pointer operator->() const { return m_Nodes->at(m_Index); }
+
+    GraphForwardIterator& operator++()
+    {
+        ++m_Index;
+        return *this;
+    }
+
+    GraphForwardIterator operator++(int)
+    {
+        auto copy = *this;
+        ++(*this);
+        return copy;
+    }
+
+    bool operator==(const GraphForwardIterator& other) const noexcept
+    {
+        return m_Nodes == other.m_Nodes && m_Index == other.m_Index;
+    }
+
+    bool operator!=(const GraphForwardIterator& other) const noexcept
+    {
+        return !(*this == other);
+    }
+};
+
+template <typename ValueType, typename WeightType = double,
+    typename HeuristicType = DefaultGraphHeuristic<ValueType>, typename PositionAccessor = DefaultGraphPosition<ValueType>>
+    struct GraphTraits
+{
+    using value_type = ValueType;
+    using weight_type = WeightType;
+    using Heuristic = HeuristicType;
+    using Position = PositionAccessor;
+
+    using Node = GraphNode<ValueType, WeightType>;
+    using ForwardIterator = GraphForwardIterator<Node>;
 };
 
 /**
@@ -146,11 +204,13 @@ public:
  * used concurrently with mutations. Use nodes_snapshot() for a stable list of
  * pointers, while still respecting node-removal lifetime rules.
  */
-template <typename Traits>
-class GraphBase
+template <typename Traits, template <typename> typename... Mixins>
+class GraphBase : public GeneralContainer<Traits, Mixins...>
 {
 public:
-    using MySelf = GraphBase<Traits>;
+    using Core = GeneralContainer<Traits, Mixins...>;
+    using CoreIterator = typename Traits::ForwardIterator;
+    using MySelf = GraphBase<Traits, Mixins...>;
     using value_type = typename Traits::value_type;
     using weight_type = typename Traits::weight_type;
     using Node = GraphNode<value_type, weight_type>;
@@ -165,39 +225,6 @@ public:
         bool found = false;
 
         explicit operator bool() const noexcept { return found; }
-    };
-
-    /**
-     * @brief Forward iterator over graph vertices.
-     * @warning Structural mutation invalidates iterators.
-     */
-    class Iterator
-    {
-        friend class GraphBase;
-        const MySelf* m_Graph = nullptr;
-        std::size_t m_Index = 0;
-
-        Iterator(const MySelf* graph, std::size_t index) noexcept
-            : m_Graph(graph), m_Index(index) {
-        }
-
-    public:
-        using iterator_category = std::forward_iterator_tag;
-        using value_type = Node;
-        using difference_type = std::ptrdiff_t;
-        using pointer = const Node*;
-        using reference = const Node&;
-
-        Iterator() = default;
-        reference operator*() const { return *m_Graph->m_Nodes.at(m_Index); }
-        pointer operator->() const { return m_Graph->m_Nodes.at(m_Index); }
-        Iterator& operator++() { ++m_Index; return *this; }
-        Iterator operator++(int) { Iterator copy = *this; ++(*this); return copy; }
-        bool operator==(const Iterator& other) const noexcept
-        {
-            return m_Graph == other.m_Graph && m_Index == other.m_Index;
-        }
-        bool operator!=(const Iterator& other) const noexcept { return !(*this == other); }
     };
 
 private:
@@ -226,6 +253,15 @@ public:
      * @return Stable pointer identifying the inserted vertex.
      */
     NodePtr insert_node(const value_type& value);
+
+    /** @brief Returns an iterator to the first vertex. */
+    CoreIterator begin() const override { return CoreIterator(&m_Nodes, 0); }
+
+    /** @brief Returns the past-the-end vertex iterator. */
+    CoreIterator end() const override { return CoreIterator(&m_Nodes, m_Nodes.size()); }
+
+    /** @brief pushes a node */
+    void push_back(const value_type& value, Ref) override { insert_node(value); }
 
     /** @brief Capitalized alias for insert_node(). */
     NodePtr InsertNode(const value_type& value) { return insert_node(value); }
@@ -281,12 +317,6 @@ public:
 
     /** @brief Returns a snapshot of the currently owned vertex pointers. */
     std::vector<NodePtr> nodes_snapshot() const;
-
-    /** @brief Returns an iterator to the first vertex. */
-    Iterator begin() const;
-
-    /** @brief Returns the past-the-end vertex iterator. */
-    Iterator end() const;
 
     /**
      * @brief Computes a shortest path with A* using the configured default heuristic.
@@ -344,12 +374,12 @@ public:
 
 /** @brief Conventional graph specialization using GraphTraits defaults. */
 template <typename ValueType, typename WeightType = double, typename HeuristicType = DefaultGraphHeuristic<ValueType>, typename PositionAccessor = DefaultGraphPosition<ValueType>>
-using Graph = GraphBase<GraphTraits<ValueType, WeightType, HeuristicType, PositionAccessor>>;
+using Graph = GraphBase<GraphTraits<ValueType, WeightType, HeuristicType, PositionAccessor>, Callable, Applicable, Searchable>;
 
 // implementations
 
-template <typename Traits>
-bool GraphBase<Traits>::valid_weight(const weight_type& weight)
+template <typename Traits, template <typename> typename... Mixins>
+bool GraphBase<Traits, Mixins...>::valid_weight(const weight_type& weight)
 {
     if constexpr (std::is_floating_point_v<weight_type>)
         return std::isfinite(weight) && weight >= weight_type{};
@@ -357,8 +387,8 @@ bool GraphBase<Traits>::valid_weight(const weight_type& weight)
         return weight >= weight_type{};
 }
 
-template <typename Traits>
-void GraphBase<Traits>::swap_state_unlocked(MySelf& other) noexcept
+template <typename Traits, template <typename> typename... Mixins>
+void GraphBase<Traits, Mixins...>::swap_state_unlocked(MySelf& other) noexcept
 {
     m_Nodes.swap(other.m_Nodes);
     std::swap(m_EdgeCount, other.m_EdgeCount);
@@ -368,8 +398,8 @@ void GraphBase<Traits>::swap_state_unlocked(MySelf& other) noexcept
         node->m_Owner = &other;
 }
 
-template <typename Traits>
-auto GraphBase<Traits>::insert_node(const value_type& value) -> NodePtr
+template <typename Traits, template <typename> typename... Mixins>
+auto GraphBase<Traits, Mixins...>::insert_node(const value_type& value) -> NodePtr
 {
     std::unique_lock lock(m_Mutex);
     NodePtr node = new Node(value);
@@ -386,8 +416,8 @@ auto GraphBase<Traits>::insert_node(const value_type& value) -> NodePtr
     return node;
 }
 
-template <typename Traits>
-bool GraphBase<Traits>::insert_edge(NodePtr source, NodePtr target, const weight_type& weight)
+template <typename Traits, template <typename> typename... Mixins>
+bool GraphBase<Traits, Mixins...>::insert_edge(NodePtr source, NodePtr target, const weight_type& weight)
 {
     if (!valid_weight(weight))
         throw std::invalid_argument("Graph edge weight must be finite and non-negative");
@@ -410,8 +440,8 @@ bool GraphBase<Traits>::insert_edge(NodePtr source, NodePtr target, const weight
     return true;
 }
 
-template <typename Traits>
-bool GraphBase<Traits>::remove_node(NodePtr node)
+template <typename Traits, template <typename> typename... Mixins>
+bool GraphBase<Traits, Mixins...>::remove_node(NodePtr node)
 {
     std::unique_lock lock(m_Mutex);
     if (!owns_unlocked(node))
@@ -434,8 +464,8 @@ bool GraphBase<Traits>::remove_node(NodePtr node)
     return true;
 }
 
-template <typename Traits>
-auto GraphBase<Traits>::value_of(NodePtr node) const -> std::optional<value_type>
+template <typename Traits, template <typename> typename... Mixins>
+auto GraphBase<Traits, Mixins...>::value_of(NodePtr node) const -> std::optional<value_type>
 {
     std::shared_lock lock(m_Mutex);
     if (!owns_unlocked(node))
@@ -443,8 +473,8 @@ auto GraphBase<Traits>::value_of(NodePtr node) const -> std::optional<value_type
     return node->m_Value;
 }
 
-template <typename Traits>
-auto GraphBase<Traits>::out_edges(NodePtr node) const -> std::vector<typename Node::Edge>
+template <typename Traits, template <typename> typename... Mixins>
+auto GraphBase<Traits, Mixins...>::out_edges(NodePtr node) const -> std::vector<typename Node::Edge>
 {
     std::shared_lock lock(m_Mutex);
     if (!owns_unlocked(node))
@@ -452,8 +482,8 @@ auto GraphBase<Traits>::out_edges(NodePtr node) const -> std::vector<typename No
     return node->m_Edges;
 }
 
-template <typename Traits>
-std::size_t GraphBase<Traits>::out_degree(NodePtr node) const
+template <typename Traits, template <typename> typename... Mixins>
+std::size_t GraphBase<Traits, Mixins...>::out_degree(NodePtr node) const
 {
     std::shared_lock lock(m_Mutex);
     if (!owns_unlocked(node))
@@ -461,51 +491,37 @@ std::size_t GraphBase<Traits>::out_degree(NodePtr node) const
     return node->m_Edges.size();
 }
 
-template <typename Traits>
-std::size_t GraphBase<Traits>::node_count() const
+template <typename Traits, template <typename> typename... Mixins>
+std::size_t GraphBase<Traits, Mixins...>::node_count() const
 {
     std::shared_lock lock(m_Mutex);
     return m_Nodes.size();
 }
 
-template <typename Traits>
-std::size_t GraphBase<Traits>::edge_count() const
+template <typename Traits, template <typename> typename... Mixins>
+std::size_t GraphBase<Traits, Mixins...>::edge_count() const
 {
     std::shared_lock lock(m_Mutex);
     return m_EdgeCount;
 }
 
-template <typename Traits>
-bool GraphBase<Traits>::empty() const
+template <typename Traits, template <typename> typename... Mixins>
+bool GraphBase<Traits, Mixins...>::empty() const
 {
     std::shared_lock lock(m_Mutex);
     return m_Nodes.empty();
 }
 
-template <typename Traits>
-auto GraphBase<Traits>::nodes_snapshot() const -> std::vector<NodePtr>
+template <typename Traits, template <typename> typename... Mixins>
+auto GraphBase<Traits, Mixins...>::nodes_snapshot() const -> std::vector<NodePtr>
 {
     std::shared_lock lock(m_Mutex);
     return m_Nodes;
 }
 
-template <typename Traits>
-auto  GraphBase<Traits>::begin() const-> Iterator
-{
-    std::shared_lock lock(m_Mutex);
-    return Iterator(this, 0);
-}
-
-template <typename Traits>
-auto  GraphBase<Traits>::end() const-> Iterator
-{
-    std::shared_lock lock(m_Mutex);
-    return Iterator(this, m_Nodes.size());
-}
-
-template <typename Traits>
+template <typename Traits, template <typename> typename... Mixins>
 template <typename HeuristicFunction>
-auto GraphBase<Traits>::AStar(NodePtr start, NodePtr goal, HeuristicFunction heuristic) const -> Path
+auto GraphBase<Traits, Mixins...>::AStar(NodePtr start, NodePtr goal, HeuristicFunction heuristic) const -> Path
 {
     std::shared_lock lock(m_Mutex);
     Path result;
@@ -598,9 +614,9 @@ auto GraphBase<Traits>::AStar(NodePtr start, NodePtr goal, HeuristicFunction heu
     return result;
 }
 
-template <typename Traits>
+template <typename Traits, template <typename> typename... Mixins>
 template <typename Function>
-bool GraphBase<Traits>::update_node(NodePtr node, Function&& function)
+bool GraphBase<Traits, Mixins...>::update_node(NodePtr node, Function&& function)
 {
     std::unique_lock lock(m_Mutex);
     if (!owns_unlocked(node))
@@ -609,8 +625,8 @@ bool GraphBase<Traits>::update_node(NodePtr node, Function&& function)
     return true;
 }
 
-template <typename Traits>
-void GraphBase<Traits>::clear() noexcept
+template <typename Traits, template <typename> typename... Mixins>
+void GraphBase<Traits, Mixins...>::clear() noexcept
 {
     std::unique_lock lock(m_Mutex);
     for (NodePtr node : m_Nodes)
@@ -622,8 +638,8 @@ void GraphBase<Traits>::clear() noexcept
     m_EdgeCount = 0;
 }
 
-template <typename Traits>
-bool GraphBase<Traits>::WriteVTK(const char* filename) const
+template <typename Traits, template <typename> typename... Mixins>
+bool GraphBase<Traits, Mixins...>::WriteVTK(const char* filename) const
 {
     std::shared_lock lock(m_Mutex);
     std::ofstream os(filename);
@@ -657,8 +673,8 @@ bool GraphBase<Traits>::WriteVTK(const char* filename) const
     return static_cast<bool>(os);
 }
 
-template <typename Traits>
-std::ostream& GraphBase<Traits>::write(std::ostream& os, const MySelf& graph)
+template <typename Traits, template <typename> typename... Mixins>
+std::ostream& GraphBase<Traits, Mixins...>::write(std::ostream& os, const MySelf& graph)
 {
     std::shared_lock lock(graph.m_Mutex);
     std::unordered_map<NodePtr, std::size_t> index;
@@ -677,8 +693,8 @@ std::ostream& GraphBase<Traits>::write(std::ostream& os, const MySelf& graph)
     return os;
 }
 
-template <typename Traits>
-std::istream& GraphBase<Traits>::read(std::istream& is, MySelf& graph)
+template <typename Traits, template <typename> typename... Mixins>
+std::istream& GraphBase<Traits, Mixins...>::read(std::istream& is, MySelf& graph)
 {
     std::string magic;
     int version = 0;

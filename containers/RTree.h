@@ -7,9 +7,11 @@
 #include <cstddef>
 #include <fstream>
 #include <ios>
+#include <iterator>
 #include <limits>
 #include <istream>
 #include <mutex>
+#include <memory>
 #include <ostream>
 #include <shared_mutex>
 #include <stdexcept>
@@ -112,14 +114,105 @@ struct DefaultRTreeGeometryAdapter<RTreeBox<Dimensions>, Dimensions>
     }
 };
 
-template <typename Geometry,
-    std::size_t Dimensions,
-    typename GeometryAdapter = DefaultRTreeGeometryAdapter<Geometry, Dimensions>>
-    struct RTreeTraits
+
+template <typename T>
+struct RTreeCoreNode
+{
+    using Delim = char;
+
+    const T* value = nullptr;
+    Ref ref{};
+
+    RTreeCoreNode() = default;
+
+    RTreeCoreNode(const T* value, Ref ref = {})
+        : value(value), ref(ref) {
+    }
+
+    const T& getValue() const { return *value; }
+    Ref getRef() const { return ref; }
+
+    friend std::ostream& operator<<(std::ostream& os, const RTreeCoreNode& node)
+    {
+        return os << node.getValue();
+    }
+
+    friend std::istream& operator>>(std::istream& is, RTreeCoreNode& node)
+    {
+        // La lectura directa de un nodo proxy no está soportada.
+        return is;
+    }
+};
+
+template <typename T>
+class RTreeForwardIterator
+{
+public:
+    using Node = RTreeCoreNode<T>;
+    using Storage = std::vector<Node>;
+
+    using iterator_category = std::forward_iterator_tag;
+    using value_type = Node;
+    using difference_type = std::ptrdiff_t;
+    using pointer = const Node*;
+    using reference = const Node&;
+
+private:
+    std::shared_ptr<const Storage> m_Storage;
+    std::size_t m_Index = 0;
+
+public:
+    RTreeForwardIterator() = default;
+
+    RTreeForwardIterator(
+        std::shared_ptr<const Storage> storage,
+        std::size_t index)
+        : m_Storage(std::move(storage)), m_Index(index) {
+    }
+
+    reference operator*() const { return (*m_Storage)[m_Index]; }
+    pointer operator->() const { return &(*m_Storage)[m_Index]; }
+
+    RTreeForwardIterator& operator++()
+    {
+        ++m_Index;
+        return *this;
+    }
+
+    RTreeForwardIterator operator++(int)
+    {
+        auto copy = *this;
+        ++(*this);
+        return copy;
+    }
+
+    friend bool operator==(
+        const RTreeForwardIterator& lhs,
+        const RTreeForwardIterator& rhs)
+    {
+        return lhs.m_Storage == rhs.m_Storage &&
+            lhs.m_Index == rhs.m_Index;
+    }
+
+    friend bool operator!=(
+        const RTreeForwardIterator& lhs,
+        const RTreeForwardIterator& rhs)
+    {
+        return !(lhs == rhs);
+    }
+};
+
+template <typename Geometry, std::size_t Dimensions, typename GeometryAdapter = DefaultRTreeGeometryAdapter<Geometry, Dimensions>>
+struct RTreeTraits
 {
     using geometry_type = Geometry;
+    using value_type = Geometry;
     using box_type = RTreeBox<Dimensions>;
     using GeometryAdapterType = GeometryAdapter;
+
+    using Node = RTreeCoreNode<Geometry>;
+    using ForwardIterator = RTreeForwardIterator<Geometry>;
+
     static constexpr std::size_t dimensions = Dimensions;
 };
 
@@ -141,11 +234,10 @@ template <typename Geometry,
  * and are invalidated by clear(), destruction, or future erase support.
  */
 template <typename Traits, std::size_t MaxEntries = 8, std::size_t MinEntries = MaxEntries / 2, template <typename> typename... Mixins>
-class RTreeBase
+class RTreeBase : public GeneralContainer<Traits, Mixins...>
 {
     static_assert(MaxEntries >= 4, "R-tree nodes need at least four entries");
-    static_assert(MinEntries >= 2 && MinEntries <= MaxEntries / 2,
-        "R-tree MinEntries must be >= 2 and <= MaxEntries / 2");
+    static_assert(MinEntries >= 2 && MinEntries <= MaxEntries / 2, "R-tree MinEntries must be >= 2 and <= MaxEntries / 2");
 
 public:
     using MySelf = RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>;
@@ -158,6 +250,7 @@ public:
     {
         geometry_type geometry;
         Box bounds;
+        Ref ref{};
     };
 
     struct Node
@@ -183,6 +276,12 @@ private:
     Node* m_Root = new Node(true);
     std::size_t m_Size = 0;
     std::size_t m_Height = 1;
+
+    mutable std::mutex m_CacheMutex;
+    mutable std::shared_ptr<typename Traits::ForwardIterator::Storage> m_IteratorCache;
+
+    static void collect_iterator_nodes(const Node* node, typename Traits::ForwardIterator::Storage& result);
+    auto iterator_snapshot() const -> std::shared_ptr<const typename Traits::ForwardIterator::Storage>;
 
     static double volume(const Box& box) noexcept;
     static Box unite(const Box& left, const Box& right) noexcept;
@@ -217,6 +316,11 @@ private:
     static void collect_boxes(const Node* node, std::vector<VisualBox>& boxes);
 
 public:
+    using Core = GeneralContainer<Traits, Mixins...>;
+    using CoreValue = typename Traits::value_type;
+    using CoreIterator = typename Traits::ForwardIterator;
+
+
     /** @brief Constructs an empty R-tree. */
     RTreeBase() = default;
     RTreeBase(const MySelf&) = delete;
@@ -229,6 +333,15 @@ public:
         m_Root = nullptr;
     }
 
+    /** @brief Lowercase alias for Insert(). */
+    void push_back(const CoreValue& value, Ref ref) override { Insert(value, ref); }
+
+    /** @brief Returns an iterator. */
+    CoreIterator begin() const override;
+
+    /** @brief Returns an iterator. */
+    CoreIterator end() const override;
+
     /**
      * @brief Inserts a geometry by value and indexes its adapter-provided bounds.
      * @param geometry Geometry to store in the leaf level.
@@ -236,8 +349,17 @@ public:
      */
     bool Insert(const geometry_type& geometry);
 
+    /**
+     * @brief Inserts a geometry by value and indexes its adapter-provided bounds.
+     * @param geometry Geometry to store in the leaf level.
+     * @param ref Reference.
+     * @return True when insertion succeeds.
+     */
+    bool Insert(const geometry_type& geometry, Ref ref);
+
     /** @brief Lowercase alias for Insert(). */
     bool insert(const geometry_type& geometry) { return Insert(geometry); }
+
 
     /**
      * @brief Returns geometries whose indexed bounds intersect the query box.
@@ -298,35 +420,102 @@ using RTree = RTreeBase<RTreeTraits<Geometry, Dimensions, GeometryAdapter>, MaxE
 // implementations
 
 template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+auto RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::collect_iterator_nodes(const Node* node, typename Traits::ForwardIterator::Storage& result) -> void
+{
+    if (!node)
+        return;
+
+    if (node->leaf)
+    {
+        for (const Entry* entry : node->entries)
+            result.emplace_back(&entry->geometry, entry->ref);
+    }
+    else
+    {
+        for (const Node* child : node->children)
+            collect_iterator_nodes(child, result);
+    }
+}
+
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+auto RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::iterator_snapshot() const-> std::shared_ptr<const typename Traits::ForwardIterator::Storage>
+{
+    std::shared_lock treeLock(m_Mutex);
+    std::lock_guard cacheLock(m_CacheMutex);
+
+    if (!m_IteratorCache)
+    {
+        m_IteratorCache =
+            std::make_shared<typename Traits::ForwardIterator::Storage>();
+
+        m_IteratorCache->reserve(m_Size);
+        collect_iterator_nodes(m_Root, *m_IteratorCache);
+    }
+
+    return m_IteratorCache;
+}
+
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+auto RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::begin() const-> CoreIterator
+{
+    auto storage = iterator_snapshot();
+    return CoreIterator(storage, 0);
+}
+
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+auto RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::end() const-> CoreIterator
+{
+    auto storage = iterator_snapshot();
+    return CoreIterator(storage, storage->size());
+}
+
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
 bool RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::Insert(const geometry_type& geometry)
 {
+    return Insert(geometry, Ref{});
+}
+
+template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
+bool RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::Insert(const geometry_type& geometry, Ref ref)
+{
     Box bounds = GeometryAdapter::bounds(geometry);
+
     if (!bounds.valid())
         throw std::invalid_argument("RTree geometry adapter returned invalid bounds");
 
     std::unique_lock lock(m_Mutex);
-    Entry* entry = new Entry{ geometry, bounds };
+
+    Entry* entry = new Entry{ geometry, bounds, ref };
+
     try
     {
         Node* sibling = insert_recursive(m_Root, entry);
+
         if (sibling)
         {
             Node* newRoot = new Node(false);
             newRoot->children.push_back(m_Root);
             newRoot->children.push_back(sibling);
+
             m_Root->parent = newRoot;
             sibling->parent = newRoot;
             m_Root = newRoot;
+
             recalculate(m_Root);
         }
+
         ++m_Size;
         m_Height = calculate_height(m_Root);
+
+        {
+            std::lock_guard cacheLock(m_CacheMutex);
+            m_IteratorCache.reset();
+        }
+
         return true;
     }
     catch (...)
     {
-        // If insertion did not transfer the entry to a leaf, release it.
-        // Ownership transfer occurs when the leaf's entry vector accepts it.
         throw;
     }
 }
@@ -375,10 +564,19 @@ template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, templ
 void RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::clear()
 {
     std::unique_lock lock(m_Mutex);
+
+    Node* newRoot = new Node(true);
+
     destroy_node(m_Root);
-    m_Root = new Node(true);
+    m_Root = newRoot;
+
     m_Size = 0;
     m_Height = 1;
+
+    {
+        std::lock_guard cacheLock(m_CacheMutex);
+        m_IteratorCache.reset();
+    }
 }
 
 template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
@@ -697,6 +895,16 @@ void RTreeBase<Traits, MaxEntries, MinEntries, Mixins...>::swap_state_unlocked(M
         m_Root->parent = nullptr;
     if (other.m_Root)
         other.m_Root->parent = nullptr;
+
+    {
+        std::lock_guard cacheLock(m_CacheMutex);
+        m_IteratorCache.reset();
+    }
+
+    {
+        std::lock_guard cacheLock(other.m_CacheMutex);
+        other.m_IteratorCache.reset();
+    }
 }
 
 template <typename Traits, std::size_t MaxEntries, std::size_t MinEntries, template <typename> typename... Mixins>
