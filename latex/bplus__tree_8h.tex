@@ -1,0 +1,111 @@
+\doxysection{containers/bplus\+\_\+tree.h File Reference}
+\hypertarget{bplus__tree_8h}{}\label{bplus__tree_8h}\index{containers/bplus\_tree.h@{containers/bplus\_tree.h}}
+
+
+B+ Tree genérico con hojas enlazadas.  
+
+
+{\ttfamily \#include $<$algorithm$>$}\newline
+{\ttfamily \#include $<$cstddef$>$}\newline
+{\ttfamily \#include $<$functional$>$}\newline
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$stdexcept$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$type\+\_\+traits$>$}\newline
+{\ttfamily \#include $<$utility$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include "{}../types.\+h"{}}\newline
+{\ttfamily \#include "{}General\+Container.\+h"{}}\newline
+{\ttfamily \#include "{}General\+Iterator.\+h"{}}\newline
+{\ttfamily \#include "{}General\+Node.\+h"{}}\newline
+{\ttfamily \#include "{}mixins.\+h"{}}\newline
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+class \mbox{\hyperlink{classBPlusTreeNode}{BPlus\+Tree\+Node$<$ T, \+\_\+\+Ref $>$}}
+\begin{DoxyCompactList}\small\item\em Elemento almacenado en las hojas del B+ Tree. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structBPlusTreeBaseTraits}{BPlus\+Tree\+Base\+Traits$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$}}
+\begin{DoxyCompactList}\small\item\em Tipos base de página e iteradores de un B+ Tree. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structBPlusTreeTraits}{BPlus\+Tree\+Traits$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$}}
+\begin{DoxyCompactList}\small\item\em Traits completos de un B+ Tree con orden por defecto. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structBPlusTreeAscTraits}{BPlus\+Tree\+Asc\+Traits$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$}}
+\begin{DoxyCompactList}\small\item\em Traits de un B+ Tree con orden ascendente. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structBPlusTreeDescTraits}{BPlus\+Tree\+Desc\+Traits$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$}}
+\begin{DoxyCompactList}\small\item\em Traits de un B+ Tree con orden descendente. \end{DoxyCompactList}\item 
+class \mbox{\hyperlink{classBPlusTreePage}{BPlus\+Tree\+Page$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$}}
+\begin{DoxyCompactList}\small\item\em Página (nodo) del B+ Tree. \end{DoxyCompactList}\item 
+class \mbox{\hyperlink{classBPlusTreeIterator}{BPlus\+Tree\+Iterator$<$ Page, Dir $>$}}
+\begin{DoxyCompactList}\small\item\em Iterador de hojas del B+ Tree. \end{DoxyCompactList}\item 
+class \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree$<$ Traits, Mixins $>$}}
+\begin{DoxyCompactList}\small\item\em Implementación base de un B+ Tree. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{bplus__tree_8h_aeab5ba8b87139041bd9817776fe5cee9}\label{bplus__tree_8h_aeab5ba8b87139041bd9817776fe5cee9} 
+\#define {\bfseries DEFAULT\+\_\+\+BPLUS\+\_\+\+TREE\+\_\+\+ORDER}~3
+\begin{DoxyCompactList}\small\item\em Orden predeterminado de un B+ Tree. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Typedefs}
+\begin{DoxyCompactItemize}
+\item 
+{\footnotesize template$<$typename Traits $>$ }\\using \mbox{\hyperlink{bplus__tree_8h_a3b9c85c6612e4d576cad16e33d4ff60e}{BPlus\+Tree}} = \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Callable, Applicable, Searchable, Reverse\+Callable, Printable, Readable $>$
+\begin{DoxyCompactList}\small\item\em B+ Tree con los mixins estándar del proyecto. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+{\footnotesize template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ }\\void \mbox{\hyperlink{bplus__tree_8h_a45308a6a21de25553ffacfe47f76b1e6}{print\+\_\+bplus\+\_\+tree}} (const \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins... $>$ \&tree)
+\begin{DoxyCompactList}\small\item\em Imprime un B+ Tree en la salida estándar. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+B+ Tree genérico con hojas enlazadas. 
+
+Los datos (clave y referencia) se almacenan únicamente en las hojas y los nodos internos guardan claves separadoras. Las hojas están enlazadas mediante punteros {\ttfamily next}/{\ttfamily prev}, lo que permite iterar el árbol en ambos sentidos sin estructuras auxiliares.
+
+La convención de separadores es {\ttfamily separador\mbox{[}i\mbox{]} = minimum\+Key(hijo\mbox{[}i+1\mbox{]})}. El contenedor soporta claves duplicadas cuando {\ttfamily unique == false}, además de persistencia en texto, copia/movimiento seguro y operaciones concurrentes. 
+
+\doxysubsection{Typedef Documentation}
+\Hypertarget{bplus__tree_8h_a3b9c85c6612e4d576cad16e33d4ff60e}\label{bplus__tree_8h_a3b9c85c6612e4d576cad16e33d4ff60e} 
+\index{bplus\_tree.h@{bplus\_tree.h}!BPlusTree@{BPlusTree}}
+\index{BPlusTree@{BPlusTree}!bplus\_tree.h@{bplus\_tree.h}}
+\doxysubsubsection{\texorpdfstring{BPlusTree}{BPlusTree}}
+{\footnotesize\ttfamily template$<$typename Traits $>$ \\
+using \mbox{\hyperlink{bplus__tree_8h_a3b9c85c6612e4d576cad16e33d4ff60e}{BPlus\+Tree}} =  \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$Traits, Callable, Applicable, Searchable, Reverse\+Callable, Printable, Readable$>$}
+
+
+
+B+ Tree con los mixins estándar del proyecto. 
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em Traits} & Política de comparación y tipos asociados. \\
+\hline
+\end{DoxyTemplParams}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{bplus__tree_8h_a45308a6a21de25553ffacfe47f76b1e6}\label{bplus__tree_8h_a45308a6a21de25553ffacfe47f76b1e6} 
+\index{bplus\_tree.h@{bplus\_tree.h}!print\_bplus\_tree@{print\_bplus\_tree}}
+\index{print\_bplus\_tree@{print\_bplus\_tree}!bplus\_tree.h@{bplus\_tree.h}}
+\doxysubsubsection{\texorpdfstring{print\_bplus\_tree()}{print\_bplus\_tree()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void print\+\_\+bplus\+\_\+tree (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins... $>$ \&}]{tree }\end{DoxyParamCaption})}
+
+
+
+Imprime un B+ Tree en la salida estándar. 
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em Traits} & Traits del árbol. \\
+\hline
+{\em Mixins} & Mixins del árbol. \\
+\hline
+\end{DoxyTemplParams}
+
+\begin{DoxyParams}{Parameters}
+{\em tree} & Árbol que se imprime. \\
+\hline
+\end{DoxyParams}
+\begin{DoxySeeAlso}{See also}
+\doxylink{classBaseBPlusTree_ab4d320929d1df0f596c4b1aedc8f98de}{Base\+BPlus\+Tree\+::\+Print} 
+\end{DoxySeeAlso}

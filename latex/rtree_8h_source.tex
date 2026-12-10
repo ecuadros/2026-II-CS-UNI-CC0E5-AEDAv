@@ -1,0 +1,746 @@
+\doxysection{rtree.\+h}
+\hypertarget{rtree_8h_source}{}\label{rtree_8h_source}\index{containers/rtree.h@{containers/rtree.h}}
+\mbox{\hyperlink{rtree_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#ifndef\ \_\_RTREE\_H\_\_}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#define\ \_\_RTREE\_H\_\_}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ <algorithm>}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ <cmath>}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ <cstddef>}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <fstream>}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ <functional>}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ <iomanip>}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <limits>}}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ <map>}}
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ <mutex>}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ <stdexcept>}}
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#include\ <type\_traits>}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#include\ <utility>}}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00028\ }
+\DoxyCodeLine{00029\ \textcolor{preprocessor}{\#include\ "{}../types.h"{}}}
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#include\ "{}GeneralContainer.h"{}}}
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#include\ "{}GeneralIterator.h"{}}}
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#include\ "{}GeneralNode.h"{}}}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#include\ "{}mixins.h"{}}}
+\DoxyCodeLine{00034\ }
+\DoxyCodeLine{00041\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structRTreeRect}{RTreeRect}}\ \{}
+\DoxyCodeLine{00042\ \ \ \ \ TD\ \mbox{\hyperlink{structRTreeRect_a76181c90a336deb9996d505332bb030b}{xmin}}\ =\ \ std::numeric\_limits<TD>::infinity();\ \ }
+\DoxyCodeLine{00043\ \ \ \ \ TD\ \mbox{\hyperlink{structRTreeRect_a864619b475df229b1476b5b8987f05ce}{ymin}}\ =\ \ std::numeric\_limits<TD>::infinity();\ \ }
+\DoxyCodeLine{00044\ \ \ \ \ TD\ \mbox{\hyperlink{structRTreeRect_a8a65510fc92b4cffd0c42215f0d19c6a}{xmax}}\ =\ -\/std::numeric\_limits<TD>::infinity();\ \ }
+\DoxyCodeLine{00045\ \ \ \ \ TD\ \mbox{\hyperlink{structRTreeRect_ae8d0b92ae0dd14a760423155b8234e71}{ymax}}\ =\ -\/std::numeric\_limits<TD>::infinity();\ \ }
+\DoxyCodeLine{00046\ }
+\DoxyCodeLine{00050\ \ \ \ \ \mbox{\hyperlink{structRTreeRect_aa2a04b1920680dbf56b4a2ba72c1eaec}{RTreeRect}}()\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00063\ \ \ \ \ \mbox{\hyperlink{structRTreeRect_a3b7b02df3acf5f63b9ac80a7acd2a5fd}{RTreeRect}}(TD\ x1,\ TD\ y1,\ TD\ x2,\ TD\ y2)\ \{\ \mbox{\hyperlink{structRTreeRect_afac24333fc4b50db9ee8322a4e3c8b78}{set}}(x1,\ y1,\ x2,\ y2);\ \}}
+\DoxyCodeLine{00064\ }
+\DoxyCodeLine{00071\ \ \ \ \ \textcolor{keyword}{static}\ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\ \mbox{\hyperlink{structRTreeRect_ab4ab0e21a43139628563e48b849a7871}{point}}(TD\ x,\ TD\ y)\ \{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{structRTreeRect_aa2a04b1920680dbf56b4a2ba72c1eaec}{RTreeRect}}(x,\ y,\ x,\ y);\ \}}
+\DoxyCodeLine{00072\ }
+\DoxyCodeLine{00080\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{structRTreeRect_afac24333fc4b50db9ee8322a4e3c8b78}{set}}(TD\ x1,\ TD\ y1,\ TD\ x2,\ TD\ y2)\ \{}
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structRTreeRect_a76181c90a336deb9996d505332bb030b}{xmin}}\ =\ std::min(x1,\ x2);}
+\DoxyCodeLine{00082\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structRTreeRect_a864619b475df229b1476b5b8987f05ce}{ymin}}\ =\ std::min(y1,\ y2);}
+\DoxyCodeLine{00083\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structRTreeRect_a8a65510fc92b4cffd0c42215f0d19c6a}{xmax}}\ =\ std::max(x1,\ x2);}
+\DoxyCodeLine{00084\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structRTreeRect_ae8d0b92ae0dd14a760423155b8234e71}{ymax}}\ =\ std::max(y1,\ y2);}
+\DoxyCodeLine{00085\ \ \ \ \ \}}
+\DoxyCodeLine{00086\ }
+\DoxyCodeLine{00091\ \ \ \ \ TB\ \mbox{\hyperlink{structRTreeRect_ae87f458c55e6c6a77f6562468644e138}{empty}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{structRTreeRect_a76181c90a336deb9996d505332bb030b}{xmin}}\ >\ \mbox{\hyperlink{structRTreeRect_a8a65510fc92b4cffd0c42215f0d19c6a}{xmax}}\ ||\ \mbox{\hyperlink{structRTreeRect_a864619b475df229b1476b5b8987f05ce}{ymin}}\ >\ \mbox{\hyperlink{structRTreeRect_ae8d0b92ae0dd14a760423155b8234e71}{ymax}};\ \}}
+\DoxyCodeLine{00092\ }
+\DoxyCodeLine{00094\ \ \ \ \ TD\ \mbox{\hyperlink{structRTreeRect_a2392716c79f304953086a79a31843bcb}{width}}()\textcolor{keyword}{\ \ const\ }\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{structRTreeRect_ae87f458c55e6c6a77f6562468644e138}{empty}}()\ ?\ 0.0\ :\ \mbox{\hyperlink{structRTreeRect_a8a65510fc92b4cffd0c42215f0d19c6a}{xmax}}\ -\/\ \mbox{\hyperlink{structRTreeRect_a76181c90a336deb9996d505332bb030b}{xmin}};\ \}}
+\DoxyCodeLine{00095\ }
+\DoxyCodeLine{00097\ \ \ \ \ TD\ \mbox{\hyperlink{structRTreeRect_a6558c71231161be21a69508b57685d23}{height}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{structRTreeRect_ae87f458c55e6c6a77f6562468644e138}{empty}}()\ ?\ 0.0\ :\ \mbox{\hyperlink{structRTreeRect_ae8d0b92ae0dd14a760423155b8234e71}{ymax}}\ -\/\ \mbox{\hyperlink{structRTreeRect_a864619b475df229b1476b5b8987f05ce}{ymin}};\ \}}
+\DoxyCodeLine{00098\ }
+\DoxyCodeLine{00100\ \ \ \ \ TD\ \mbox{\hyperlink{structRTreeRect_a1b057dc03ceecd6c84b28bb0a874faf5}{area}}()\textcolor{keyword}{\ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{structRTreeRect_a2392716c79f304953086a79a31843bcb}{width}}()\ *\ \mbox{\hyperlink{structRTreeRect_a6558c71231161be21a69508b57685d23}{height}}();\ \}}
+\DoxyCodeLine{00101\ }
+\DoxyCodeLine{00103\ \ \ \ \ TD\ \mbox{\hyperlink{structRTreeRect_ae2a6a2b65001c917f58c7a3d2af5703b}{centerX}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{structRTreeRect_ae87f458c55e6c6a77f6562468644e138}{empty}}()\ ?\ 0.0\ :\ (\mbox{\hyperlink{structRTreeRect_a76181c90a336deb9996d505332bb030b}{xmin}}\ +\ \mbox{\hyperlink{structRTreeRect_a8a65510fc92b4cffd0c42215f0d19c6a}{xmax}})\ *\ 0.5;\ \}}
+\DoxyCodeLine{00104\ }
+\DoxyCodeLine{00106\ \ \ \ \ TD\ \mbox{\hyperlink{structRTreeRect_ae6e11fd75ae9df84f85420e954da59c3}{centerY}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{structRTreeRect_ae87f458c55e6c6a77f6562468644e138}{empty}}()\ ?\ 0.0\ :\ (\mbox{\hyperlink{structRTreeRect_a864619b475df229b1476b5b8987f05ce}{ymin}}\ +\ \mbox{\hyperlink{structRTreeRect_ae8d0b92ae0dd14a760423155b8234e71}{ymax}})\ *\ 0.5;\ \}}
+\DoxyCodeLine{00107\ }
+\DoxyCodeLine{00112\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{structRTreeRect_a352812de46dd11a5c338b1d93ce9a132}{expand}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\&\ other)\ \{}
+\DoxyCodeLine{00113\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (other.\mbox{\hyperlink{structRTreeRect_ae87f458c55e6c6a77f6562468644e138}{empty}}())\ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00114\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{structRTreeRect_ae87f458c55e6c6a77f6562468644e138}{empty}}())\ \{}
+\DoxyCodeLine{00115\ \ \ \ \ \ \ \ \ \ \ \ \ *\textcolor{keyword}{this}\ =\ other;}
+\DoxyCodeLine{00116\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00117\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00118\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structRTreeRect_a76181c90a336deb9996d505332bb030b}{xmin}}\ =\ std::min(\mbox{\hyperlink{structRTreeRect_a76181c90a336deb9996d505332bb030b}{xmin}},\ other.\mbox{\hyperlink{structRTreeRect_a76181c90a336deb9996d505332bb030b}{xmin}});}
+\DoxyCodeLine{00119\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structRTreeRect_a864619b475df229b1476b5b8987f05ce}{ymin}}\ =\ std::min(\mbox{\hyperlink{structRTreeRect_a864619b475df229b1476b5b8987f05ce}{ymin}},\ other.\mbox{\hyperlink{structRTreeRect_a864619b475df229b1476b5b8987f05ce}{ymin}});}
+\DoxyCodeLine{00120\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structRTreeRect_a8a65510fc92b4cffd0c42215f0d19c6a}{xmax}}\ =\ std::max(\mbox{\hyperlink{structRTreeRect_a8a65510fc92b4cffd0c42215f0d19c6a}{xmax}},\ other.\mbox{\hyperlink{structRTreeRect_a8a65510fc92b4cffd0c42215f0d19c6a}{xmax}});}
+\DoxyCodeLine{00121\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structRTreeRect_ae8d0b92ae0dd14a760423155b8234e71}{ymax}}\ =\ std::max(\mbox{\hyperlink{structRTreeRect_ae8d0b92ae0dd14a760423155b8234e71}{ymax}},\ other.\mbox{\hyperlink{structRTreeRect_ae8d0b92ae0dd14a760423155b8234e71}{ymax}});}
+\DoxyCodeLine{00122\ \ \ \ \ \}}
+\DoxyCodeLine{00123\ }
+\DoxyCodeLine{00129\ \ \ \ \ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\ \mbox{\hyperlink{structRTreeRect_ac72e35739dc346793bf3fcfcac795ffd}{united}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\&\ other)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00130\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\ result\ =\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00131\ \ \ \ \ \ \ \ \ result.\mbox{\hyperlink{structRTreeRect_a352812de46dd11a5c338b1d93ce9a132}{expand}}(other);}
+\DoxyCodeLine{00132\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ result;}
+\DoxyCodeLine{00133\ \ \ \ \ \}}
+\DoxyCodeLine{00134\ }
+\DoxyCodeLine{00140\ \ \ \ \ TB\ \mbox{\hyperlink{structRTreeRect_ad3debdaecc9c7d83115385eafdc3e71c}{intersects}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\&\ other)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00141\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ !\mbox{\hyperlink{structRTreeRect_ae87f458c55e6c6a77f6562468644e138}{empty}}()\ \&\&\ !other.\mbox{\hyperlink{structRTreeRect_ae87f458c55e6c6a77f6562468644e138}{empty}}()\ \&\&}
+\DoxyCodeLine{00142\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structRTreeRect_a76181c90a336deb9996d505332bb030b}{xmin}}\ <=\ other.\mbox{\hyperlink{structRTreeRect_a8a65510fc92b4cffd0c42215f0d19c6a}{xmax}}\ \&\&\ other.\mbox{\hyperlink{structRTreeRect_a76181c90a336deb9996d505332bb030b}{xmin}}\ <=\ \mbox{\hyperlink{structRTreeRect_a8a65510fc92b4cffd0c42215f0d19c6a}{xmax}}\ \&\&}
+\DoxyCodeLine{00143\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structRTreeRect_a864619b475df229b1476b5b8987f05ce}{ymin}}\ <=\ other.\mbox{\hyperlink{structRTreeRect_ae8d0b92ae0dd14a760423155b8234e71}{ymax}}\ \&\&\ other.\mbox{\hyperlink{structRTreeRect_a864619b475df229b1476b5b8987f05ce}{ymin}}\ <=\ \mbox{\hyperlink{structRTreeRect_ae8d0b92ae0dd14a760423155b8234e71}{ymax}};}
+\DoxyCodeLine{00144\ \ \ \ \ \}}
+\DoxyCodeLine{00145\ }
+\DoxyCodeLine{00151\ \ \ \ \ TB\ \mbox{\hyperlink{structRTreeRect_a4011b2376a0edc24ab8e64afba4801fd}{contains}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\&\ other)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ !\mbox{\hyperlink{structRTreeRect_ae87f458c55e6c6a77f6562468644e138}{empty}}()\ \&\&\ !other.\mbox{\hyperlink{structRTreeRect_ae87f458c55e6c6a77f6562468644e138}{empty}}()\ \&\&}
+\DoxyCodeLine{00153\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structRTreeRect_a76181c90a336deb9996d505332bb030b}{xmin}}\ <=\ other.\mbox{\hyperlink{structRTreeRect_a76181c90a336deb9996d505332bb030b}{xmin}}\ \&\&\ other.\mbox{\hyperlink{structRTreeRect_a8a65510fc92b4cffd0c42215f0d19c6a}{xmax}}\ <=\ \mbox{\hyperlink{structRTreeRect_a8a65510fc92b4cffd0c42215f0d19c6a}{xmax}}\ \&\&}
+\DoxyCodeLine{00154\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structRTreeRect_a864619b475df229b1476b5b8987f05ce}{ymin}}\ <=\ other.\mbox{\hyperlink{structRTreeRect_a864619b475df229b1476b5b8987f05ce}{ymin}}\ \&\&\ other.\mbox{\hyperlink{structRTreeRect_ae8d0b92ae0dd14a760423155b8234e71}{ymax}}\ <=\ \mbox{\hyperlink{structRTreeRect_ae8d0b92ae0dd14a760423155b8234e71}{ymax}};}
+\DoxyCodeLine{00155\ \ \ \ \ \}}
+\DoxyCodeLine{00156\ }
+\DoxyCodeLine{00163\ \ \ \ \ \textcolor{keyword}{friend}\ std::ostream\&\ \mbox{\hyperlink{structRTreeRect_ad20afac91f6cafcb82beaf2511936c95}{operator<<}}(std::ostream\&\ os,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\&\ rect)\ \{}
+\DoxyCodeLine{00164\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ os\ <<\ \textcolor{stringliteral}{"{}["{}}\ <<\ rect.\mbox{\hyperlink{structRTreeRect_a76181c90a336deb9996d505332bb030b}{xmin}}\ <<\ \textcolor{stringliteral}{"{},"{}}\ <<\ rect.\mbox{\hyperlink{structRTreeRect_a864619b475df229b1476b5b8987f05ce}{ymin}}\ <<\ \textcolor{stringliteral}{"{},"{}}}
+\DoxyCodeLine{00165\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ rect.\mbox{\hyperlink{structRTreeRect_a8a65510fc92b4cffd0c42215f0d19c6a}{xmax}}\ <<\ \textcolor{stringliteral}{"{},"{}}\ <<\ rect.\mbox{\hyperlink{structRTreeRect_ae8d0b92ae0dd14a760423155b8234e71}{ymax}}\ <<\ \textcolor{stringliteral}{"{}]"{}};}
+\DoxyCodeLine{00166\ \ \ \ \ \}}
+\DoxyCodeLine{00167\ \};}
+\DoxyCodeLine{00168\ }
+\DoxyCodeLine{00178\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ \_Ref>}
+\DoxyCodeLine{00179\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classRTreeEntryNode}{RTreeEntryNode}}\ :\ \textcolor{keyword}{public}\ GeneralNode<T,\ \_Ref>\ \{}
+\DoxyCodeLine{00180\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00181\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classRTreeEntryNode_a41bfcccd78d2138b873aa613e8dcc57a}{MySelf}}\ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{classRTreeEntryNode}{RTreeEntryNode<T,\ \_Ref>}};\ }
+\DoxyCodeLine{00182\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classRTreeEntryNode_a638340100ede6eb169dde6915de206ef}{Parent}}\ \ \ \ \ \ \ \ =\ GeneralNode<T,\ \_Ref>;\ \ \ \ }
+\DoxyCodeLine{00183\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classRTreeEntryNode_aaca3edd565b0e8e63d067f7bb6f7d48a}{Node}}\ \ \ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{classRTreeEntryNode_a41bfcccd78d2138b873aa613e8dcc57a}{MySelf}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00184\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classRTreeEntryNode_a3ff185ad37f1390ae6d8332afcf7e45b}{NodePtr}}\ \ \ \ \ \ \ =\ \mbox{\hyperlink{classRTreeEntryNode_aaca3edd565b0e8e63d067f7bb6f7d48a}{Node}}*;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00185\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classRTreeEntryNode_a7fa64e6d69979de07dd6628fa52b3e55}{value\_type}}\ \ \ \ =\ T;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00186\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classRTreeEntryNode_aa7805d9591991fdd05c80b7761a60ffc}{Ref}}\ \ \ \ \ \ \ \ \ \ \ =\ \_Ref;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00187\ }
+\DoxyCodeLine{00188\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00189\ \ \ \ \ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\ m\_rect;\ }
+\DoxyCodeLine{00190\ }
+\DoxyCodeLine{00191\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00195\ \ \ \ \ \mbox{\hyperlink{classRTreeEntryNode_af38b89cf977667a67700db1b1037ee9a}{RTreeEntryNode}}()\ :\ \mbox{\hyperlink{classRTreeEntryNode_a638340100ede6eb169dde6915de206ef}{Parent}}(T\{\},\ \mbox{\hyperlink{classRTreeEntryNode_aa7805d9591991fdd05c80b7761a60ffc}{Ref}}\{\})\ \{\}}
+\DoxyCodeLine{00196\ }
+\DoxyCodeLine{00203\ \ \ \ \ \mbox{\hyperlink{classRTreeEntryNode_a1326f93f66a6347e2f3502d0da9bd418}{RTreeEntryNode}}(\textcolor{keyword}{const}\ T\&\ value,\ \mbox{\hyperlink{classRTreeEntryNode_aa7805d9591991fdd05c80b7761a60ffc}{Ref}}\ ref,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\&\ \mbox{\hyperlink{classRTreeEntryNode_a0aacf3cd37fed7d80aedd11f4190f257}{rect}})}
+\DoxyCodeLine{00204\ \ \ \ \ \ \ \ \ :\ \mbox{\hyperlink{classRTreeEntryNode_a638340100ede6eb169dde6915de206ef}{Parent}}(value,\ ref),\ m\_rect(\mbox{\hyperlink{classRTreeEntryNode_a0aacf3cd37fed7d80aedd11f4190f257}{rect}})\ \{\}}
+\DoxyCodeLine{00205\ }
+\DoxyCodeLine{00207\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\&\ \mbox{\hyperlink{classRTreeEntryNode_aaef54753fa0ee2aa43b17e3504566d32}{getRect}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ m\_rect;\ \}}
+\DoxyCodeLine{00208\ }
+\DoxyCodeLine{00210\ \ \ \ \ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\&\ \ \ \ \ \ \ \mbox{\hyperlink{classRTreeEntryNode_a0aacf3cd37fed7d80aedd11f4190f257}{rect}}()\ \ \ \ \ \ \ \ \ \ \ \ \{\ \textcolor{keywordflow}{return}\ m\_rect;\ \}}
+\DoxyCodeLine{00211\ }
+\DoxyCodeLine{00216\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classRTreeEntryNode_af7865c5c31437a4a61261c02e89bc9d1}{setRect}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\&\ \mbox{\hyperlink{classRTreeEntryNode_a0aacf3cd37fed7d80aedd11f4190f257}{rect}})\ \{\ m\_rect\ =\ \mbox{\hyperlink{classRTreeEntryNode_a0aacf3cd37fed7d80aedd11f4190f257}{rect}};\ \}}
+\DoxyCodeLine{00217\ }
+\DoxyCodeLine{00224\ \ \ \ \ \textcolor{keyword}{friend}\ std::ostream\&\ \mbox{\hyperlink{classRTreeEntryNode_a2c1bbca210a45bedee87e9a0362bf677}{operator<<}}(std::ostream\&\ os,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classRTreeEntryNode}{RTreeEntryNode}}\&\ node)\ \{}
+\DoxyCodeLine{00225\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ os\ <<\ \textcolor{stringliteral}{"{}("{}}\ <<\ node.getValue()\ <<\ \textcolor{stringliteral}{"{},"{}}\ <<\ node.getRef()}
+\DoxyCodeLine{00226\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{},"{}}\ <<\ node.\mbox{\hyperlink{classRTreeEntryNode_aaef54753fa0ee2aa43b17e3504566d32}{getRect}}()\ <<\ \textcolor{stringliteral}{"{})"{}};}
+\DoxyCodeLine{00227\ \ \ \ \ \}}
+\DoxyCodeLine{00228\ \};}
+\DoxyCodeLine{00229\ }
+\DoxyCodeLine{00239\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ \_Ref>}
+\DoxyCodeLine{00240\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classRTreeBranch}{RTreeBranch}}\ \{}
+\DoxyCodeLine{00241\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00242\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classRTreeBranch_a26524c5c8e806c4aa92d1dfdd08889f5}{Entry}}\ \ \ \ \ =\ \mbox{\hyperlink{classRTreeEntryNode}{RTreeEntryNode<T,\ \_Ref>}};\ }
+\DoxyCodeLine{00243\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classRTreeBranch_aebd1540f30e11c59d40151d141623c99}{EntryPtr}}\ \ =\ \mbox{\hyperlink{classRTreeBranch_a26524c5c8e806c4aa92d1dfdd08889f5}{Entry}}*;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00244\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classRTreeBranch_a0c2690a8817836b302dc3d65d901102e}{Branch}}\ \ \ \ =\ \mbox{\hyperlink{classRTreeBranch}{RTreeBranch<T,\ \_Ref>}};\ \ \ \ }
+\DoxyCodeLine{00245\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classRTreeBranch_ae2d629cf9d7eec4d54ac5eb3b8a2542b}{BranchPtr}}\ =\ \mbox{\hyperlink{classRTreeBranch_a0c2690a8817836b302dc3d65d901102e}{Branch}}*;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00246\ }
+\DoxyCodeLine{00247\ \ \ \ \ TB\ \mbox{\hyperlink{classRTreeBranch_a078da14fcfa3d368c7dd335e66c09da6}{m\_leaf}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00248\ \ \ \ \ TX\ \mbox{\hyperlink{classRTreeBranch_a2f67ad71b1cb45e7e9c1f08dd2af6627}{m\_level}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00249\ \ \ \ \ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classRTreeBranch_a09c8f24734cc406d356c5d47bb960f7f}{m\_box}};\ \ \ \ }
+\DoxyCodeLine{00250\ \ \ \ \ std::vector<EntryPtr>\ \ \mbox{\hyperlink{classRTreeBranch_acb197fbd9883f94b4318566120dacaff}{m\_entries}};\ \ }
+\DoxyCodeLine{00251\ \ \ \ \ std::vector<BranchPtr>\ \mbox{\hyperlink{classRTreeBranch_a2dd655d97eede4149533200b4d3338df}{m\_children}};\ }
+\DoxyCodeLine{00252\ }
+\DoxyCodeLine{00258\ \ \ \ \ \mbox{\hyperlink{classRTreeBranch_a6e9ae26be461912e13412d4646beadf6}{RTreeBranch}}(TB\ leaf,\ TX\ level)\ :\ \mbox{\hyperlink{classRTreeBranch_a078da14fcfa3d368c7dd335e66c09da6}{m\_leaf}}(leaf),\ \mbox{\hyperlink{classRTreeBranch_a2f67ad71b1cb45e7e9c1f08dd2af6627}{m\_level}}(level)\ \{\}}
+\DoxyCodeLine{00259\ }
+\DoxyCodeLine{00264\ \ \ \ \ TB\ \mbox{\hyperlink{classRTreeBranch_afdfecf42c9bbaa35fbc9a1d1dd95bb72}{isLeaf}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classRTreeBranch_a078da14fcfa3d368c7dd335e66c09da6}{m\_leaf}};\ \}}
+\DoxyCodeLine{00265\ }
+\DoxyCodeLine{00269\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classRTreeBranch_a32413ddf8b11e82a7f002789aa999162}{recomputeBox}}()\ \{}
+\DoxyCodeLine{00270\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classRTreeBranch_a09c8f24734cc406d356c5d47bb960f7f}{m\_box}}\ =\ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\{\};}
+\DoxyCodeLine{00271\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{classRTreeBranch_a078da14fcfa3d368c7dd335e66c09da6}{m\_leaf}})\ \{}
+\DoxyCodeLine{00272\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ entry\ :\ \mbox{\hyperlink{classRTreeBranch_acb197fbd9883f94b4318566120dacaff}{m\_entries}})\ \mbox{\hyperlink{classRTreeBranch_a09c8f24734cc406d356c5d47bb960f7f}{m\_box}}.\mbox{\hyperlink{structRTreeRect_a352812de46dd11a5c338b1d93ce9a132}{expand}}(entry-\/>getRect());}
+\DoxyCodeLine{00273\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00274\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ child\ :\ \mbox{\hyperlink{classRTreeBranch_a2dd655d97eede4149533200b4d3338df}{m\_children}})\ \mbox{\hyperlink{classRTreeBranch_a09c8f24734cc406d356c5d47bb960f7f}{m\_box}}.\mbox{\hyperlink{structRTreeRect_a352812de46dd11a5c338b1d93ce9a132}{expand}}(child-\/>m\_box);}
+\DoxyCodeLine{00275\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00276\ \ \ \ \ \}}
+\DoxyCodeLine{00277\ \};}
+\DoxyCodeLine{00278\ }
+\DoxyCodeLine{00288\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ \_Ref>}
+\DoxyCodeLine{00289\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classRTreeForwardIterator}{RTreeForwardIterator}}\ \{}
+\DoxyCodeLine{00290\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00291\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classRTreeForwardIterator_aea1347f8c0f01ff0e4f2dfb6a839f31e}{Node}}\ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{classRTreeEntryNode}{RTreeEntryNode<T,\ \_Ref>}};\ }
+\DoxyCodeLine{00292\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classRTreeForwardIterator_aee30ae1acf1cb1b0cf7c974a0c5cb13e}{iterator\_category}}\ =\ std::forward\_iterator\_tag;\ }
+\DoxyCodeLine{00293\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classRTreeForwardIterator_afe63b843e0c5fb3c292116bfe9806d43}{difference\_type}}\ \ \ =\ TP;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00294\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classRTreeForwardIterator_acf2997e0bb77aba4a7427b45e9e0f4b7}{value\_type}}\ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{classRTreeForwardIterator_aea1347f8c0f01ff0e4f2dfb6a839f31e}{Node}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00295\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classRTreeForwardIterator_afaf82f54b17058db8e8ecc235b5e5b67}{pointer}}\ \ \ \ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{classRTreeForwardIterator_aea1347f8c0f01ff0e4f2dfb6a839f31e}{Node}}*;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00296\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classRTreeForwardIterator_aff6822cbe969927f7054c402fd68cca1}{reference}}\ \ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{classRTreeForwardIterator_aea1347f8c0f01ff0e4f2dfb6a839f31e}{Node}}\&;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00297\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classRTreeForwardIterator_af7689ba09103e0fa331aab08ecf2bcb1}{InnerIterator}}\ \ \ \ \ =\ \textcolor{keyword}{typename}\ std::vector<Node*>::const\_iterator;\ }
+\DoxyCodeLine{00298\ }
+\DoxyCodeLine{00299\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00300\ \ \ \ \ \mbox{\hyperlink{classRTreeForwardIterator_af7689ba09103e0fa331aab08ecf2bcb1}{InnerIterator}}\ m\_it;\ }
+\DoxyCodeLine{00301\ }
+\DoxyCodeLine{00302\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00306\ \ \ \ \ \mbox{\hyperlink{classRTreeForwardIterator_a39e51b18cef31d196b82e047c31a9933}{RTreeForwardIterator}}()\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00307\ }
+\DoxyCodeLine{00312\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classRTreeForwardIterator_a57ec35dade9d8772316005d498992445}{RTreeForwardIterator}}(\mbox{\hyperlink{classRTreeForwardIterator_af7689ba09103e0fa331aab08ecf2bcb1}{InnerIterator}}\ it)\ :\ m\_it(it)\ \{\}}
+\DoxyCodeLine{00313\ }
+\DoxyCodeLine{00314\ \ \ \ \ \mbox{\hyperlink{classRTreeForwardIterator_aff6822cbe969927f7054c402fd68cca1}{reference}}\ \mbox{\hyperlink{classRTreeForwardIterator_a2504c7a9c9687d534cda7f0584e666a4}{operator*}}()\textcolor{keyword}{\ \ const\ }\{\ \textcolor{keywordflow}{return}\ **m\_it;\ \}\ }
+\DoxyCodeLine{00315\ \ \ \ \ \mbox{\hyperlink{classRTreeForwardIterator_afaf82f54b17058db8e8ecc235b5e5b67}{pointer}}\ \ \ \mbox{\hyperlink{classRTreeForwardIterator_ac1a76523e0a4e56f333797147ae4ac3c}{operator-\/>}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ *m\_it;\ \}\ \ }
+\DoxyCodeLine{00316\ }
+\DoxyCodeLine{00321\ \ \ \ \ \mbox{\hyperlink{classRTreeForwardIterator}{RTreeForwardIterator}}\&\ \mbox{\hyperlink{classRTreeForwardIterator_a8d3442d8472d51a63a7a55bf028b7a5b}{operator++}}()\ \{}
+\DoxyCodeLine{00322\ \ \ \ \ \ \ \ \ ++m\_it;}
+\DoxyCodeLine{00323\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00324\ \ \ \ \ \}}
+\DoxyCodeLine{00325\ }
+\DoxyCodeLine{00330\ \ \ \ \ \mbox{\hyperlink{classRTreeForwardIterator}{RTreeForwardIterator}}\ \mbox{\hyperlink{classRTreeForwardIterator_ad9e610fe4bfe212991ba9a7259bd5e12}{operator++}}(\textcolor{keywordtype}{int})\ \{}
+\DoxyCodeLine{00331\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ copy\ =\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00332\ \ \ \ \ \ \ \ \ ++(*this);}
+\DoxyCodeLine{00333\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ copy;}
+\DoxyCodeLine{00334\ \ \ \ \ \}}
+\DoxyCodeLine{00335\ }
+\DoxyCodeLine{00342\ \ \ \ \ \textcolor{keyword}{friend}\ TB\ \mbox{\hyperlink{classRTreeForwardIterator_ad65e736ea9012dbb3d5d8c80298f67ac}{operator==}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classRTreeForwardIterator}{RTreeForwardIterator}}\&\ a,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classRTreeForwardIterator}{RTreeForwardIterator}}\&\ b)\ \{}
+\DoxyCodeLine{00343\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ a.m\_it\ ==\ b.m\_it;}
+\DoxyCodeLine{00344\ \ \ \ \ \}}
+\DoxyCodeLine{00345\ }
+\DoxyCodeLine{00352\ \ \ \ \ \textcolor{keyword}{friend}\ TB\ \mbox{\hyperlink{classRTreeForwardIterator_a0ecbc1aa6cf4e308144723c020edee91}{operator!=}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classRTreeForwardIterator}{RTreeForwardIterator}}\&\ a,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classRTreeForwardIterator}{RTreeForwardIterator}}\&\ b)\ \{}
+\DoxyCodeLine{00353\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ !(a\ ==\ b);}
+\DoxyCodeLine{00354\ \ \ \ \ \}}
+\DoxyCodeLine{00355\ \};}
+\DoxyCodeLine{00356\ }
+\DoxyCodeLine{00362\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ \_Ref>}
+\DoxyCodeLine{00363\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structRTreeTraits}{RTreeTraits}}\ \{}
+\DoxyCodeLine{00364\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{structRTreeTraits_a83eedd7361a097a0c536814c8c93e263}{Node}}\ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{classRTreeEntryNode}{RTreeEntryNode<T,\ \_Ref>}};\ \ \ \ \ \ }
+\DoxyCodeLine{00365\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{structRTreeTraits_a947b1243bb022c1f2fa35ea1fb332550}{ForwardIterator}}\ \ \ =\ \mbox{\hyperlink{classRTreeForwardIterator}{RTreeForwardIterator<T,\ \_Ref>}};\ }
+\DoxyCodeLine{00366\ \};}
+\DoxyCodeLine{00367\ }
+\DoxyCodeLine{00373\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ \_Ref>}
+\DoxyCodeLine{00374\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structRTreeAscTraits}{RTreeAscTraits}}\ :\ \textcolor{keyword}{public}\ AscendingTraits<T,\ \_Ref>,\ \textcolor{keyword}{public}\ \mbox{\hyperlink{structRTreeTraits}{RTreeTraits}}<T,\ \_Ref>\ \{\};}
+\DoxyCodeLine{00375\ }
+\DoxyCodeLine{00381\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ \_Ref>}
+\DoxyCodeLine{00382\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structRTreeDescTraits}{RTreeDescTraits}}\ :\ \textcolor{keyword}{public}\ DescendingTraits<T,\ \_Ref>,\ \textcolor{keyword}{public}\ \mbox{\hyperlink{structRTreeTraits}{RTreeTraits}}<T,\ \_Ref>\ \{\};}
+\DoxyCodeLine{00383\ }
+\DoxyCodeLine{00384\ \textcolor{comment}{//\ Declaración\ adelantada\ de\ la\ implementación\ base\ del\ R\ Tree.}}
+\DoxyCodeLine{00385\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ Traits,\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}>\ \textcolor{keyword}{typename}...\ Mixins>}
+\DoxyCodeLine{00386\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classBaseRTree}{BaseRTree}};}
+\DoxyCodeLine{00387\ }
+\DoxyCodeLine{00392\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ Traits>}
+\DoxyCodeLine{00393\ \textcolor{keyword}{using\ }\mbox{\hyperlink{rtree_8h_a556e2d4b52accaed6d96757e6f07f3b5}{RTree}}\ =\ \mbox{\hyperlink{classBaseRTree}{BaseRTree<Traits,\ Callable,\ Applicable,\ Searchable,\ Printable,\ Readable>}};}
+\DoxyCodeLine{00394\ }
+\DoxyCodeLine{00409\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ Traits,\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}>\ \textcolor{keyword}{typename}...\ Mixins>}
+\DoxyCodeLine{00410\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classBaseRTree}{BaseRTree}}\ :\ \textcolor{keyword}{public}\ GeneralContainer<Traits,\ Mixins...>\ \{}
+\DoxyCodeLine{00411\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00412\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBaseRTree}{MySelf}}\ \ \ \ \ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{classBaseRTree}{BaseRTree}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00413\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBaseRTree_a87339cc1631a0c17e54f24238ec29810}{Parent}}\ \ \ \ \ \ \ \ \ \ \ \ =\ GeneralContainer<Traits,\ Mixins...>;\ }
+\DoxyCodeLine{00414\ \ \ \ \ \textcolor{keyword}{using\ }typename\ Parent::value\_type;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00415\ \ \ \ \ \textcolor{keyword}{using\ }typename\ Parent::Ref;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00416\ \ \ \ \ \textcolor{keyword}{using\ }typename\ Parent::Node;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00417\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBaseRTree_aa88cc737004d257b3a5747c07f52e8d1}{NodePtr}}\ \ \ \ \ \ \ \ \ \ \ =\ Node*;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00418\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBaseRTree_ae8efe6519cf8901ad71ada9075262b97}{ForwardIterator}}\ \ \ =\ \textcolor{keyword}{typename}\ Traits::ForwardIterator;\ }
+\DoxyCodeLine{00419\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{structRTreeRect}{Rect}}\ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{structRTreeRect}{RTreeRect}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00420\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBaseRTree_a23f93d43a38ae63bae55dc3148b4009a}{Branch}}\ \ \ \ \ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{classRTreeBranch}{RTreeBranch<value\_type,\ Ref>}};\ \ \ \ \ }
+\DoxyCodeLine{00421\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{BranchPtr}}\ \ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{classBaseRTree_a23f93d43a38ae63bae55dc3148b4009a}{Branch}}*;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00422\ }
+\DoxyCodeLine{00423\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00424\ \ \ \ \ \textcolor{keyword}{using\ }Parent::m\_mutex;}
+\DoxyCodeLine{00425\ }
+\DoxyCodeLine{00426\ \ \ \ \ TS\ \mbox{\hyperlink{classBaseRTree_a4c7f14789b08752abf116c3f6d533605}{m\_maxEntries}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00427\ \ \ \ \ TS\ \mbox{\hyperlink{classBaseRTree_a6fd0f81f9de47d5cb0db956e5abec6a5}{m\_minEntries}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00428\ \ \ \ \ \mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{BranchPtr}}\ \mbox{\hyperlink{classBaseRTree_aa9cd8f0a372349673bb98a59a5d800b1}{m\_root}}\ =\ \textcolor{keyword}{nullptr};\ \ \ \ \ \ }
+\DoxyCodeLine{00429\ \ \ \ \ std::vector<NodePtr>\ \mbox{\hyperlink{classBaseRTree_a6587c04f1fe3a271046cd8442cc3eb06}{m\_entries}};\ \ }
+\DoxyCodeLine{00430\ }
+\DoxyCodeLine{00434\ \ \ \ \ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structBaseRTree_1_1BoxDraw}{BoxDraw}}\ \{}
+\DoxyCodeLine{00435\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\ \mbox{\hyperlink{structBaseRTree_1_1BoxDraw_ad0d57f5cbdad90851696947048e686d8}{rect}};\ }
+\DoxyCodeLine{00436\ \ \ \ \ \ \ \ \ TX\ \mbox{\hyperlink{structBaseRTree_1_1BoxDraw_a7ca3ac90c6985825b0d23e19f192daae}{level}};\ \ \ \ \ \ \ }
+\DoxyCodeLine{00437\ \ \ \ \ \ \ \ \ TX\ \mbox{\hyperlink{structBaseRTree_1_1BoxDraw_af6392c2f6c97fbf3d9736af86c5fafad}{kind}};\ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00438\ \ \ \ \ \};}
+\DoxyCodeLine{00439\ }
+\DoxyCodeLine{00445\ \ \ \ \ \textcolor{keyword}{static}\ TS\ \mbox{\hyperlink{classBaseRTree_a242314acb7f34cab29a5cf426977d7a1}{normalizeMax}}(TS\ \mbox{\hyperlink{classBaseRTree_a6756726772c75c746e8c57a3093f0e9e}{maxEntries}})\ \{}
+\DoxyCodeLine{00446\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::max<TS>(2,\ \mbox{\hyperlink{classBaseRTree_a6756726772c75c746e8c57a3093f0e9e}{maxEntries}});}
+\DoxyCodeLine{00447\ \ \ \ \ \}}
+\DoxyCodeLine{00448\ }
+\DoxyCodeLine{00455\ \ \ \ \ \textcolor{keyword}{static}\ TS\ \mbox{\hyperlink{classBaseRTree_ac44284be9c75a3a6b8a34f320242647c}{normalizeMin}}(TS\ \mbox{\hyperlink{classBaseRTree_a6756726772c75c746e8c57a3093f0e9e}{maxEntries}},\ TS\ \mbox{\hyperlink{classBaseRTree_a5a907023c061ec64daf12c4ab8acac59}{minEntries}})\ \{}
+\DoxyCodeLine{00456\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TS\ half\ =\ std::max<TS>(1,\ \mbox{\hyperlink{classBaseRTree_a6756726772c75c746e8c57a3093f0e9e}{maxEntries}}\ /\ 2);}
+\DoxyCodeLine{00457\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{classBaseRTree_a5a907023c061ec64daf12c4ab8acac59}{minEntries}}\ ==\ 0)\ \textcolor{keywordflow}{return}\ half;}
+\DoxyCodeLine{00458\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::max<TS>(1,\ std::min(\mbox{\hyperlink{classBaseRTree_a5a907023c061ec64daf12c4ab8acac59}{minEntries}},\ half));}
+\DoxyCodeLine{00459\ \ \ \ \ \}}
+\DoxyCodeLine{00460\ }
+\DoxyCodeLine{00471\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseRTree_a921bb568a5434c878392360a9b266b3a}{insertUnlocked}}(\textcolor{keyword}{const}\ value\_type\&\ value,\ Ref\ ref,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\&\ rect)\ \{}
+\DoxyCodeLine{00472\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ entry\ =\ \textcolor{keyword}{new}\ Node(value,\ ref,\ rect);}
+\DoxyCodeLine{00473\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBaseRTree_a6587c04f1fe3a271046cd8442cc3eb06}{m\_entries}}.push\_back(entry);}
+\DoxyCodeLine{00474\ }
+\DoxyCodeLine{00475\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!\mbox{\hyperlink{classBaseRTree_aa9cd8f0a372349673bb98a59a5d800b1}{m\_root}})\ \mbox{\hyperlink{classBaseRTree_aa9cd8f0a372349673bb98a59a5d800b1}{m\_root}}\ =\ \textcolor{keyword}{new}\ \mbox{\hyperlink{classBaseRTree_a23f93d43a38ae63bae55dc3148b4009a}{Branch}}(\textcolor{keyword}{true},\ 0);}
+\DoxyCodeLine{00476\ }
+\DoxyCodeLine{00477\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{BranchPtr}}\ sibling\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00478\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{classBaseRTree_a3f9613d34abcff66c9246a7431b51f80}{insertRecursiveUnlocked}}(\mbox{\hyperlink{classBaseRTree_aa9cd8f0a372349673bb98a59a5d800b1}{m\_root}},\ entry,\ sibling))\ \{}
+\DoxyCodeLine{00479\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ newRoot\ =\ \textcolor{keyword}{new}\ \mbox{\hyperlink{classBaseRTree_a23f93d43a38ae63bae55dc3148b4009a}{Branch}}(\textcolor{keyword}{false},\ \mbox{\hyperlink{classBaseRTree_aa9cd8f0a372349673bb98a59a5d800b1}{m\_root}}-\/>m\_level\ +\ 1);}
+\DoxyCodeLine{00480\ \ \ \ \ \ \ \ \ \ \ \ \ newRoot-\/>m\_children.push\_back(\mbox{\hyperlink{classBaseRTree_aa9cd8f0a372349673bb98a59a5d800b1}{m\_root}});}
+\DoxyCodeLine{00481\ \ \ \ \ \ \ \ \ \ \ \ \ newRoot-\/>m\_children.push\_back(sibling);}
+\DoxyCodeLine{00482\ \ \ \ \ \ \ \ \ \ \ \ \ newRoot-\/>recomputeBox();}
+\DoxyCodeLine{00483\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBaseRTree_aa9cd8f0a372349673bb98a59a5d800b1}{m\_root}}\ =\ newRoot;}
+\DoxyCodeLine{00484\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00485\ \ \ \ \ \}}
+\DoxyCodeLine{00486\ }
+\DoxyCodeLine{00495\ \ \ \ \ TB\ \mbox{\hyperlink{classBaseRTree_a3f9613d34abcff66c9246a7431b51f80}{insertRecursiveUnlocked}}(\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{BranchPtr}}\ node,\ \mbox{\hyperlink{classBaseRTree_aa88cc737004d257b3a5747c07f52e8d1}{NodePtr}}\ entry,\ \mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{BranchPtr}}\&\ sibling)\ \{}
+\DoxyCodeLine{00496\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (node-\/>isLeaf())\ \{}
+\DoxyCodeLine{00497\ \ \ \ \ \ \ \ \ \ \ \ \ node-\/>m\_entries.push\_back(entry);}
+\DoxyCodeLine{00498\ \ \ \ \ \ \ \ \ \ \ \ \ node-\/>recomputeBox();}
+\DoxyCodeLine{00499\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (node-\/>m\_entries.size()\ >\ \mbox{\hyperlink{classBaseRTree_a4c7f14789b08752abf116c3f6d533605}{m\_maxEntries}})\ \{}
+\DoxyCodeLine{00500\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBaseRTree_a09fbd1e422cd896a8508f69957ff325f}{splitNodeUnlocked}}(node,\ sibling);}
+\DoxyCodeLine{00501\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00502\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00503\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00504\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00505\ }
+\DoxyCodeLine{00506\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ child\ =\ \mbox{\hyperlink{classBaseRTree_af5c54acfe45d471d5a299cdde8741a92}{chooseSubtreeUnlocked}}(node,\ entry-\/>getRect());}
+\DoxyCodeLine{00507\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{BranchPtr}}\ childSibling\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00508\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TB\ childSplit\ =\ \mbox{\hyperlink{classBaseRTree_a3f9613d34abcff66c9246a7431b51f80}{insertRecursiveUnlocked}}(child,\ entry,\ childSibling);}
+\DoxyCodeLine{00509\ }
+\DoxyCodeLine{00510\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (childSplit)\ node-\/>m\_children.push\_back(childSibling);}
+\DoxyCodeLine{00511\ \ \ \ \ \ \ \ \ node-\/>recomputeBox();}
+\DoxyCodeLine{00512\ }
+\DoxyCodeLine{00513\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (node-\/>m\_children.size()\ >\ \mbox{\hyperlink{classBaseRTree_a4c7f14789b08752abf116c3f6d533605}{m\_maxEntries}})\ \{}
+\DoxyCodeLine{00514\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBaseRTree_a09fbd1e422cd896a8508f69957ff325f}{splitNodeUnlocked}}(node,\ sibling);}
+\DoxyCodeLine{00515\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00516\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00517\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00518\ \ \ \ \ \}}
+\DoxyCodeLine{00519\ }
+\DoxyCodeLine{00530\ \ \ \ \ \mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{BranchPtr}}\ \mbox{\hyperlink{classBaseRTree_af5c54acfe45d471d5a299cdde8741a92}{chooseSubtreeUnlocked}}(\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{BranchPtr}}\ node,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\&\ rect)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00531\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{BranchPtr}}\ best\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00532\ \ \ \ \ \ \ \ \ TD\ bestGrowth\ =\ std::numeric\_limits<TD>::infinity();}
+\DoxyCodeLine{00533\ \ \ \ \ \ \ \ \ TD\ bestArea\ \ \ =\ std::numeric\_limits<TD>::infinity();}
+\DoxyCodeLine{00534\ }
+\DoxyCodeLine{00535\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ child\ :\ node-\/>m\_children)\ \{}
+\DoxyCodeLine{00536\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TD\ area\ =\ child-\/>m\_box.area();}
+\DoxyCodeLine{00537\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TD\ growth\ =\ child-\/>m\_box.united(rect).area()\ -\/\ area;}
+\DoxyCodeLine{00538\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!best\ ||}
+\DoxyCodeLine{00539\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ growth\ <\ bestGrowth\ -\/\ 1e-\/12\ ||}
+\DoxyCodeLine{00540\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ (std::abs(growth\ -\/\ bestGrowth)\ <=\ 1e-\/12\ \&\&\ area\ <\ bestArea))\ \{}
+\DoxyCodeLine{00541\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ best\ =\ child;}
+\DoxyCodeLine{00542\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ bestGrowth\ =\ growth;}
+\DoxyCodeLine{00543\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ bestArea\ =\ area;}
+\DoxyCodeLine{00544\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00545\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00546\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ best;}
+\DoxyCodeLine{00547\ \ \ \ \ \}}
+\DoxyCodeLine{00548\ }
+\DoxyCodeLine{00560\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseRTree_a09fbd1e422cd896a8508f69957ff325f}{splitNodeUnlocked}}(\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{BranchPtr}}\ node,\ \mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{BranchPtr}}\&\ sibling)\ \{}
+\DoxyCodeLine{00561\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TB\ leaf\ =\ node-\/>isLeaf();}
+\DoxyCodeLine{00562\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TS\ count\ =\ leaf\ ?\ node-\/>m\_entries.size()\ :\ node-\/>m\_children.size();}
+\DoxyCodeLine{00563\ }
+\DoxyCodeLine{00564\ \ \ \ \ \ \ \ \ std::vector<RTreeRect>\ boxes(count);}
+\DoxyCodeLine{00565\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (leaf)\ \{}
+\DoxyCodeLine{00566\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (TS\ i\ =\ 0;\ i\ <\ count;\ ++i)}
+\DoxyCodeLine{00567\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ boxes[i]\ =\ node-\/>m\_entries[i]-\/>getRect();}
+\DoxyCodeLine{00568\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00569\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (TS\ i\ =\ 0;\ i\ <\ count;\ ++i)}
+\DoxyCodeLine{00570\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ boxes[i]\ =\ node-\/>m\_children[i]-\/>m\_box;}
+\DoxyCodeLine{00571\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00572\ }
+\DoxyCodeLine{00573\ \ \ \ \ \ \ \ \ TS\ seed1\ =\ 0;}
+\DoxyCodeLine{00574\ \ \ \ \ \ \ \ \ TS\ seed2\ =\ 1;}
+\DoxyCodeLine{00575\ \ \ \ \ \ \ \ \ TD\ worstWaste\ =\ -\/std::numeric\_limits<TD>::infinity();}
+\DoxyCodeLine{00576\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (TS\ i\ =\ 0;\ i\ <\ count;\ ++i)\ \{}
+\DoxyCodeLine{00577\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (TS\ j\ =\ i\ +\ 1;\ j\ <\ count;\ ++j)\ \{}
+\DoxyCodeLine{00578\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TD\ waste\ =\ boxes[i].united(boxes[j]).area()\ -\/}
+\DoxyCodeLine{00579\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ boxes[i].area()\ -\/\ boxes[j].area();}
+\DoxyCodeLine{00580\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (waste\ >\ worstWaste)\ \{}
+\DoxyCodeLine{00581\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ worstWaste\ =\ waste;}
+\DoxyCodeLine{00582\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ seed1\ =\ i;}
+\DoxyCodeLine{00583\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ seed2\ =\ j;}
+\DoxyCodeLine{00584\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00585\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00586\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00587\ }
+\DoxyCodeLine{00588\ \ \ \ \ \ \ \ \ std::vector<TS>\ group1\{seed1\};}
+\DoxyCodeLine{00589\ \ \ \ \ \ \ \ \ std::vector<TS>\ group2\{seed2\};}
+\DoxyCodeLine{00590\ \ \ \ \ \ \ \ \ std::vector<TS>\ remaining;}
+\DoxyCodeLine{00591\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (TS\ i\ =\ 0;\ i\ <\ count;\ ++i)\ \{}
+\DoxyCodeLine{00592\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (i\ !=\ seed1\ \&\&\ i\ !=\ seed2)\ remaining.push\_back(i);}
+\DoxyCodeLine{00593\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00594\ }
+\DoxyCodeLine{00595\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\ box1\ =\ boxes[seed1];}
+\DoxyCodeLine{00596\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\ box2\ =\ boxes[seed2];}
+\DoxyCodeLine{00597\ }
+\DoxyCodeLine{00598\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{while}\ (!remaining.empty())\ \{}
+\DoxyCodeLine{00599\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Garantiza\ el\ minimo\ de\ entradas\ por\ nodo.}}
+\DoxyCodeLine{00600\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (group1.size()\ +\ remaining.size()\ ==\ \mbox{\hyperlink{classBaseRTree_a6fd0f81f9de47d5cb0db956e5abec6a5}{m\_minEntries}})\ \{}
+\DoxyCodeLine{00601\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ index\ :\ remaining)\ \{}
+\DoxyCodeLine{00602\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ group1.push\_back(index);}
+\DoxyCodeLine{00603\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ box1.\mbox{\hyperlink{structRTreeRect_a352812de46dd11a5c338b1d93ce9a132}{expand}}(boxes[index]);}
+\DoxyCodeLine{00604\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00605\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ remaining.clear();}
+\DoxyCodeLine{00606\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00607\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00608\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (group2.size()\ +\ remaining.size()\ ==\ \mbox{\hyperlink{classBaseRTree_a6fd0f81f9de47d5cb0db956e5abec6a5}{m\_minEntries}})\ \{}
+\DoxyCodeLine{00609\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ index\ :\ remaining)\ \{}
+\DoxyCodeLine{00610\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ group2.push\_back(index);}
+\DoxyCodeLine{00611\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ box2.\mbox{\hyperlink{structRTreeRect_a352812de46dd11a5c338b1d93ce9a132}{expand}}(boxes[index]);}
+\DoxyCodeLine{00612\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00613\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ remaining.clear();}
+\DoxyCodeLine{00614\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00615\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00616\ }
+\DoxyCodeLine{00617\ \ \ \ \ \ \ \ \ \ \ \ \ TS\ pick\ =\ 0;}
+\DoxyCodeLine{00618\ \ \ \ \ \ \ \ \ \ \ \ \ TD\ bestDifference\ =\ -\/1.0;}
+\DoxyCodeLine{00619\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (TS\ pos\ =\ 0;\ pos\ <\ remaining.size();\ ++pos)\ \{}
+\DoxyCodeLine{00620\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ box\ =\ boxes[remaining[pos]];}
+\DoxyCodeLine{00621\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TD\ growth1\ =\ box1.\mbox{\hyperlink{structRTreeRect_ac72e35739dc346793bf3fcfcac795ffd}{united}}(box).\mbox{\hyperlink{structRTreeRect_a1b057dc03ceecd6c84b28bb0a874faf5}{area}}()\ -\/\ box1.\mbox{\hyperlink{structRTreeRect_a1b057dc03ceecd6c84b28bb0a874faf5}{area}}();}
+\DoxyCodeLine{00622\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TD\ growth2\ =\ box2.\mbox{\hyperlink{structRTreeRect_ac72e35739dc346793bf3fcfcac795ffd}{united}}(box).\mbox{\hyperlink{structRTreeRect_a1b057dc03ceecd6c84b28bb0a874faf5}{area}}()\ -\/\ box2.\mbox{\hyperlink{structRTreeRect_a1b057dc03ceecd6c84b28bb0a874faf5}{area}}();}
+\DoxyCodeLine{00623\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TD\ difference\ =\ std::abs(growth1\ -\/\ growth2);}
+\DoxyCodeLine{00624\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (difference\ >\ bestDifference)\ \{}
+\DoxyCodeLine{00625\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ bestDifference\ =\ difference;}
+\DoxyCodeLine{00626\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ pick\ =\ pos;}
+\DoxyCodeLine{00627\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00628\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00629\ }
+\DoxyCodeLine{00630\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TS\ index\ =\ remaining[pick];}
+\DoxyCodeLine{00631\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ box\ =\ boxes[index];}
+\DoxyCodeLine{00632\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TD\ growth1\ =\ box1.\mbox{\hyperlink{structRTreeRect_ac72e35739dc346793bf3fcfcac795ffd}{united}}(box).\mbox{\hyperlink{structRTreeRect_a1b057dc03ceecd6c84b28bb0a874faf5}{area}}()\ -\/\ box1.\mbox{\hyperlink{structRTreeRect_a1b057dc03ceecd6c84b28bb0a874faf5}{area}}();}
+\DoxyCodeLine{00633\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TD\ growth2\ =\ box2.\mbox{\hyperlink{structRTreeRect_ac72e35739dc346793bf3fcfcac795ffd}{united}}(box).\mbox{\hyperlink{structRTreeRect_a1b057dc03ceecd6c84b28bb0a874faf5}{area}}()\ -\/\ box2.\mbox{\hyperlink{structRTreeRect_a1b057dc03ceecd6c84b28bb0a874faf5}{area}}();}
+\DoxyCodeLine{00634\ }
+\DoxyCodeLine{00635\ \ \ \ \ \ \ \ \ \ \ \ \ TB\ toGroup1;}
+\DoxyCodeLine{00636\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (growth1\ <\ growth2)\ \{}
+\DoxyCodeLine{00637\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ toGroup1\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00638\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (growth2\ <\ growth1)\ \{}
+\DoxyCodeLine{00639\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ toGroup1\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00640\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (box1.\mbox{\hyperlink{structRTreeRect_a1b057dc03ceecd6c84b28bb0a874faf5}{area}}()\ <\ box2.\mbox{\hyperlink{structRTreeRect_a1b057dc03ceecd6c84b28bb0a874faf5}{area}}())\ \{}
+\DoxyCodeLine{00641\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ toGroup1\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00642\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (box2.\mbox{\hyperlink{structRTreeRect_a1b057dc03ceecd6c84b28bb0a874faf5}{area}}()\ <\ box1.\mbox{\hyperlink{structRTreeRect_a1b057dc03ceecd6c84b28bb0a874faf5}{area}}())\ \{}
+\DoxyCodeLine{00643\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ toGroup1\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00644\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00645\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ toGroup1\ =\ group1.size()\ <=\ group2.size();}
+\DoxyCodeLine{00646\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00647\ }
+\DoxyCodeLine{00648\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (toGroup1)\ \{}
+\DoxyCodeLine{00649\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ group1.push\_back(index);}
+\DoxyCodeLine{00650\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ box1.\mbox{\hyperlink{structRTreeRect_a352812de46dd11a5c338b1d93ce9a132}{expand}}(box);}
+\DoxyCodeLine{00651\ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00652\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ group2.push\_back(index);}
+\DoxyCodeLine{00653\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ box2.\mbox{\hyperlink{structRTreeRect_a352812de46dd11a5c338b1d93ce9a132}{expand}}(box);}
+\DoxyCodeLine{00654\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00655\ \ \ \ \ \ \ \ \ \ \ \ \ remaining.erase(remaining.begin()\ +\ \textcolor{keyword}{static\_cast<}TP\textcolor{keyword}{>}(pick));}
+\DoxyCodeLine{00656\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00657\ }
+\DoxyCodeLine{00658\ \ \ \ \ \ \ \ \ sibling\ =\ \textcolor{keyword}{new}\ \mbox{\hyperlink{classBaseRTree_a23f93d43a38ae63bae55dc3148b4009a}{Branch}}(leaf,\ node-\/>m\_level);}
+\DoxyCodeLine{00659\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (leaf)\ \{}
+\DoxyCodeLine{00660\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ items\ =\ std::move(node-\/>m\_entries);}
+\DoxyCodeLine{00661\ \ \ \ \ \ \ \ \ \ \ \ \ node-\/>m\_entries.clear();}
+\DoxyCodeLine{00662\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ index\ :\ group1)\ node-\/>m\_entries.push\_back(items[index]);}
+\DoxyCodeLine{00663\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ index\ :\ group2)\ sibling-\/>m\_entries.push\_back(items[index]);}
+\DoxyCodeLine{00664\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00665\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ items\ =\ std::move(node-\/>m\_children);}
+\DoxyCodeLine{00666\ \ \ \ \ \ \ \ \ \ \ \ \ node-\/>m\_children.clear();}
+\DoxyCodeLine{00667\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ index\ :\ group1)\ node-\/>m\_children.push\_back(items[index]);}
+\DoxyCodeLine{00668\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ index\ :\ group2)\ sibling-\/>m\_children.push\_back(items[index]);}
+\DoxyCodeLine{00669\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00670\ }
+\DoxyCodeLine{00671\ \ \ \ \ \ \ \ \ node-\/>recomputeBox();}
+\DoxyCodeLine{00672\ \ \ \ \ \ \ \ \ sibling-\/>recomputeBox();}
+\DoxyCodeLine{00673\ \ \ \ \ \}}
+\DoxyCodeLine{00674\ }
+\DoxyCodeLine{00682\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseRTree_adeee2931a491cc9c7c6c248c0872fb1d}{queryUnlocked}}(\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{BranchPtr}}\ node,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\&\ area,}
+\DoxyCodeLine{00683\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::vector<Node>\&\ result)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00684\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!node\ ||\ node-\/>m\_box.empty()\ ||\ !node-\/>m\_box.intersects(area))\ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00685\ }
+\DoxyCodeLine{00686\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (node-\/>isLeaf())\ \{}
+\DoxyCodeLine{00687\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ entry\ :\ node-\/>m\_entries)\ \{}
+\DoxyCodeLine{00688\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (entry-\/>getRect().intersects(area))}
+\DoxyCodeLine{00689\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ result.push\_back(*entry);}
+\DoxyCodeLine{00690\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00691\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00692\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ child\ :\ node-\/>m\_children)}
+\DoxyCodeLine{00693\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBaseRTree_adeee2931a491cc9c7c6c248c0872fb1d}{queryUnlocked}}(child,\ area,\ result);}
+\DoxyCodeLine{00694\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00695\ \ \ \ \ \}}
+\DoxyCodeLine{00696\ }
+\DoxyCodeLine{00702\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseRTree_a260c991d47e455db1791aad2b0370a4e}{clearBranchUnlocked}}(\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{BranchPtr}}\ node)\ \{}
+\DoxyCodeLine{00703\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!node)\ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00704\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!node-\/>isLeaf())\ \{}
+\DoxyCodeLine{00705\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ child\ :\ node-\/>m\_children)\ \mbox{\hyperlink{classBaseRTree_a260c991d47e455db1791aad2b0370a4e}{clearBranchUnlocked}}(child);}
+\DoxyCodeLine{00706\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00707\ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}\ node;}
+\DoxyCodeLine{00708\ \ \ \ \ \}}
+\DoxyCodeLine{00709\ }
+\DoxyCodeLine{00714\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseRTree_a3398da6bb5e3f1a392a083bb03745944}{clearUnlocked}}()\ \{}
+\DoxyCodeLine{00715\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBaseRTree_a260c991d47e455db1791aad2b0370a4e}{clearBranchUnlocked}}(\mbox{\hyperlink{classBaseRTree_aa9cd8f0a372349673bb98a59a5d800b1}{m\_root}});}
+\DoxyCodeLine{00716\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBaseRTree_aa9cd8f0a372349673bb98a59a5d800b1}{m\_root}}\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00717\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ entry\ :\ \mbox{\hyperlink{classBaseRTree_a6587c04f1fe3a271046cd8442cc3eb06}{m\_entries}})\ \textcolor{keyword}{delete}\ entry;}
+\DoxyCodeLine{00718\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBaseRTree_a6587c04f1fe3a271046cd8442cc3eb06}{m\_entries}}.clear();}
+\DoxyCodeLine{00719\ \ \ \ \ \}}
+\DoxyCodeLine{00720\ }
+\DoxyCodeLine{00728\ \ \ \ \ \mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{BranchPtr}}\ \mbox{\hyperlink{classBaseRTree_a46b624eb2e706babcb8631964d114fea}{cloneBranchUnlocked}}(}
+\DoxyCodeLine{00729\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{BranchPtr}}\ source,}
+\DoxyCodeLine{00730\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::map<NodePtr,\ NodePtr>\&\ clonedEntries)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00731\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!source)\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00732\ }
+\DoxyCodeLine{00733\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ copy\ =\ \textcolor{keyword}{new}\ \mbox{\hyperlink{classBaseRTree_a23f93d43a38ae63bae55dc3148b4009a}{Branch}}(source-\/>m\_leaf,\ source-\/>m\_level);}
+\DoxyCodeLine{00734\ \ \ \ \ \ \ \ \ copy-\/>m\_box\ =\ source-\/>m\_box;}
+\DoxyCodeLine{00735\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (source-\/>m\_leaf)\ \{}
+\DoxyCodeLine{00736\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ entry\ :\ source-\/>m\_entries)}
+\DoxyCodeLine{00737\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ copy-\/>m\_entries.push\_back(clonedEntries.at(entry));}
+\DoxyCodeLine{00738\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00739\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ child\ :\ source-\/>m\_children)}
+\DoxyCodeLine{00740\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ copy-\/>m\_children.push\_back(\mbox{\hyperlink{classBaseRTree_a46b624eb2e706babcb8631964d114fea}{cloneBranchUnlocked}}(child,\ clonedEntries));}
+\DoxyCodeLine{00741\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00742\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ copy;}
+\DoxyCodeLine{00743\ \ \ \ \ \}}
+\DoxyCodeLine{00744\ }
+\DoxyCodeLine{00750\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseRTree_a9d393a7485c42230f398b7d118360653}{cloneFromUnlocked}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classBaseRTree}{MySelf}}\&\ other)\ \{}
+\DoxyCodeLine{00751\ \ \ \ \ \ \ \ \ std::map<NodePtr,\ NodePtr>\ clonedEntries;}
+\DoxyCodeLine{00752\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ entry\ :\ other.\mbox{\hyperlink{classBaseRTree_a6587c04f1fe3a271046cd8442cc3eb06}{m\_entries}})\ \{}
+\DoxyCodeLine{00753\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ copy\ =\ \textcolor{keyword}{new}\ Node(entry-\/>getValue(),\ entry-\/>getRef(),\ entry-\/>getRect());}
+\DoxyCodeLine{00754\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBaseRTree_a6587c04f1fe3a271046cd8442cc3eb06}{m\_entries}}.push\_back(copy);}
+\DoxyCodeLine{00755\ \ \ \ \ \ \ \ \ \ \ \ \ clonedEntries[entry]\ =\ copy;}
+\DoxyCodeLine{00756\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00757\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBaseRTree_aa9cd8f0a372349673bb98a59a5d800b1}{m\_root}}\ =\ \mbox{\hyperlink{classBaseRTree_a46b624eb2e706babcb8631964d114fea}{cloneBranchUnlocked}}(other.\mbox{\hyperlink{classBaseRTree_aa9cd8f0a372349673bb98a59a5d800b1}{m\_root}},\ clonedEntries);}
+\DoxyCodeLine{00758\ \ \ \ \ \}}
+\DoxyCodeLine{00759\ }
+\DoxyCodeLine{00766\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseRTree_adcf3588e3bd138394fdfb6de6a26a8e2}{collectBoxesUnlocked}}(\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{BranchPtr}}\ node,\ std::vector<BoxDraw>\&\ boxes)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00767\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!node)\ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00768\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (node-\/>isLeaf())\ \{}
+\DoxyCodeLine{00769\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ entry\ :\ node-\/>m\_entries)\ \{}
+\DoxyCodeLine{00770\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!entry-\/>getRect().empty())}
+\DoxyCodeLine{00771\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ boxes.push\_back(\{entry-\/>getRect(),\ 0,\ 1\});}
+\DoxyCodeLine{00772\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00773\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00774\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!node-\/>m\_box.empty())}
+\DoxyCodeLine{00775\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ boxes.push\_back(\{node-\/>m\_box,\ node-\/>m\_level,\ 0\});}
+\DoxyCodeLine{00776\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ child\ :\ node-\/>m\_children)}
+\DoxyCodeLine{00777\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBaseRTree_adcf3588e3bd138394fdfb6de6a26a8e2}{collectBoxesUnlocked}}(child,\ boxes);}
+\DoxyCodeLine{00778\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00779\ \ \ \ \ \}}
+\DoxyCodeLine{00780\ }
+\DoxyCodeLine{00781\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00787\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classBaseRTree_a48c933366332003e29f446b2c6058fa4}{BaseRTree}}(TS\ maxEntries\ =\ 4,\ TS\ minEntries\ =\ 0)}
+\DoxyCodeLine{00788\ \ \ \ \ \ \ \ \ :\ m\_maxEntries(normalizeMax(maxEntries)),}
+\DoxyCodeLine{00789\ \ \ \ \ \ \ \ \ \ \ m\_minEntries(normalizeMin(m\_maxEntries,\ minEntries))\ \{\}}
+\DoxyCodeLine{00790\ }
+\DoxyCodeLine{00795\ \ \ \ \ \mbox{\hyperlink{classBaseRTree_a86c475ddcb4853a38b0f0102d3fba70b}{BaseRTree}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classBaseRTree}{BaseRTree}}\&\ another)}
+\DoxyCodeLine{00796\ \ \ \ \ \ \ \ \ :\ ContainerCore<Traits>(),\ \mbox{\hyperlink{classBaseRTree_a87339cc1631a0c17e54f24238ec29810}{Parent}}(),}
+\DoxyCodeLine{00797\ \ \ \ \ \ \ \ \ \ \ m\_maxEntries(another.m\_maxEntries),}
+\DoxyCodeLine{00798\ \ \ \ \ \ \ \ \ \ \ m\_minEntries(another.m\_minEntries),}
+\DoxyCodeLine{00799\ \ \ \ \ \ \ \ \ \ \ m\_root(nullptr),\ m\_entries()\ \{}
+\DoxyCodeLine{00800\ \ \ \ \ \ \ \ \ std::scoped\_lock\ lock(this-\/>m\_mutex,\ another.m\_mutex);}
+\DoxyCodeLine{00801\ \ \ \ \ \ \ \ \ cloneFromUnlocked(another);}
+\DoxyCodeLine{00802\ \ \ \ \ \}}
+\DoxyCodeLine{00803\ }
+\DoxyCodeLine{00808\ \ \ \ \ \mbox{\hyperlink{classBaseRTree_a5188cadf2fee659e0ba5ddb923fa67ac}{BaseRTree}}(\mbox{\hyperlink{classBaseRTree}{BaseRTree}}\&\&\ another)\ noexcept}
+\DoxyCodeLine{00809\ \ \ \ \ \ \ \ \ :\ ContainerCore<Traits>(),\ \mbox{\hyperlink{classBaseRTree_a87339cc1631a0c17e54f24238ec29810}{Parent}}(),}
+\DoxyCodeLine{00810\ \ \ \ \ \ \ \ \ \ \ m\_maxEntries(another.m\_maxEntries),}
+\DoxyCodeLine{00811\ \ \ \ \ \ \ \ \ \ \ m\_minEntries(another.m\_minEntries),}
+\DoxyCodeLine{00812\ \ \ \ \ \ \ \ \ \ \ m\_root(\textcolor{keyword}{nullptr}),\ m\_entries()\ \{}
+\DoxyCodeLine{00813\ \ \ \ \ \ \ \ \ std::scoped\_lock\ lock(this-\/>m\_mutex,\ another.m\_mutex);}
+\DoxyCodeLine{00814\ \ \ \ \ \ \ \ \ m\_root\ \ \ \ =\ std::exchange(another.m\_root,\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{00815\ \ \ \ \ \ \ \ \ m\_entries\ =\ std::move(another.m\_entries);}
+\DoxyCodeLine{00816\ \ \ \ \ \ \ \ \ another.m\_entries.clear();}
+\DoxyCodeLine{00817\ \ \ \ \ \}}
+\DoxyCodeLine{00818\ }
+\DoxyCodeLine{00824\ \ \ \ \ \mbox{\hyperlink{classBaseRTree}{BaseRTree}}\&\ \mbox{\hyperlink{classBaseRTree_adcda900041bbb61dcacfdcd8c4b567b1}{operator=}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classBaseRTree}{BaseRTree}}\&\ another)\ \{}
+\DoxyCodeLine{00825\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\textcolor{keyword}{this}\ ==\ \&another)\ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00826\ \ \ \ \ \ \ \ \ std::scoped\_lock\ lock(this-\/>m\_mutex,\ another.m\_mutex);}
+\DoxyCodeLine{00827\ \ \ \ \ \ \ \ \ clearUnlocked();}
+\DoxyCodeLine{00828\ \ \ \ \ \ \ \ \ m\_maxEntries\ =\ another.\mbox{\hyperlink{classBaseRTree_a4c7f14789b08752abf116c3f6d533605}{m\_maxEntries}};}
+\DoxyCodeLine{00829\ \ \ \ \ \ \ \ \ m\_minEntries\ =\ another.\mbox{\hyperlink{classBaseRTree_a6fd0f81f9de47d5cb0db956e5abec6a5}{m\_minEntries}};}
+\DoxyCodeLine{00830\ \ \ \ \ \ \ \ \ cloneFromUnlocked(another);}
+\DoxyCodeLine{00831\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00832\ \ \ \ \ \}}
+\DoxyCodeLine{00833\ }
+\DoxyCodeLine{00839\ \ \ \ \ \mbox{\hyperlink{classBaseRTree}{BaseRTree}}\&\ \mbox{\hyperlink{classBaseRTree_a42505d933bcdcd5efa82cef83658eedb}{operator=}}(\mbox{\hyperlink{classBaseRTree}{BaseRTree}}\&\&\ another)\ \textcolor{keyword}{noexcept}\ \{}
+\DoxyCodeLine{00840\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\textcolor{keyword}{this}\ ==\ \&another)\ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00841\ \ \ \ \ \ \ \ \ std::scoped\_lock\ lock(this-\/>m\_mutex,\ another.m\_mutex);}
+\DoxyCodeLine{00842\ \ \ \ \ \ \ \ \ clearUnlocked();}
+\DoxyCodeLine{00843\ \ \ \ \ \ \ \ \ m\_maxEntries\ =\ another.m\_maxEntries;}
+\DoxyCodeLine{00844\ \ \ \ \ \ \ \ \ m\_minEntries\ =\ another.m\_minEntries;}
+\DoxyCodeLine{00845\ \ \ \ \ \ \ \ \ m\_root\ \ \ \ \ \ \ =\ std::exchange(another.m\_root,\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{00846\ \ \ \ \ \ \ \ \ m\_entries\ \ \ \ =\ std::move(another.m\_entries);}
+\DoxyCodeLine{00847\ \ \ \ \ \ \ \ \ another.m\_entries.clear();}
+\DoxyCodeLine{00848\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00849\ \ \ \ \ \}}
+\DoxyCodeLine{00850\ }
+\DoxyCodeLine{00854\ \ \ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classBaseRTree_a910c6977c0aa18e7a7e786931be18dc8}{\string~BaseRTree}}()\ \{\ clear();\ \}}
+\DoxyCodeLine{00855\ }
+\DoxyCodeLine{00859\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseRTree_a1fbf6a8806f06998964ac2c2cd8ebb1e}{clear}}()\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00860\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(this-\/>m\_mutex);}
+\DoxyCodeLine{00861\ \ \ \ \ \ \ \ \ clearUnlocked();}
+\DoxyCodeLine{00862\ \ \ \ \ \}}
+\DoxyCodeLine{00863\ }
+\DoxyCodeLine{00873\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseRTree_a4e6d803434abf80ed1171ec6e9fb541c}{push\_back}}(\textcolor{keyword}{const}\ value\_type\&\ value,\ Ref\ ref)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00874\ \ \ \ \ \ \ \ \ insert(value,\ ref,\ \mbox{\hyperlink{structRTreeRect_ab4ab0e21a43139628563e48b849a7871}{RTreeRect::point}}(0.0,\ 0.0));}
+\DoxyCodeLine{00875\ \ \ \ \ \}}
+\DoxyCodeLine{00876\ }
+\DoxyCodeLine{00883\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseRTree_a7e5e2550d0e1cf1331ed214112db672b}{insert}}(\textcolor{keyword}{const}\ value\_type\&\ value,\ Ref\ ref,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\&\ rect)\ \{}
+\DoxyCodeLine{00884\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(this-\/>m\_mutex);}
+\DoxyCodeLine{00885\ \ \ \ \ \ \ \ \ insertUnlocked(value,\ ref,\ rect);}
+\DoxyCodeLine{00886\ \ \ \ \ \}}
+\DoxyCodeLine{00887\ }
+\DoxyCodeLine{00897\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseRTree_a9e9ffb6f9961ec7b7348b8293a4c5e35}{insert}}(\textcolor{keyword}{const}\ value\_type\&\ value,\ Ref\ ref,}
+\DoxyCodeLine{00898\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ TD\ xmin,\ TD\ ymin,\ TD\ xmax,\ TD\ ymax)\ \{}
+\DoxyCodeLine{00899\ \ \ \ \ \ \ \ \ insert(value,\ ref,\ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}(xmin,\ ymin,\ xmax,\ ymax));}
+\DoxyCodeLine{00900\ \ \ \ \ \}}
+\DoxyCodeLine{00901\ }
+\DoxyCodeLine{00909\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseRTree_a9bb354ace1b4841a83d6ea7a6ecd9150}{insertPoint}}(\textcolor{keyword}{const}\ value\_type\&\ value,\ Ref\ ref,\ TD\ x,\ TD\ y)\ \{}
+\DoxyCodeLine{00910\ \ \ \ \ \ \ \ \ insert(value,\ ref,\ \mbox{\hyperlink{structRTreeRect_ab4ab0e21a43139628563e48b849a7871}{RTreeRect::point}}(x,\ y));}
+\DoxyCodeLine{00911\ \ \ \ \ \}}
+\DoxyCodeLine{00912\ }
+\DoxyCodeLine{00918\ \ \ \ \ std::vector<Node>\ \mbox{\hyperlink{classBaseRTree_ae6b1e11393fac09429f2b963d253280c}{query}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\&\ area)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00919\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(this-\/>m\_mutex);}
+\DoxyCodeLine{00920\ \ \ \ \ \ \ \ \ std::vector<Node>\ result;}
+\DoxyCodeLine{00921\ \ \ \ \ \ \ \ \ queryUnlocked(m\_root,\ area,\ result);}
+\DoxyCodeLine{00922\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ result;}
+\DoxyCodeLine{00923\ \ \ \ \ \}}
+\DoxyCodeLine{00924\ }
+\DoxyCodeLine{00933\ \ \ \ \ std::vector<Node>\ \mbox{\hyperlink{classBaseRTree_a6ac4c3fbcd37c06b39f3f3e82ad4a96b}{query}}(TD\ xmin,\ TD\ ymin,\ TD\ xmax,\ TD\ ymax)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00934\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ query(\mbox{\hyperlink{structRTreeRect}{RTreeRect}}(xmin,\ ymin,\ xmax,\ ymax));}
+\DoxyCodeLine{00935\ \ \ \ \ \}}
+\DoxyCodeLine{00936\ }
+\DoxyCodeLine{00941\ \ \ \ \ TS\ \mbox{\hyperlink{classBaseRTree_a03fd36ac03567b72397964ca5f5caeb1}{size}}()\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00942\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(this-\/>m\_mutex);}
+\DoxyCodeLine{00943\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ m\_entries.size();}
+\DoxyCodeLine{00944\ \ \ \ \ \}}
+\DoxyCodeLine{00945\ }
+\DoxyCodeLine{00950\ \ \ \ \ TB\ \mbox{\hyperlink{classBaseRTree_a7c68835558a716b27cc25dedbc4a20c4}{empty}}()\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00951\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(this-\/>m\_mutex);}
+\DoxyCodeLine{00952\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ m\_entries.empty();}
+\DoxyCodeLine{00953\ \ \ \ \ \}}
+\DoxyCodeLine{00954\ }
+\DoxyCodeLine{00959\ \ \ \ \ TS\ \mbox{\hyperlink{classBaseRTree_a305fd0625851cf3a2b621fcc2869726d}{height}}()\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00960\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(this-\/>m\_mutex);}
+\DoxyCodeLine{00961\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ m\_root\ ?\ \textcolor{keyword}{static\_cast<}TS\textcolor{keyword}{>}(m\_root-\/>m\_level\ +\ 1)\ :\ 0;}
+\DoxyCodeLine{00962\ \ \ \ \ \}}
+\DoxyCodeLine{00963\ }
+\DoxyCodeLine{00965\ \ \ \ \ TS\ \mbox{\hyperlink{classBaseRTree_a6756726772c75c746e8c57a3093f0e9e}{maxEntries}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ m\_maxEntries;\ \}}
+\DoxyCodeLine{00966\ }
+\DoxyCodeLine{00968\ \ \ \ \ TS\ \mbox{\hyperlink{classBaseRTree_a5a907023c061ec64daf12c4ab8acac59}{minEntries}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ m\_minEntries;\ \}}
+\DoxyCodeLine{00969\ }
+\DoxyCodeLine{00974\ \ \ \ \ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\ \mbox{\hyperlink{classBaseRTree_af671ec0ed7e99b1c1092a4d93af02938}{rootBox}}()\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00975\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(this-\/>m\_mutex);}
+\DoxyCodeLine{00976\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ m\_root\ ?\ m\_root-\/>m\_box\ :\ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}\{\};}
+\DoxyCodeLine{00977\ \ \ \ \ \}}
+\DoxyCodeLine{00978\ }
+\DoxyCodeLine{00983\ \ \ \ \ \mbox{\hyperlink{classBaseRTree_ae8efe6519cf8901ad71ada9075262b97}{ForwardIterator}}\ \mbox{\hyperlink{classBaseRTree_ad98344c40af066421f2934ba8e15d483}{begin}}()\textcolor{keyword}{\ const\ override\ }\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classBaseRTree_ae8efe6519cf8901ad71ada9075262b97}{ForwardIterator}}(m\_entries.cbegin());\ \}}
+\DoxyCodeLine{00984\ }
+\DoxyCodeLine{00989\ \ \ \ \ \mbox{\hyperlink{classBaseRTree_ae8efe6519cf8901ad71ada9075262b97}{ForwardIterator}}\ \mbox{\hyperlink{classBaseRTree_a9e31ece4e9ca78dc6f16c34718b1a89c}{end}}()\textcolor{keyword}{\ \ \ const\ override\ }\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classBaseRTree_ae8efe6519cf8901ad71ada9075262b97}{ForwardIterator}}(m\_entries.cend());\ \}}
+\DoxyCodeLine{00990\ }
+\DoxyCodeLine{01001\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseRTree_a28c5c39c7a91f6c6c14717636535a092}{writeVTK}}(\textcolor{keyword}{const}\ std::string\&\ filename)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{01002\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(this-\/>m\_mutex);}
+\DoxyCodeLine{01003\ }
+\DoxyCodeLine{01004\ \ \ \ \ \ \ \ \ std::ofstream\ out(filename);}
+\DoxyCodeLine{01005\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!out)}
+\DoxyCodeLine{01006\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{throw}\ std::runtime\_error(\textcolor{stringliteral}{"{}RTree::writeVTK():\ no\ se\ pudo\ abrir\ "{}}\ +\ filename);}
+\DoxyCodeLine{01007\ }
+\DoxyCodeLine{01008\ \ \ \ \ \ \ \ \ \textcolor{keyword}{struct\ }Point\ \{}
+\DoxyCodeLine{01009\ \ \ \ \ \ \ \ \ \ \ \ \ TD\ x,\ y,\ z;}
+\DoxyCodeLine{01010\ \ \ \ \ \ \ \ \ \};}
+\DoxyCodeLine{01011\ \ \ \ \ \ \ \ \ \textcolor{keyword}{struct\ }Line\ \{}
+\DoxyCodeLine{01012\ \ \ \ \ \ \ \ \ \ \ \ \ TS\ a,\ b,\ c,\ d,\ e;}
+\DoxyCodeLine{01013\ \ \ \ \ \ \ \ \ \};}
+\DoxyCodeLine{01014\ }
+\DoxyCodeLine{01015\ \ \ \ \ \ \ \ \ std::vector<BoxDraw>\ boxes;}
+\DoxyCodeLine{01016\ \ \ \ \ \ \ \ \ collectBoxesUnlocked(m\_root,\ boxes);}
+\DoxyCodeLine{01017\ }
+\DoxyCodeLine{01018\ \ \ \ \ \ \ \ \ std::vector<Point>\ points;}
+\DoxyCodeLine{01019\ \ \ \ \ \ \ \ \ std::vector<Line>\ lines;}
+\DoxyCodeLine{01020\ \ \ \ \ \ \ \ \ std::vector<TL>\ pointRefs;}
+\DoxyCodeLine{01021\ }
+\DoxyCodeLine{01022\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ box\ :\ boxes)\ \{}
+\DoxyCodeLine{01023\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TS\ base\ =\ points.size();}
+\DoxyCodeLine{01024\ \ \ \ \ \ \ \ \ \ \ \ \ points.push\_back(\{box.rect.xmin,\ box.rect.ymin,\ 0.0\});}
+\DoxyCodeLine{01025\ \ \ \ \ \ \ \ \ \ \ \ \ points.push\_back(\{box.rect.xmax,\ box.rect.ymin,\ 0.0\});}
+\DoxyCodeLine{01026\ \ \ \ \ \ \ \ \ \ \ \ \ points.push\_back(\{box.rect.xmax,\ box.rect.ymax,\ 0.0\});}
+\DoxyCodeLine{01027\ \ \ \ \ \ \ \ \ \ \ \ \ points.push\_back(\{box.rect.xmin,\ box.rect.ymax,\ 0.0\});}
+\DoxyCodeLine{01028\ \ \ \ \ \ \ \ \ \ \ \ \ pointRefs.insert(pointRefs.end(),\ 4,\ 0);}
+\DoxyCodeLine{01029\ \ \ \ \ \ \ \ \ \ \ \ \ lines.push\_back(\{base,\ base\ +\ 1,\ base\ +\ 2,\ base\ +\ 3,\ base\});}
+\DoxyCodeLine{01030\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01031\ }
+\DoxyCodeLine{01032\ \ \ \ \ \ \ \ \ std::vector<TS>\ centers;}
+\DoxyCodeLine{01033\ \ \ \ \ \ \ \ \ centers.reserve(m\_entries.size());}
+\DoxyCodeLine{01034\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ entry\ :\ m\_entries)\ \{}
+\DoxyCodeLine{01035\ \ \ \ \ \ \ \ \ \ \ \ \ centers.push\_back(points.size());}
+\DoxyCodeLine{01036\ \ \ \ \ \ \ \ \ \ \ \ \ points.push\_back(\{entry-\/>getRect().centerX(),}
+\DoxyCodeLine{01037\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ entry-\/>getRect().centerY(),\ 0.0\});}
+\DoxyCodeLine{01038\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ \textcolor{keyword}{constexpr}\ (std::is\_arithmetic\_v<Ref>)}
+\DoxyCodeLine{01039\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ pointRefs.push\_back(\textcolor{keyword}{static\_cast<}TL\textcolor{keyword}{>}(entry-\/>getRef()));}
+\DoxyCodeLine{01040\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{01041\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ pointRefs.push\_back(0);}
+\DoxyCodeLine{01042\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01043\ }
+\DoxyCodeLine{01044\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}\#\ vtk\ DataFile\ Version\ 3.0\(\backslash\)n"{}};}
+\DoxyCodeLine{01045\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}RTree\ visualization\(\backslash\)n"{}};}
+\DoxyCodeLine{01046\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}ASCII\(\backslash\)n"{}};}
+\DoxyCodeLine{01047\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}DATASET\ POLYDATA\(\backslash\)n"{}};}
+\DoxyCodeLine{01048\ \ \ \ \ \ \ \ \ out\ <<\ std::setprecision(17);}
+\DoxyCodeLine{01049\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}POINTS\ "{}}\ <<\ points.size()\ <<\ \textcolor{stringliteral}{"{}\ double\(\backslash\)n"{}};}
+\DoxyCodeLine{01050\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ point\ :\ points)}
+\DoxyCodeLine{01051\ \ \ \ \ \ \ \ \ \ \ \ \ out\ <<\ point.x\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ point.y\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ point.z\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01052\ }
+\DoxyCodeLine{01053\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}VERTICES\ "{}}\ <<\ centers.size()\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ centers.size()\ *\ 2\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01054\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ index\ :\ centers)}
+\DoxyCodeLine{01055\ \ \ \ \ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}1\ "{}}\ <<\ index\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01056\ }
+\DoxyCodeLine{01057\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}LINES\ "{}}\ <<\ lines.size()\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ lines.size()\ *\ 5\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01058\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ line\ :\ lines)}
+\DoxyCodeLine{01059\ \ \ \ \ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}5\ "{}}\ <<\ line.a\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ line.b\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ line.c}
+\DoxyCodeLine{01060\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ line.d\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ line.e\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01061\ }
+\DoxyCodeLine{01062\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!points.empty())\ \{}
+\DoxyCodeLine{01063\ \ \ \ \ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}POINT\_DATA\ "{}}\ <<\ points.size()\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01064\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ \textcolor{keyword}{constexpr}\ (std::is\_arithmetic\_v<Ref>)\ \{}
+\DoxyCodeLine{01065\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}SCALARS\ ref\ long\ 1\(\backslash\)n"{}};}
+\DoxyCodeLine{01066\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}LOOKUP\_TABLE\ default\(\backslash\)n"{}};}
+\DoxyCodeLine{01067\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ ref\ :\ pointRefs)\ out\ <<\ ref\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01068\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01069\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01070\ }
+\DoxyCodeLine{01071\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TS\ cellCount\ =\ centers.size()\ +\ lines.size();}
+\DoxyCodeLine{01072\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}CELL\_DATA\ "{}}\ <<\ cellCount\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01073\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}SCALARS\ cell\_kind\ int\ 1\(\backslash\)n"{}};}
+\DoxyCodeLine{01074\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}LOOKUP\_TABLE\ default\(\backslash\)n"{}};}
+\DoxyCodeLine{01075\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (TS\ i\ =\ 0;\ i\ <\ centers.size();\ ++i)\ out\ <<\ \textcolor{stringliteral}{"{}2\(\backslash\)n"{}};}
+\DoxyCodeLine{01076\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ box\ :\ boxes)\ out\ <<\ box.kind\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01077\ }
+\DoxyCodeLine{01078\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}SCALARS\ level\ int\ 1\(\backslash\)n"{}};}
+\DoxyCodeLine{01079\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}LOOKUP\_TABLE\ default\(\backslash\)n"{}};}
+\DoxyCodeLine{01080\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (TS\ i\ =\ 0;\ i\ <\ centers.size();\ ++i)\ out\ <<\ \textcolor{stringliteral}{"{}0\(\backslash\)n"{}};}
+\DoxyCodeLine{01081\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ box\ :\ boxes)\ out\ <<\ box.level\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01082\ \ \ \ \ \}}
+\DoxyCodeLine{01083\ }
+\DoxyCodeLine{01094\ \ \ \ \ \textcolor{keyword}{friend}\ std::ostream\&\ \mbox{\hyperlink{classBaseRTree_a882898d59ebd675b9e09fa366c717124}{operator<<}}(std::ostream\&\ os,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classBaseRTree}{MySelf}}\&\ tree)\ \{}
+\DoxyCodeLine{01095\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(tree.m\_mutex);}
+\DoxyCodeLine{01096\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ oldPrecision\ =\ os.precision();}
+\DoxyCodeLine{01097\ \ \ \ \ \ \ \ \ os\ <<\ std::setprecision(17);}
+\DoxyCodeLine{01098\ \ \ \ \ \ \ \ \ os\ <<\ \textcolor{stringliteral}{"{}RTree\ "{}}\ <<\ tree.\mbox{\hyperlink{classBaseRTree_a6587c04f1fe3a271046cd8442cc3eb06}{m\_entries}}.size()\ <<\ \textcolor{stringliteral}{"{}\ "{}}}
+\DoxyCodeLine{01099\ \ \ \ \ \ \ \ \ \ \ \ <<\ tree.\mbox{\hyperlink{classBaseRTree_a4c7f14789b08752abf116c3f6d533605}{m\_maxEntries}}\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ tree.\mbox{\hyperlink{classBaseRTree_a6fd0f81f9de47d5cb0db956e5abec6a5}{m\_minEntries}}\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01100\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ entry\ :\ tree.\mbox{\hyperlink{classBaseRTree_a6587c04f1fe3a271046cd8442cc3eb06}{m\_entries}})\ \{}
+\DoxyCodeLine{01101\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ rect\ =\ entry-\/>getRect();}
+\DoxyCodeLine{01102\ \ \ \ \ \ \ \ \ \ \ \ \ os\ <<\ \textcolor{stringliteral}{"{}E\ "{}}\ <<\ entry-\/>getValue()\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ entry-\/>getRef()\ <<\ \textcolor{stringliteral}{"{}\ "{}}}
+\DoxyCodeLine{01103\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ rect.xmin\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ rect.ymin\ <<\ \textcolor{stringliteral}{"{}\ "{}}}
+\DoxyCodeLine{01104\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ rect.xmax\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ rect.ymax\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01105\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01106\ \ \ \ \ \ \ \ \ os.precision(oldPrecision);}
+\DoxyCodeLine{01107\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ os;}
+\DoxyCodeLine{01108\ \ \ \ \ \}}
+\DoxyCodeLine{01109\ }
+\DoxyCodeLine{01120\ \ \ \ \ \textcolor{keyword}{friend}\ std::istream\&\ \mbox{\hyperlink{classBaseRTree_a0db51a64818430ee9f258f5578c2a6f3}{operator>>}}(std::istream\&\ is,\ \mbox{\hyperlink{classBaseRTree}{MySelf}}\&\ tree)\ \{}
+\DoxyCodeLine{01121\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(tree.m\_mutex);}
+\DoxyCodeLine{01122\ \ \ \ \ \ \ \ \ tree.\mbox{\hyperlink{classBaseRTree_a3398da6bb5e3f1a392a083bb03745944}{clearUnlocked}}();}
+\DoxyCodeLine{01123\ }
+\DoxyCodeLine{01124\ \ \ \ \ \ \ \ \ std::string\ tag;}
+\DoxyCodeLine{01125\ \ \ \ \ \ \ \ \ TS\ count\ =\ 0;}
+\DoxyCodeLine{01126\ \ \ \ \ \ \ \ \ TS\ maxEntries\ =\ 4;}
+\DoxyCodeLine{01127\ \ \ \ \ \ \ \ \ TS\ minEntries\ =\ 0;}
+\DoxyCodeLine{01128\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!(is\ >>\ tag\ >>\ count\ >>\ maxEntries\ >>\ minEntries)\ ||\ tag\ !=\ \textcolor{stringliteral}{"{}RTree"{}})\ \{}
+\DoxyCodeLine{01129\ \ \ \ \ \ \ \ \ \ \ \ \ is.setstate(std::ios::failbit);}
+\DoxyCodeLine{01130\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ is;}
+\DoxyCodeLine{01131\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01132\ }
+\DoxyCodeLine{01133\ \ \ \ \ \ \ \ \ tree.\mbox{\hyperlink{classBaseRTree_a4c7f14789b08752abf116c3f6d533605}{m\_maxEntries}}\ =\ normalizeMax(maxEntries);}
+\DoxyCodeLine{01134\ \ \ \ \ \ \ \ \ tree.\mbox{\hyperlink{classBaseRTree_a6fd0f81f9de47d5cb0db956e5abec6a5}{m\_minEntries}}\ =\ normalizeMin(tree.\mbox{\hyperlink{classBaseRTree_a4c7f14789b08752abf116c3f6d533605}{m\_maxEntries}},\ minEntries);}
+\DoxyCodeLine{01135\ }
+\DoxyCodeLine{01136\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (TS\ i\ =\ 0;\ i\ <\ count;\ ++i)\ \{}
+\DoxyCodeLine{01137\ \ \ \ \ \ \ \ \ \ \ \ \ TC\ kind;}
+\DoxyCodeLine{01138\ \ \ \ \ \ \ \ \ \ \ \ \ value\_type\ value;}
+\DoxyCodeLine{01139\ \ \ \ \ \ \ \ \ \ \ \ \ Ref\ ref;}
+\DoxyCodeLine{01140\ \ \ \ \ \ \ \ \ \ \ \ \ TD\ xmin,\ ymin,\ xmax,\ ymax;}
+\DoxyCodeLine{01141\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!(is\ >>\ kind\ >>\ value\ >>\ ref\ >>\ xmin\ >>\ ymin\ >>\ xmax\ >>\ ymax)\ ||}
+\DoxyCodeLine{01142\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ (kind\ !=\ \textcolor{charliteral}{'E'}\ \&\&\ kind\ !=\ \textcolor{charliteral}{'e'}))\ \{}
+\DoxyCodeLine{01143\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ is.setstate(std::ios::failbit);}
+\DoxyCodeLine{01144\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ is;}
+\DoxyCodeLine{01145\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01146\ \ \ \ \ \ \ \ \ \ \ \ \ tree.\mbox{\hyperlink{classBaseRTree_a921bb568a5434c878392360a9b266b3a}{insertUnlocked}}(value,\ ref,\ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}(xmin,\ ymin,\ xmax,\ ymax));}
+\DoxyCodeLine{01147\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01148\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ is;}
+\DoxyCodeLine{01149\ \ \ \ \ \}}
+\DoxyCodeLine{01150\ \};}
+\DoxyCodeLine{01151\ }
+\DoxyCodeLine{01152\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ \_\_RTREE\_H\_\_}}
+
+\end{DoxyCode}

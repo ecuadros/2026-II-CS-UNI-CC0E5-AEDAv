@@ -1,0 +1,951 @@
+\doxysection{Base\+Graph\texorpdfstring{$<$}{<} Traits, Mixins \texorpdfstring{$>$}{>} Class Template Reference}
+\hypertarget{classBaseGraph}{}\label{classBaseGraph}\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+
+
+Grafo con lista de adyacencia.  
+
+
+
+
+{\ttfamily \#include $<$graph.\+h$>$}
+
+Inheritance diagram for Base\+Graph\texorpdfstring{$<$}{<} Traits, Mixins \texorpdfstring{$>$}{>}\+:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{classBaseGraph}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classBaseGraph_a6811141d81f5c80b2d149da14ee97e67}\label{classBaseGraph_a6811141d81f5c80b2d149da14ee97e67} 
+using {\bfseries My\+Self} = \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}
+\begin{DoxyCompactList}\small\item\em Tipo de esta clase. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseGraph_a831a63e7ce94eba9b7dc0d9ef8cb4614}\label{classBaseGraph_a831a63e7ce94eba9b7dc0d9ef8cb4614} 
+using {\bfseries Parent} = General\+Container$<$ Traits, Mixins... $>$
+\begin{DoxyCompactList}\small\item\em Clase base. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseGraph_a0b2e8ba7705205ef17de3c1fd5ba8654}\label{classBaseGraph_a0b2e8ba7705205ef17de3c1fd5ba8654} 
+using {\bfseries Node\+Ptr} = Node \texorpdfstring{$\ast$}{*}
+\begin{DoxyCompactList}\small\item\em Puntero a un vértice. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseGraph_abff019eabbcb768b2291ace0a03b6586}\label{classBaseGraph_abff019eabbcb768b2291ace0a03b6586} 
+using {\bfseries Forward\+Iterator} = typename Traits\+::\+Forward\+Iterator
+\begin{DoxyCompactList}\small\item\em Iterador de vértices. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseGraph_a1b8028b99137cbb9a77fa6ce73e4841f}\label{classBaseGraph_a1b8028b99137cbb9a77fa6ce73e4841f} 
+using {\bfseries Compare} = typename Traits\+::\+Compare
+\begin{DoxyCompactList}\small\item\em Comparador de valores. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseGraph_ae59edeb6d80b2d08163ea190d2da1430}\label{classBaseGraph_ae59edeb6d80b2d08163ea190d2da1430} 
+using {\bfseries Edge} = \mbox{\hyperlink{structGraphEdge}{Graph\+Edge}}$<$ value\+\_\+type $>$
+\begin{DoxyCompactList}\small\item\em Arista pública. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseGraph_af2993cfa89cb3b05a7aa560c0fcfcb52}\label{classBaseGraph_af2993cfa89cb3b05a7aa560c0fcfcb52} 
+using {\bfseries Edge\+List} = std\+::vector$<$ \mbox{\hyperlink{classBaseGraph_ae59edeb6d80b2d08163ea190d2da1430}{Edge}} $>$
+\begin{DoxyCompactList}\small\item\em Lista de aristas públicas. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}\label{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a} 
+using {\bfseries Path} = \mbox{\hyperlink{structGraphPath}{Graph\+Path}}$<$ value\+\_\+type $>$
+\begin{DoxyCompactList}\small\item\em Resultado de una búsqueda. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseGraph_acd0a6c2f79adaee0da9b16c02063b6f5}\label{classBaseGraph_acd0a6c2f79adaee0da9b16c02063b6f5} 
+using {\bfseries Vertex\+Map} = std\+::map$<$ value\+\_\+type, \mbox{\hyperlink{classBaseGraph_a0b2e8ba7705205ef17de3c1fd5ba8654}{Node\+Ptr}}, \mbox{\hyperlink{classBaseGraph_a1b8028b99137cbb9a77fa6ce73e4841f}{Compare}} $>$
+\begin{DoxyCompactList}\small\item\em Índice valor -\/\texorpdfstring{$>$}{>} vértice. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classBaseGraph_a74526c6cf0cb8078a299a59e3fc78536}\label{classBaseGraph_a74526c6cf0cb8078a299a59e3fc78536} 
+{\bfseries Base\+Graph} ()
+\begin{DoxyCompactList}\small\item\em Construye un grafo vacío. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseGraph_a04f7106e9570c9301862eb328efc9b33}{Base\+Graph}} (const \mbox{\hyperlink{classBaseGraph}{Base\+Graph}} \&another)
+\begin{DoxyCompactList}\small\item\em Construye una copia profunda de otro grafo. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseGraph_ad5f4d790ec2d2d9c27713fc340ff43be}{Base\+Graph}} (\mbox{\hyperlink{classBaseGraph}{Base\+Graph}} \&\&another) noexcept
+\begin{DoxyCompactList}\small\item\em Transfiere los vértices y aristas de otro grafo. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseGraph}{Base\+Graph}} \& \mbox{\hyperlink{classBaseGraph_af4b774018dc91f940e3188eec547187e}{operator=}} (const \mbox{\hyperlink{classBaseGraph}{Base\+Graph}} \&another)
+\begin{DoxyCompactList}\small\item\em Asigna una copia profunda de otro grafo. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseGraph}{Base\+Graph}} \& \mbox{\hyperlink{classBaseGraph_ae57195da2c3c290bcbfe627d89e0e684}{operator=}} (\mbox{\hyperlink{classBaseGraph}{Base\+Graph}} \&\&another) noexcept
+\begin{DoxyCompactList}\small\item\em Transfiere el contenido de otro grafo a este. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseGraph_ace808f645b4b3fb7da3f63c33ab476fd}\label{classBaseGraph_ace808f645b4b3fb7da3f63c33ab476fd} 
+virtual {\bfseries \texorpdfstring{$\sim$}{\string~}\+Base\+Graph} ()
+\begin{DoxyCompactList}\small\item\em Libera todos los vértices del grafo. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseGraph_a870d6b6ab08de8470e11307c8079c2d3}\label{classBaseGraph_a870d6b6ab08de8470e11307c8079c2d3} 
+void {\bfseries clear} () override
+\begin{DoxyCompactList}\small\item\em Elimina todos los vértices y todas las aristas. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseGraph_acf0096710357b6a53aab3c87079bd99e}{push\+\_\+back}} (const value\+\_\+type \&value, Ref ref) override
+\begin{DoxyCompactList}\small\item\em Agrega un vértice sin posición explícita. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseGraph_a72da77de422672005e4173ca86167d90}{add\+Vertex}} (const value\+\_\+type \&value, Ref ref, TD x=0.\+0, TD y=0.\+0, TD z=0.\+0)
+\begin{DoxyCompactList}\small\item\em Agrega o actualiza un vértice con una posición tridimensional. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseGraph_a957d92f0424d09b04e955676f5a93a01}{add\+Edge}} (const value\+\_\+type \&from, const value\+\_\+type \&to, TD weight=1.\+0)
+\begin{DoxyCompactList}\small\item\em Agrega una arista no dirigida entre dos vértices existentes. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseGraph_acbdb2157cf47efa151cf6b23d00a5a5d}{add\+Directed\+Edge}} (const value\+\_\+type \&from, const value\+\_\+type \&to, TD weight=1.\+0)
+\begin{DoxyCompactList}\small\item\em Agrega una arista dirigida desde {\ttfamily from} hacia {\ttfamily to}. \end{DoxyCompactList}\item 
+TB \mbox{\hyperlink{classBaseGraph_ab47ee4ff28e80af186bb4b066dd8d392}{remove\+Edge}} (const value\+\_\+type \&from, const value\+\_\+type \&to)
+\begin{DoxyCompactList}\small\item\em Elimina la arista entre dos vértices, si existe. \end{DoxyCompactList}\item 
+TB \mbox{\hyperlink{classBaseGraph_a86be4f15bea92f8b904ffb9421ea2af1}{remove\+Vertex}} (const value\+\_\+type \&value)
+\begin{DoxyCompactList}\small\item\em Elimina un vértice y todas las aristas que lo tocan. \end{DoxyCompactList}\item 
+TB \mbox{\hyperlink{classBaseGraph_a90fd9c90292abf15e307ed5a2d0240da}{has\+Edge}} (const value\+\_\+type \&from, const value\+\_\+type \&to) const
+\begin{DoxyCompactList}\small\item\em Comprueba si existe una arista de {\ttfamily from} a {\ttfamily to}. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseGraph_a0b2e8ba7705205ef17de3c1fd5ba8654}{Node\+Ptr}} \mbox{\hyperlink{classBaseGraph_ad65d9c5ae9cfa55617404f0e0bd097b6}{find\+Node\+Ptr}} (const value\+\_\+type \&value)
+\begin{DoxyCompactList}\small\item\em Busca el nodo asociado a un valor. \end{DoxyCompactList}\item 
+const Node \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{classBaseGraph_a2bb4dd8a1ec873b910aa232bb38af8d2}{find\+Node\+Ptr}} (const value\+\_\+type \&value) const
+\begin{DoxyCompactList}\small\item\em Busca el nodo asociado a un valor en un grafo constante. \end{DoxyCompactList}\item 
+TS \mbox{\hyperlink{classBaseGraph_a7c12550da2da586ad8bb364871cdfa03}{size}} () const
+\begin{DoxyCompactList}\small\item\em Devuelve la cantidad de vértices del grafo. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseGraph_af2993cfa89cb3b05a7aa560c0fcfcb52}{Edge\+List}} \mbox{\hyperlink{classBaseGraph_a3bbffb86b3185698082b562f0675a6c0}{edges}} () const
+\begin{DoxyCompactList}\small\item\em Devuelve una copia de todas las aristas del grafo. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseGraph_abff019eabbcb768b2291ace0a03b6586}{Forward\+Iterator}} \mbox{\hyperlink{classBaseGraph_a6bdb417b1464626a2c6d6fef4661f841}{begin}} () const override
+\begin{DoxyCompactList}\small\item\em Devuelve un iterador al primer vértice en orden de inserción. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseGraph_abff019eabbcb768b2291ace0a03b6586}{Forward\+Iterator}} \mbox{\hyperlink{classBaseGraph_a4a3d4c988a1ad1271055802c4d5b8cd9}{end}} () const override
+\begin{DoxyCompactList}\small\item\em Devuelve un iterador al final del recorrido. \end{DoxyCompactList}\item 
+{\footnotesize template$<$typename Func , typename... Args$>$ }\\void \mbox{\hyperlink{classBaseGraph_aae21764aa4235726cbe2918d06d928c1}{Apply\+Function}} (Func func, Args \&\&... args)
+\begin{DoxyCompactList}\small\item\em Aplica una función a todos los nodos y reconstruye el índice. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}} \mbox{\hyperlink{classBaseGraph_a54983909b2f32b38fbb626e838ab8d68}{astar}} (const value\+\_\+type \&start, const value\+\_\+type \&goal) const
+\begin{DoxyCompactList}\small\item\em Busca el camino de menor costo con A\texorpdfstring{$\ast$}{*} y heurística euclidiana. \end{DoxyCompactList}\item 
+{\footnotesize template$<$typename Heuristic $>$ }\\\mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}} \mbox{\hyperlink{classBaseGraph_acf90145494a92b7622ea0de6d3ac9cea}{astar}} (const value\+\_\+type \&start, const value\+\_\+type \&goal, Heuristic heuristic) const
+\begin{DoxyCompactList}\small\item\em Busca el camino de menor costo con A\texorpdfstring{$\ast$}{*} y una heurística dada. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}} \mbox{\hyperlink{classBaseGraph_a64803d1dad23c6fcdfc3cdfc181618a0}{dijkstra}} (const value\+\_\+type \&start, const value\+\_\+type \&goal) const
+\begin{DoxyCompactList}\small\item\em Busca el camino de menor costo con Dijkstra. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseGraph_a09fec63079e784670107db7a683e9ee6}{write\+VTK}} (const std\+::string \&filename, const \mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}} \&path=\mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}}\{\}) const
+\begin{DoxyCompactList}\small\item\em Escribe el grafo en un archivo VTK legacy (POLYDATA). \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+static TD \mbox{\hyperlink{classBaseGraph_acc3e8cc68b04b9b3e51621144da1965a}{euclidean\+Heuristic}} (const Node \&a, const Node \&b)
+\begin{DoxyCompactList}\small\item\em Heurística de distancia euclidiana entre dos vértices. \end{DoxyCompactList}\item 
+static TD \mbox{\hyperlink{classBaseGraph_a5e91c10542722f29fd8b396b87620589}{manhattan\+Heuristic}} (const Node \&a, const Node \&b)
+\begin{DoxyCompactList}\small\item\em Heurística de distancia Manhattan entre dos vértices. \end{DoxyCompactList}\item 
+static TD \mbox{\hyperlink{classBaseGraph_a84700aa5eb517c2e86f3a2473c23080b}{chebyshev\+Heuristic}} (const Node \&a, const Node \&b)
+\begin{DoxyCompactList}\small\item\em Heurística de distancia Chebyshev entre dos vértices. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Protected Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+TB \mbox{\hyperlink{classBaseGraph_a8f1c5b6c3f2b9f472417c8bc7b5e73a3}{same\+Value}} (const value\+\_\+type \&a, const value\+\_\+type \&b) const
+\begin{DoxyCompactList}\small\item\em Determina si dos valores son equivalentes según el comparador. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseGraph_a0b2e8ba7705205ef17de3c1fd5ba8654}{Node\+Ptr}} \mbox{\hyperlink{classBaseGraph_a81321181778dec5ab4e92bd6426f0b92}{find\+Vertex\+Unlocked}} (const value\+\_\+type \&value) const
+\begin{DoxyCompactList}\small\item\em Busca un vértice en el índice sin tomar el mutex. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseGraph_a0b2e8ba7705205ef17de3c1fd5ba8654}{Node\+Ptr}} \mbox{\hyperlink{classBaseGraph_a3d3da58e42fcab0c037041fa44890adf}{add\+Vertex\+Unlocked}} (const value\+\_\+type \&value, Ref ref, TD x=0.\+0, TD y=0.\+0, TD z=0.\+0)
+\begin{DoxyCompactList}\small\item\em Agrega o actualiza un vértice sin tomar el mutex. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseGraph_a331bc1fbe18663f4ff768cd0c95e9db8}{add\+Edge\+Unlocked}} (const value\+\_\+type \&from, const value\+\_\+type \&to, TD weight)
+\begin{DoxyCompactList}\small\item\em Agrega una arista no dirigida sin tomar el mutex. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseGraph_a088d82631415e2ece1c50735d13032dc}{add\+Directed\+Edge\+Unlocked}} (const value\+\_\+type \&from, const value\+\_\+type \&to, TD weight)
+\begin{DoxyCompactList}\small\item\em Agrega una arista dirigida sin tomar el mutex. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseGraph_af2993cfa89cb3b05a7aa560c0fcfcb52}{Edge\+List}} \mbox{\hyperlink{classBaseGraph_a3688b48b806a50e3e14df2f4283c65c8}{edges\+Unlocked}} () const
+\begin{DoxyCompactList}\small\item\em Construye la lista pública de aristas sin tomar el mutex. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseGraph_adb158b1391dd15d78edae831000a142e}{clear\+Unlocked}} ()
+\begin{DoxyCompactList}\small\item\em Libera todos los vértices sin tomar el mutex. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseGraph_a08df1c1e28e137ca2e8fcb9f08cec1b8}{clone\+From\+Unlocked}} (const \mbox{\hyperlink{classBaseGraph_a6811141d81f5c80b2d149da14ee97e67}{My\+Self}} \&other)
+\begin{DoxyCompactList}\small\item\em Copia en profundidad otro grafo sin tomar el mutex. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseGraph_a9070fd2f069a23fad0ece992fdba2745}{rebuild\+Index\+Unlocked}} ()
+\begin{DoxyCompactList}\small\item\em Reconstruye el índice valor -\/\texorpdfstring{$>$}{>} vértice tras cambiar valores. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Protected Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classBaseGraph_a6d98cfe0b99471c53b262a8a8616eb0f}\label{classBaseGraph_a6d98cfe0b99471c53b262a8a8616eb0f} 
+\mbox{\hyperlink{classBaseGraph_a1b8028b99137cbb9a77fa6ce73e4841f}{Compare}} {\bfseries m\+\_\+comp}
+\begin{DoxyCompactList}\small\item\em Comparador usado para ordenar e indexar los vértices. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseGraph_ac832da7165a12d3cd626d2c2209062e0}\label{classBaseGraph_ac832da7165a12d3cd626d2c2209062e0} 
+\mbox{\hyperlink{classBaseGraph_acd0a6c2f79adaee0da9b16c02063b6f5}{Vertex\+Map}} {\bfseries m\+\_\+vertices}
+\begin{DoxyCompactList}\small\item\em Índice valor -\/\texorpdfstring{$>$}{>} vértice. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseGraph_af7783400572ddf35f079c7b13caeaf59}\label{classBaseGraph_af7783400572ddf35f079c7b13caeaf59} 
+std\+::vector$<$ \mbox{\hyperlink{classBaseGraph_a0b2e8ba7705205ef17de3c1fd5ba8654}{Node\+Ptr}} $>$ {\bfseries m\+\_\+order}
+\begin{DoxyCompactList}\small\item\em Orden de inserción usado por \doxylink{classBaseGraph_a6bdb417b1464626a2c6d6fef4661f841}{begin()}/end(). \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Friends}
+\begin{DoxyCompactItemize}
+\item 
+std\+::ostream \& \mbox{\hyperlink{classBaseGraph_adc21afdddc82cb1015b2fbb6a78b751c}{operator$<$$<$}} (std\+::ostream \&os, const \mbox{\hyperlink{classBaseGraph_a6811141d81f5c80b2d149da14ee97e67}{My\+Self}} \&graph)
+\begin{DoxyCompactList}\small\item\em Serializa el grafo en texto. \end{DoxyCompactList}\item 
+std\+::istream \& \mbox{\hyperlink{classBaseGraph_a705dafb0e21bdae8d2e7265b94f5c3f7}{operator$>$$>$}} (std\+::istream \&is, \mbox{\hyperlink{classBaseGraph_a6811141d81f5c80b2d149da14ee97e67}{My\+Self}} \&graph)
+\begin{DoxyCompactList}\small\item\em Carga un grafo serializado en texto. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+\subsubsection*{template$<$typename Traits, template$<$ typename $>$ typename... Mixins$>$\newline
+class Base\+Graph$<$ Traits, Mixins $>$}
+Grafo con lista de adyacencia. 
+
+Mantiene un índice valor -\/\texorpdfstring{$>$}{>} vértice, un vector con el orden de inserción y aristas ponderadas dirigidas o no dirigidas. Los vértices pueden tener una posición tridimensional para usar heurísticas geométricas y para exportar el grafo a VTK.
+
+Los métodos públicos de modificación y consulta toman el mutex recursivo heredado de Container\+Core, de modo que una misma instancia puede compartirse entre varios hilos. Los iteradores de \doxylink{classBaseGraph_a6bdb417b1464626a2c6d6fef4661f841}{begin()}/end() recorren el orden de inserción y no toman el mutex durante el recorrido.
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em Traits} & Política de comparación y tipos asociados. \\
+\hline
+{\em Mixins} & Mixins adicionales heredados de General\+Container. \\
+\hline
+\end{DoxyTemplParams}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{classBaseGraph_a04f7106e9570c9301862eb328efc9b33}\label{classBaseGraph_a04f7106e9570c9301862eb328efc9b33} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!BaseGraph@{BaseGraph}}
+\index{BaseGraph@{BaseGraph}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{BaseGraph()}{BaseGraph()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\mbox{\hyperlink{classBaseGraph}{\+::\+Base\+Graph}} (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$ \&}]{another }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Construye una copia profunda de otro grafo. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em another} & Grafo que se desea copiar. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classBaseGraph_ad5f4d790ec2d2d9c27713fc340ff43be}\label{classBaseGraph_ad5f4d790ec2d2d9c27713fc340ff43be} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!BaseGraph@{BaseGraph}}
+\index{BaseGraph@{BaseGraph}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{BaseGraph()}{BaseGraph()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\mbox{\hyperlink{classBaseGraph}{\+::\+Base\+Graph}} (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$ \&\&}]{another }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [noexcept]}}
+
+
+
+Transfiere los vértices y aristas de otro grafo. 
+
+El grafo de origen queda vacío pero conserva sus recursos básicos.
+
+
+\begin{DoxyParams}{Parameters}
+{\em another} & Grafo del que se mueve el contenido. \\
+\hline
+\end{DoxyParams}
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{classBaseGraph_acbdb2157cf47efa151cf6b23d00a5a5d}\label{classBaseGraph_acbdb2157cf47efa151cf6b23d00a5a5d} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!addDirectedEdge@{addDirectedEdge}}
+\index{addDirectedEdge@{addDirectedEdge}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{addDirectedEdge()}{addDirectedEdge()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::add\+Directed\+Edge (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{from,  }\item[{const value\+\_\+type \&}]{to,  }\item[{TD}]{weight = {\ttfamily 1.0} }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Agrega una arista dirigida desde {\ttfamily from} hacia {\ttfamily to}. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em from} & Valor del vértice origen. \\
+\hline
+{\em to} & Valor del vértice destino. \\
+\hline
+{\em weight} & Peso de la arista (por defecto 1.\+0). \\
+\hline
+\end{DoxyParams}
+
+\begin{DoxyExceptions}{Exceptions}
+{\em std\+::runtime\+\_\+error} & Si alguno de los vértices no existe. \\
+\hline
+\end{DoxyExceptions}
+\Hypertarget{classBaseGraph_a088d82631415e2ece1c50735d13032dc}\label{classBaseGraph_a088d82631415e2ece1c50735d13032dc} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!addDirectedEdgeUnlocked@{addDirectedEdgeUnlocked}}
+\index{addDirectedEdgeUnlocked@{addDirectedEdgeUnlocked}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{addDirectedEdgeUnlocked()}{addDirectedEdgeUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::add\+Directed\+Edge\+Unlocked (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{from,  }\item[{const value\+\_\+type \&}]{to,  }\item[{TD}]{weight }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Agrega una arista dirigida sin tomar el mutex. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em from} & Valor del vértice origen. \\
+\hline
+{\em to} & Valor del vértice destino. \\
+\hline
+{\em weight} & Peso de la arista. \\
+\hline
+\end{DoxyParams}
+
+\begin{DoxyExceptions}{Exceptions}
+{\em std\+::runtime\+\_\+error} & Si alguno de los vértices no existe. \\
+\hline
+\end{DoxyExceptions}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del grafo bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseGraph_a957d92f0424d09b04e955676f5a93a01}\label{classBaseGraph_a957d92f0424d09b04e955676f5a93a01} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!addEdge@{addEdge}}
+\index{addEdge@{addEdge}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{addEdge()}{addEdge()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::add\+Edge (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{from,  }\item[{const value\+\_\+type \&}]{to,  }\item[{TD}]{weight = {\ttfamily 1.0} }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Agrega una arista no dirigida entre dos vértices existentes. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em from} & Valor del vértice origen. \\
+\hline
+{\em to} & Valor del vértice destino. \\
+\hline
+{\em weight} & Peso de la arista (por defecto 1.\+0). \\
+\hline
+\end{DoxyParams}
+
+\begin{DoxyExceptions}{Exceptions}
+{\em std\+::runtime\+\_\+error} & Si alguno de los vértices no existe. \\
+\hline
+\end{DoxyExceptions}
+\Hypertarget{classBaseGraph_a331bc1fbe18663f4ff768cd0c95e9db8}\label{classBaseGraph_a331bc1fbe18663f4ff768cd0c95e9db8} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!addEdgeUnlocked@{addEdgeUnlocked}}
+\index{addEdgeUnlocked@{addEdgeUnlocked}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{addEdgeUnlocked()}{addEdgeUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::add\+Edge\+Unlocked (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{from,  }\item[{const value\+\_\+type \&}]{to,  }\item[{TD}]{weight }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Agrega una arista no dirigida sin tomar el mutex. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em from} & Valor del vértice origen. \\
+\hline
+{\em to} & Valor del vértice destino. \\
+\hline
+{\em weight} & Peso de la arista. \\
+\hline
+\end{DoxyParams}
+
+\begin{DoxyExceptions}{Exceptions}
+{\em std\+::runtime\+\_\+error} & Si alguno de los vértices no existe. \\
+\hline
+\end{DoxyExceptions}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del grafo bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseGraph_a72da77de422672005e4173ca86167d90}\label{classBaseGraph_a72da77de422672005e4173ca86167d90} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!addVertex@{addVertex}}
+\index{addVertex@{addVertex}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{addVertex()}{addVertex()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::add\+Vertex (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{value,  }\item[{Ref}]{ref,  }\item[{TD}]{x = {\ttfamily 0.0},  }\item[{TD}]{y = {\ttfamily 0.0},  }\item[{TD}]{z = {\ttfamily 0.0} }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Agrega o actualiza un vértice con una posición tridimensional. 
+
+Si el valor ya existe, se actualizan su referencia y su posición.
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Valor del vértice. \\
+\hline
+{\em ref} & Referencia asociada. \\
+\hline
+{\em x} & Coordenada X. \\
+\hline
+{\em y} & Coordenada Y. \\
+\hline
+{\em z} & Coordenada Z. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classBaseGraph_a3d3da58e42fcab0c037041fa44890adf}\label{classBaseGraph_a3d3da58e42fcab0c037041fa44890adf} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!addVertexUnlocked@{addVertexUnlocked}}
+\index{addVertexUnlocked@{addVertexUnlocked}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{addVertexUnlocked()}{addVertexUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseGraph_a0b2e8ba7705205ef17de3c1fd5ba8654}{Node\+Ptr}} \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::add\+Vertex\+Unlocked (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{value,  }\item[{Ref}]{ref,  }\item[{TD}]{x = {\ttfamily 0.0},  }\item[{TD}]{y = {\ttfamily 0.0},  }\item[{TD}]{z = {\ttfamily 0.0} }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Agrega o actualiza un vértice sin tomar el mutex. 
+
+Si el valor ya existe se actualizan su referencia y su posición; el vértice no se duplica.
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Valor del vértice. \\
+\hline
+{\em ref} & Referencia asociada. \\
+\hline
+{\em x} & Coordenada X. \\
+\hline
+{\em y} & Coordenada Y. \\
+\hline
+{\em z} & Coordenada Z. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Puntero al vértice creado o actualizado. 
+\end{DoxyReturn}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del grafo bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseGraph_aae21764aa4235726cbe2918d06d928c1}\label{classBaseGraph_aae21764aa4235726cbe2918d06d928c1} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!ApplyFunction@{ApplyFunction}}
+\index{ApplyFunction@{ApplyFunction}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{ApplyFunction()}{ApplyFunction()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+template$<$typename Func , typename... Args$>$ \\
+void \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::\+Apply\+Function (\begin{DoxyParamCaption}\item[{Func}]{func,  }\item[{Args \&\&...}]{args }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Aplica una función a todos los nodos y reconstruye el índice. 
+
+Si la función modifica los valores, el índice valor -\/\texorpdfstring{$>$}{>} vértice debe reconstruirse. Las aristas guardan punteros, así que siguen siendo válidas aunque cambien los valores.
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em Func} & Tipo de la función o callable. \\
+\hline
+{\em Args} & Tipos de los argumentos adicionales. \\
+\hline
+\end{DoxyTemplParams}
+
+\begin{DoxyParams}{Parameters}
+{\em func} & Función que se aplica a cada nodo. \\
+\hline
+{\em args} & Argumentos adicionales para {\ttfamily func}. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classBaseGraph_a54983909b2f32b38fbb626e838ab8d68}\label{classBaseGraph_a54983909b2f32b38fbb626e838ab8d68} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!astar@{astar}}
+\index{astar@{astar}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{astar()}{astar()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}} \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::astar (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{start,  }\item[{const value\+\_\+type \&}]{goal }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Busca el camino de menor costo con A\texorpdfstring{$\ast$}{*} y heurística euclidiana. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em start} & Valor del vértice origen. \\
+\hline
+{\em goal} & Valor del vértice destino. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Camino encontrado, o un resultado vacío si no existe. 
+\end{DoxyReturn}
+\Hypertarget{classBaseGraph_acf90145494a92b7622ea0de6d3ac9cea}\label{classBaseGraph_acf90145494a92b7622ea0de6d3ac9cea} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!astar@{astar}}
+\index{astar@{astar}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{astar()}{astar()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+template$<$typename Heuristic $>$ \\
+\mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}} \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::astar (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{start,  }\item[{const value\+\_\+type \&}]{goal,  }\item[{Heuristic}]{heuristic }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Busca el camino de menor costo con A\texorpdfstring{$\ast$}{*} y una heurística dada. 
+
+La heurística debe ser admisible para garantizar el camino óptimo. Si no hay camino, el resultado devuelto tiene {\ttfamily found == false}.
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em Heuristic} & Tipo del callable de heurística. \\
+\hline
+\end{DoxyTemplParams}
+
+\begin{DoxyParams}{Parameters}
+{\em start} & Valor del vértice origen. \\
+\hline
+{\em goal} & Valor del vértice destino. \\
+\hline
+{\em heuristic} & Función {\ttfamily TD(const Node\&, const Node\&)} que estima el costo restante desde el primer nodo hasta el segundo. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Camino encontrado, o un resultado vacío si no existe. 
+\end{DoxyReturn}
+\Hypertarget{classBaseGraph_a6bdb417b1464626a2c6d6fef4661f841}\label{classBaseGraph_a6bdb417b1464626a2c6d6fef4661f841} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!begin@{begin}}
+\index{begin@{begin}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{begin()}{begin()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseGraph_abff019eabbcb768b2291ace0a03b6586}{Forward\+Iterator}} \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::begin (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}}
+
+
+
+Devuelve un iterador al primer vértice en orden de inserción. 
+
+\begin{DoxyReturn}{Returns}
+Iterador al inicio del recorrido. 
+\end{DoxyReturn}
+\Hypertarget{classBaseGraph_a84700aa5eb517c2e86f3a2473c23080b}\label{classBaseGraph_a84700aa5eb517c2e86f3a2473c23080b} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!chebyshevHeuristic@{chebyshevHeuristic}}
+\index{chebyshevHeuristic@{chebyshevHeuristic}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{chebyshevHeuristic()}{chebyshevHeuristic()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+static TD \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::chebyshev\+Heuristic (\begin{DoxyParamCaption}\item[{const Node \&}]{a,  }\item[{const Node \&}]{b }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}}
+
+
+
+Heurística de distancia Chebyshev entre dos vértices. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em a} & Vértice de origen. \\
+\hline
+{\em b} & Vértice de destino. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Máxima diferencia absoluta por coordenada. 
+\end{DoxyReturn}
+\Hypertarget{classBaseGraph_adb158b1391dd15d78edae831000a142e}\label{classBaseGraph_adb158b1391dd15d78edae831000a142e} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!clearUnlocked@{clearUnlocked}}
+\index{clearUnlocked@{clearUnlocked}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{clearUnlocked()}{clearUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::clear\+Unlocked (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Libera todos los vértices sin tomar el mutex. 
+
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del grafo bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseGraph_a08df1c1e28e137ca2e8fcb9f08cec1b8}\label{classBaseGraph_a08df1c1e28e137ca2e8fcb9f08cec1b8} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!cloneFromUnlocked@{cloneFromUnlocked}}
+\index{cloneFromUnlocked@{cloneFromUnlocked}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{cloneFromUnlocked()}{cloneFromUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::clone\+From\+Unlocked (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classBaseGraph_a6811141d81f5c80b2d149da14ee97e67}{My\+Self}} \&}]{other }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Copia en profundidad otro grafo sin tomar el mutex. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em other} & Grafo de origen. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyNote}{Note}
+Debe llamarse con los mutex de ambos grafos bloqueados. 
+\end{DoxyNote}
+\Hypertarget{classBaseGraph_a64803d1dad23c6fcdfc3cdfc181618a0}\label{classBaseGraph_a64803d1dad23c6fcdfc3cdfc181618a0} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!dijkstra@{dijkstra}}
+\index{dijkstra@{dijkstra}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{dijkstra()}{dijkstra()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}} \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::dijkstra (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{start,  }\item[{const value\+\_\+type \&}]{goal }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Busca el camino de menor costo con Dijkstra. 
+
+Se implementa como A\texorpdfstring{$\ast$}{*} con heurística cero, por lo que comparte el mismo criterio de optimalidad y de representación del resultado.
+
+
+\begin{DoxyParams}{Parameters}
+{\em start} & Valor del vértice origen. \\
+\hline
+{\em goal} & Valor del vértice destino. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Camino encontrado, o un resultado vacío si no existe. 
+\end{DoxyReturn}
+\Hypertarget{classBaseGraph_a3bbffb86b3185698082b562f0675a6c0}\label{classBaseGraph_a3bbffb86b3185698082b562f0675a6c0} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!edges@{edges}}
+\index{edges@{edges}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{edges()}{edges()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseGraph_af2993cfa89cb3b05a7aa560c0fcfcb52}{Edge\+List}} \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::edges (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve una copia de todas las aristas del grafo. 
+
+Las aristas no dirigidas aparecen una sola vez.
+
+\begin{DoxyReturn}{Returns}
+Lista de aristas. 
+\end{DoxyReturn}
+\Hypertarget{classBaseGraph_a3688b48b806a50e3e14df2f4283c65c8}\label{classBaseGraph_a3688b48b806a50e3e14df2f4283c65c8} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!edgesUnlocked@{edgesUnlocked}}
+\index{edgesUnlocked@{edgesUnlocked}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{edgesUnlocked()}{edgesUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseGraph_af2993cfa89cb3b05a7aa560c0fcfcb52}{Edge\+List}} \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::edges\+Unlocked (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Construye la lista pública de aristas sin tomar el mutex. 
+
+Las aristas no dirigidas se almacenan en ambos sentidos, pero se reportan una sola vez.
+
+\begin{DoxyReturn}{Returns}
+Lista de aristas del grafo. 
+\end{DoxyReturn}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del grafo bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseGraph_a4a3d4c988a1ad1271055802c4d5b8cd9}\label{classBaseGraph_a4a3d4c988a1ad1271055802c4d5b8cd9} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!end@{end}}
+\index{end@{end}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{end()}{end()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseGraph_abff019eabbcb768b2291ace0a03b6586}{Forward\+Iterator}} \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::end (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}}
+
+
+
+Devuelve un iterador al final del recorrido. 
+
+\begin{DoxyReturn}{Returns}
+Iterador pasado el último vértice. 
+\end{DoxyReturn}
+\Hypertarget{classBaseGraph_acc3e8cc68b04b9b3e51621144da1965a}\label{classBaseGraph_acc3e8cc68b04b9b3e51621144da1965a} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!euclideanHeuristic@{euclideanHeuristic}}
+\index{euclideanHeuristic@{euclideanHeuristic}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{euclideanHeuristic()}{euclideanHeuristic()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+static TD \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::euclidean\+Heuristic (\begin{DoxyParamCaption}\item[{const Node \&}]{a,  }\item[{const Node \&}]{b }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}}
+
+
+
+Heurística de distancia euclidiana entre dos vértices. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em a} & Vértice de origen. \\
+\hline
+{\em b} & Vértice de destino. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Distancia euclidiana entre las posiciones de {\ttfamily a} y {\ttfamily b}. 
+\end{DoxyReturn}
+\Hypertarget{classBaseGraph_ad65d9c5ae9cfa55617404f0e0bd097b6}\label{classBaseGraph_ad65d9c5ae9cfa55617404f0e0bd097b6} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!findNodePtr@{findNodePtr}}
+\index{findNodePtr@{findNodePtr}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{findNodePtr()}{findNodePtr()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseGraph_a0b2e8ba7705205ef17de3c1fd5ba8654}{Node\+Ptr}} \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::find\+Node\+Ptr (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{value }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Busca el nodo asociado a un valor. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Valor del vértice buscado. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Puntero al nodo, o {\ttfamily nullptr} si no existe. 
+\end{DoxyReturn}
+\begin{DoxyWarning}{Warning}
+El puntero queda inválido si se elimina el vértice o se destruye el grafo. 
+\end{DoxyWarning}
+\Hypertarget{classBaseGraph_a2bb4dd8a1ec873b910aa232bb38af8d2}\label{classBaseGraph_a2bb4dd8a1ec873b910aa232bb38af8d2} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!findNodePtr@{findNodePtr}}
+\index{findNodePtr@{findNodePtr}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{findNodePtr()}{findNodePtr()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+const Node \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::find\+Node\+Ptr (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{value }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Busca el nodo asociado a un valor en un grafo constante. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Valor del vértice buscado. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Puntero constante al nodo, o {\ttfamily nullptr} si no existe. 
+\end{DoxyReturn}
+\begin{DoxyWarning}{Warning}
+El puntero queda inválido si se elimina el vértice o se destruye el grafo. 
+\end{DoxyWarning}
+\Hypertarget{classBaseGraph_a81321181778dec5ab4e92bd6426f0b92}\label{classBaseGraph_a81321181778dec5ab4e92bd6426f0b92} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!findVertexUnlocked@{findVertexUnlocked}}
+\index{findVertexUnlocked@{findVertexUnlocked}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{findVertexUnlocked()}{findVertexUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseGraph_a0b2e8ba7705205ef17de3c1fd5ba8654}{Node\+Ptr}} \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::find\+Vertex\+Unlocked (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{value }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Busca un vértice en el índice sin tomar el mutex. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Valor del vértice buscado. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Puntero al vértice o {\ttfamily nullptr} si no existe. 
+\end{DoxyReturn}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del grafo bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseGraph_a90fd9c90292abf15e307ed5a2d0240da}\label{classBaseGraph_a90fd9c90292abf15e307ed5a2d0240da} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!hasEdge@{hasEdge}}
+\index{hasEdge@{hasEdge}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{hasEdge()}{hasEdge()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+TB \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::has\+Edge (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{from,  }\item[{const value\+\_\+type \&}]{to }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Comprueba si existe una arista de {\ttfamily from} a {\ttfamily to}. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em from} & Valor del vértice origen. \\
+\hline
+{\em to} & Valor del vértice destino. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si ambos vértices existen y están conectados. 
+\end{DoxyReturn}
+\Hypertarget{classBaseGraph_a5e91c10542722f29fd8b396b87620589}\label{classBaseGraph_a5e91c10542722f29fd8b396b87620589} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!manhattanHeuristic@{manhattanHeuristic}}
+\index{manhattanHeuristic@{manhattanHeuristic}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{manhattanHeuristic()}{manhattanHeuristic()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+static TD \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::manhattan\+Heuristic (\begin{DoxyParamCaption}\item[{const Node \&}]{a,  }\item[{const Node \&}]{b }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}}
+
+
+
+Heurística de distancia Manhattan entre dos vértices. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em a} & Vértice de origen. \\
+\hline
+{\em b} & Vértice de destino. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Suma de las diferencias absolutas por coordenada. 
+\end{DoxyReturn}
+\Hypertarget{classBaseGraph_ae57195da2c3c290bcbfe627d89e0e684}\label{classBaseGraph_ae57195da2c3c290bcbfe627d89e0e684} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!operator=@{operator=}}
+\index{operator=@{operator=}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{operator=()}{operator=()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseGraph}{Base\+Graph}} \& \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::operator= (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$ \&\&}]{another }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [noexcept]}}
+
+
+
+Transfiere el contenido de otro grafo a este. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em another} & Grafo de origen; queda vacío tras la operación. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Referencia a este grafo. 
+\end{DoxyReturn}
+\Hypertarget{classBaseGraph_af4b774018dc91f940e3188eec547187e}\label{classBaseGraph_af4b774018dc91f940e3188eec547187e} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!operator=@{operator=}}
+\index{operator=@{operator=}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{operator=()}{operator=()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseGraph}{Base\+Graph}} \& \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::operator= (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$ \&}]{another }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Asigna una copia profunda de otro grafo. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em another} & Grafo de origen. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Referencia a este grafo. 
+\end{DoxyReturn}
+\Hypertarget{classBaseGraph_acf0096710357b6a53aab3c87079bd99e}\label{classBaseGraph_acf0096710357b6a53aab3c87079bd99e} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!push\_back@{push\_back}}
+\index{push\_back@{push\_back}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{push\_back()}{push\_back()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::push\+\_\+back (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{value,  }\item[{Ref}]{ref }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}}
+
+
+
+Agrega un vértice sin posición explícita. 
+
+Implementa el requisito de inserción de Container\+Core.
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Valor del vértice. \\
+\hline
+{\em ref} & Referencia asociada. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classBaseGraph_a9070fd2f069a23fad0ece992fdba2745}\label{classBaseGraph_a9070fd2f069a23fad0ece992fdba2745} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!rebuildIndexUnlocked@{rebuildIndexUnlocked}}
+\index{rebuildIndexUnlocked@{rebuildIndexUnlocked}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{rebuildIndexUnlocked()}{rebuildIndexUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::rebuild\+Index\+Unlocked (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Reconstruye el índice valor -\/\texorpdfstring{$>$}{>} vértice tras cambiar valores. 
+
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del grafo bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseGraph_ab47ee4ff28e80af186bb4b066dd8d392}\label{classBaseGraph_ab47ee4ff28e80af186bb4b066dd8d392} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!removeEdge@{removeEdge}}
+\index{removeEdge@{removeEdge}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{removeEdge()}{removeEdge()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+TB \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::remove\+Edge (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{from,  }\item[{const value\+\_\+type \&}]{to }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Elimina la arista entre dos vértices, si existe. 
+
+Si la arista es no dirigida se elimina en ambos sentidos.
+
+
+\begin{DoxyParams}{Parameters}
+{\em from} & Valor del vértice origen. \\
+\hline
+{\em to} & Valor del vértice destino. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si se eliminó al menos una arista. 
+\end{DoxyReturn}
+\Hypertarget{classBaseGraph_a86be4f15bea92f8b904ffb9421ea2af1}\label{classBaseGraph_a86be4f15bea92f8b904ffb9421ea2af1} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!removeVertex@{removeVertex}}
+\index{removeVertex@{removeVertex}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{removeVertex()}{removeVertex()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+TB \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::remove\+Vertex (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{value }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Elimina un vértice y todas las aristas que lo tocan. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Valor del vértice que se desea eliminar. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si el vértice existía y fue eliminado. 
+\end{DoxyReturn}
+\Hypertarget{classBaseGraph_a8f1c5b6c3f2b9f472417c8bc7b5e73a3}\label{classBaseGraph_a8f1c5b6c3f2b9f472417c8bc7b5e73a3} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!sameValue@{sameValue}}
+\index{sameValue@{sameValue}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{sameValue()}{sameValue()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+TB \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::same\+Value (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{a,  }\item[{const value\+\_\+type \&}]{b }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Determina si dos valores son equivalentes según el comparador. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em a} & Primer valor. \\
+\hline
+{\em b} & Segundo valor. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si ninguno es menor que el otro. 
+\end{DoxyReturn}
+\Hypertarget{classBaseGraph_a7c12550da2da586ad8bb364871cdfa03}\label{classBaseGraph_a7c12550da2da586ad8bb364871cdfa03} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!size@{size}}
+\index{size@{size}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{size()}{size()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+TS \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::size (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve la cantidad de vértices del grafo. 
+
+\begin{DoxyReturn}{Returns}
+Número de vértices. 
+\end{DoxyReturn}
+\Hypertarget{classBaseGraph_a09fec63079e784670107db7a683e9ee6}\label{classBaseGraph_a09fec63079e784670107db7a683e9ee6} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!writeVTK@{writeVTK}}
+\index{writeVTK@{writeVTK}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{writeVTK()}{writeVTK()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::write\+VTK (\begin{DoxyParamCaption}\item[{const std\+::string \&}]{filename,  }\item[{const \mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}} \&}]{path = {\ttfamily \mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}}\{\}} }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Escribe el grafo en un archivo VTK legacy (POLYDATA). 
+
+El archivo puede abrirse con Para\+View. Las aristas y los vértices usan un escalar {\ttfamily on\+\_\+path} para resaltar el camino indicado.
+
+
+\begin{DoxyParams}{Parameters}
+{\em filename} & Ruta del archivo VTK que se desea crear. \\
+\hline
+{\em path} & Camino que se desea resaltar; por defecto, ninguno. \\
+\hline
+\end{DoxyParams}
+
+\begin{DoxyExceptions}{Exceptions}
+{\em std\+::runtime\+\_\+error} & Si no se puede abrir {\ttfamily filename}. \\
+\hline
+\end{DoxyExceptions}
+
+
+\doxysubsection{Friends And Related Symbol Documentation}
+\Hypertarget{classBaseGraph_adc21afdddc82cb1015b2fbb6a78b751c}\label{classBaseGraph_adc21afdddc82cb1015b2fbb6a78b751c} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!operator$<$$<$@{operator$<$$<$}}
+\index{operator$<$$<$@{operator$<$$<$}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{operator$<$$<$}{operator<<}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+std\+::ostream \& operator$<$$<$ (\begin{DoxyParamCaption}\item[{std\+::ostream \&}]{os,  }\item[{const \mbox{\hyperlink{classBaseGraph_a6811141d81f5c80b2d149da14ee97e67}{My\+Self}} \&}]{graph }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [friend]}}
+
+
+
+Serializa el grafo en texto. 
+
+El formato guarda primero los vértices con su posición y después las aristas, indicando con {\ttfamily U} las no dirigidas y con {\ttfamily D} las dirigidas.
+
+
+\begin{DoxyParams}{Parameters}
+{\em os} & Flujo de salida. \\
+\hline
+{\em graph} & Grafo que se desea serializar. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+El flujo de salida actualizado. 
+\end{DoxyReturn}
+\Hypertarget{classBaseGraph_a705dafb0e21bdae8d2e7265b94f5c3f7}\label{classBaseGraph_a705dafb0e21bdae8d2e7265b94f5c3f7} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!operator$>$$>$@{operator$>$$>$}}
+\index{operator$>$$>$@{operator$>$$>$}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{operator$>$$>$}{operator>>}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+std\+::istream \& operator$>$$>$ (\begin{DoxyParamCaption}\item[{std\+::istream \&}]{is,  }\item[{\mbox{\hyperlink{classBaseGraph_a6811141d81f5c80b2d149da14ee97e67}{My\+Self}} \&}]{graph }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [friend]}}
+
+
+
+Carga un grafo serializado en texto. 
+
+El grafo destino se vacía antes de leer. Si el formato no es válido, se activa {\ttfamily failbit} y el contenido puede quedar parcialmente cargado.
+
+
+\begin{DoxyParams}{Parameters}
+{\em is} & Flujo de entrada. \\
+\hline
+{\em graph} & Grafo que se desea cargar. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+El flujo de entrada actualizado. 
+\end{DoxyReturn}
+
+
+The documentation for this class was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+containers/\mbox{\hyperlink{graph_8h}{graph.\+h}}\end{DoxyCompactItemize}

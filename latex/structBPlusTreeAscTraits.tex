@@ -1,0 +1,50 @@
+\doxysection{BPlus\+Tree\+Asc\+Traits\texorpdfstring{$<$}{<} T, \+\_\+\+Ref, \+\_\+\+Compare \texorpdfstring{$>$}{>} Struct Template Reference}
+\hypertarget{structBPlusTreeAscTraits}{}\label{structBPlusTreeAscTraits}\index{BPlusTreeAscTraits$<$ T, \_Ref, \_Compare $>$@{BPlusTreeAscTraits$<$ T, \_Ref, \_Compare $>$}}
+
+
+Traits de un B+ Tree con orden ascendente.  
+
+
+
+
+{\ttfamily \#include $<$bplus\+\_\+tree.\+h$>$}
+
+Inheritance diagram for BPlus\+Tree\+Asc\+Traits\texorpdfstring{$<$}{<} T, \+\_\+\+Ref, \+\_\+\+Compare \texorpdfstring{$>$}{>}\+:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=1.951219cm]{structBPlusTreeAscTraits}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Additional Inherited Members}
+\doxysubsection*{Public Types inherited from \mbox{\hyperlink{structBPlusTreeBaseTraits}{BPlus\+Tree\+Base\+Traits$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$}}}
+\begin{DoxyCompactItemize}
+\item 
+using {\bfseries Node} = \mbox{\hyperlink{classBPlusTreeNode}{BPlus\+Tree\+Node}}$<$ T, \+\_\+\+Ref $>$
+\begin{DoxyCompactList}\small\item\em Tipo de nodo hoja. \end{DoxyCompactList}\item 
+using {\bfseries Page} = \mbox{\hyperlink{classBPlusTreePage}{BPlus\+Tree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$
+\begin{DoxyCompactList}\small\item\em Tipo de página. \end{DoxyCompactList}\item 
+using {\bfseries Forward\+Iterator} = \mbox{\hyperlink{classBPlusTreeIterator}{BPlus\+Tree\+Iterator}}$<$ \mbox{\hyperlink{structBPlusTreeBaseTraits_a8cdffb0d5f6efe601c6127612fcf9c3b}{Page}}, 0 $>$
+\begin{DoxyCompactList}\small\item\em Iterador ascendente. \end{DoxyCompactList}\item 
+using {\bfseries Backward\+Iterator} = \mbox{\hyperlink{classBPlusTreeIterator}{BPlus\+Tree\+Iterator}}$<$ \mbox{\hyperlink{structBPlusTreeBaseTraits_a8cdffb0d5f6efe601c6127612fcf9c3b}{Page}}, 1 $>$
+\begin{DoxyCompactList}\small\item\em Iterador descendente. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+\subsubsection*{template$<$typename T, typename \+\_\+\+Ref, typename \+\_\+\+Compare = std\+::less$<$\+T$>$$>$\newline
+struct BPlus\+Tree\+Asc\+Traits$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$}
+Traits de un B+ Tree con orden ascendente. 
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em T} & Tipo de la clave. \\
+\hline
+{\em \+\_\+\+Ref} & Tipo de la referencia asociada. \\
+\hline
+{\em \+\_\+\+Compare} & Comparador de claves; por defecto {\ttfamily std\+::less\texorpdfstring{$<$}{<}T\texorpdfstring{$>$}{>}}. \\
+\hline
+\end{DoxyTemplParams}
+
+
+The documentation for this struct was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+containers/\mbox{\hyperlink{bplus__tree_8h}{bplus\+\_\+tree.\+h}}\end{DoxyCompactItemize}

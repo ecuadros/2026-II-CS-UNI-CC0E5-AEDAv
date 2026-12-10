@@ -1,0 +1,26 @@
+var searchData=
+[
+  ['backwarditerator_0',['backwarditerator',['../classBaseBPlusTree.html#a4dd279e92a09f34ec2fadd5269a9d945',1,'BaseBPlusTree::BackwardIterator'],['../structBPlusTreeBaseTraits.html#af7b34b5f1ddc790e3607957caf531782',1,'BPlusTreeBaseTraits::BackwardIterator']]],
+  ['basebplustree_1',['basebplustree',['../classBaseBPlusTree.html',1,'BaseBPlusTree&lt; Traits, Mixins &gt;'],['../classBaseBPlusTree.html#aa47c8c0805d25ece53242c6f92ac6d46',1,'BaseBPlusTree::BaseBPlusTree(BaseBPlusTree &amp;&amp;another) noexcept'],['../classBaseBPlusTree.html#a25d635095601c02d906da43b2c565d1b',1,'BaseBPlusTree::BaseBPlusTree(const BaseBPlusTree &amp;another)'],['../classBaseBPlusTree.html#a2d7cbf8ebeac3f721ab4850e2fd8527b',1,'BaseBPlusTree::BaseBPlusTree(int order=DEFAULT_BPLUS_TREE_ORDER, bool unique=true)']]],
+  ['basegraph_2',['basegraph',['../classBaseGraph.html',1,'BaseGraph&lt; Traits, Mixins &gt;'],['../classBaseGraph.html#ad5f4d790ec2d2d9c27713fc340ff43be',1,'BaseGraph::BaseGraph(BaseGraph &amp;&amp;another) noexcept'],['../classBaseGraph.html#a04f7106e9570c9301862eb328efc9b33',1,'BaseGraph::BaseGraph(const BaseGraph &amp;another)'],['../classBaseGraph.html#a74526c6cf0cb8078a299a59e3fc78536',1,'BaseGraph::BaseGraph()']]],
+  ['basertree_3',['basertree',['../classBaseRTree.html#a48c933366332003e29f446b2c6058fa4',1,'BaseRTree::BaseRTree(TS maxEntries=4, TS minEntries=0)'],['../classBaseRTree.html#a5188cadf2fee659e0ba5ddb923fa67ac',1,'BaseRTree::BaseRTree(BaseRTree &amp;&amp;another) noexcept'],['../classBaseRTree.html#a86c475ddcb4853a38b0f0102d3fba70b',1,'BaseRTree::BaseRTree(const BaseRTree &amp;another)'],['../classBaseRTree.html',1,'BaseRTree&lt; Traits, Mixins &gt;']]],
+  ['begin_4',['begin',['../classBaseRTree.html#ad98344c40af066421f2934ba8e15d483',1,'BaseRTree::begin()'],['../classBaseBPlusTree.html#aeff357ddb0bc681e8a67a7754d6048e2',1,'BaseBPlusTree::begin()'],['../classBaseGraph.html#a6bdb417b1464626a2c6d6fef4661f841',1,'BaseGraph::begin()']]],
+  ['borrowinternalleftunlocked_5',['borrowInternalLeftUnlocked',['../classBaseBPlusTree.html#a0d3279945f60e7d205a8619bd086cccb',1,'BaseBPlusTree']]],
+  ['borrowinternalrightunlocked_6',['borrowInternalRightUnlocked',['../classBaseBPlusTree.html#ae7dfe4ddb54d015194526199fda746d5',1,'BaseBPlusTree']]],
+  ['borrowleafleftunlocked_7',['borrowLeafLeftUnlocked',['../classBaseBPlusTree.html#ad115842f6e421af24c94323697cf188c',1,'BaseBPlusTree']]],
+  ['borrowleafrightunlocked_8',['borrowLeafRightUnlocked',['../classBaseBPlusTree.html#ab162d240bf3a6786274e0fffefb1c622',1,'BaseBPlusTree']]],
+  ['boxdraw_9',['BoxDraw',['../structBaseRTree_1_1BoxDraw.html',1,'BaseRTree']]],
+  ['bplus_5ftree_2eh_10',['bplus_tree.h',['../bplus__tree_8h.html',1,'']]],
+  ['bplustree_11',['BPlusTree',['../bplus__tree_8h.html#a3b9c85c6612e4d576cad16e33d4ff60e',1,'bplus_tree.h']]],
+  ['bplustreeasctraits_12',['BPlusTreeAscTraits',['../structBPlusTreeAscTraits.html',1,'']]],
+  ['bplustreebasetraits_13',['BPlusTreeBaseTraits',['../structBPlusTreeBaseTraits.html',1,'']]],
+  ['bplustreebasetraits_3c_20t_2c_20_5fref_2c_20std_3a_3agreater_3c_20t_20_3e_20_3e_14',['BPlusTreeBaseTraits&lt; T, _Ref, std::greater&lt; T &gt; &gt;',['../structBPlusTreeBaseTraits.html',1,'']]],
+  ['bplustreebasetraits_3c_20t_2c_20_5fref_2c_20std_3a_3aless_3c_20t_20_3e_20_3e_15',['BPlusTreeBaseTraits&lt; T, _Ref, std::less&lt; T &gt; &gt;',['../structBPlusTreeBaseTraits.html',1,'']]],
+  ['bplustreedesctraits_16',['BPlusTreeDescTraits',['../structBPlusTreeDescTraits.html',1,'']]],
+  ['bplustreeiterator_17',['bplustreeiterator',['../classBPlusTreeIterator.html',1,'BPlusTreeIterator&lt; Page, Dir &gt;'],['../classBPlusTreeIterator.html#aa4e14994e038c6f01e648a4754a9bce3',1,'BPlusTreeIterator::BPlusTreeIterator()'],['../classBPlusTreeIterator.html#afe04450578c292c17e6700e96062620f',1,'BPlusTreeIterator::BPlusTreeIterator(PagePtr leaf)']]],
+  ['bplustreenode_18',['bplustreenode',['../classBPlusTreeNode.html#a85668fa5fb55397744f2bbb7bcccd6af',1,'BPlusTreeNode::BPlusTreeNode()'],['../classBPlusTreeNode.html#ac52344f656a96d1ac180d0de5b2d3df0',1,'BPlusTreeNode::BPlusTreeNode(const value_type &amp;key, Ref ref)'],['../classBPlusTreeNode.html#a842806e08837f91fc0372dd77688bdf9',1,'BPlusTreeNode::BPlusTreeNode(const value_type &amp;key)'],['../classBPlusTreeNode.html',1,'BPlusTreeNode&lt; T, _Ref &gt;']]],
+  ['bplustreepage_19',['bplustreepage',['../classBPlusTreePage.html',1,'BPlusTreePage&lt; T, _Ref, _Compare &gt;'],['../classBPlusTreePage.html#a0c1245a1139849910e5290d8b84af4de',1,'BPlusTreePage::BPlusTreePage(int maxKeys, bool unique, bool leaf)'],['../classBPlusTreePage.html#abdf9a124af103fabf3b5dad6dacdb70d',1,'BPlusTreePage::BPlusTreePage(const BPlusTreePage &amp;)=delete']]],
+  ['bplustreetraits_20',['BPlusTreeTraits',['../structBPlusTreeTraits.html',1,'']]],
+  ['branch_21',['branch',['../classRTreeBranch.html#a0c2690a8817836b302dc3d65d901102e',1,'RTreeBranch::Branch'],['../classBaseRTree.html#a23f93d43a38ae63bae55dc3148b4009a',1,'BaseRTree::Branch']]],
+  ['branchptr_22',['branchptr',['../classRTreeBranch.html#ae2d629cf9d7eec4d54ac5eb3b8a2542b',1,'RTreeBranch::BranchPtr'],['../classBaseRTree.html#aabae7ad55ae7647184347ab63cbc5295',1,'BaseRTree::BranchPtr']]]
+];

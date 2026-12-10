@@ -1,0 +1,77 @@
+\doxysection{containers/rtree.h File Reference}
+\hypertarget{rtree_8h}{}\label{rtree_8h}\index{containers/rtree.h@{containers/rtree.h}}
+
+
+R Tree 2D para consultas espaciales por intersección de rectángulos.  
+
+
+{\ttfamily \#include $<$algorithm$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$cstddef$>$}\newline
+{\ttfamily \#include $<$fstream$>$}\newline
+{\ttfamily \#include $<$functional$>$}\newline
+{\ttfamily \#include $<$iomanip$>$}\newline
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$limits$>$}\newline
+{\ttfamily \#include $<$map$>$}\newline
+{\ttfamily \#include $<$mutex$>$}\newline
+{\ttfamily \#include $<$stdexcept$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$type\+\_\+traits$>$}\newline
+{\ttfamily \#include $<$utility$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include "{}../types.\+h"{}}\newline
+{\ttfamily \#include "{}General\+Container.\+h"{}}\newline
+{\ttfamily \#include "{}General\+Iterator.\+h"{}}\newline
+{\ttfamily \#include "{}General\+Node.\+h"{}}\newline
+{\ttfamily \#include "{}mixins.\+h"{}}\newline
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}}
+\begin{DoxyCompactList}\small\item\em Rectángulo alineado a los ejes (MBR) usado por el R Tree. \end{DoxyCompactList}\item 
+class \mbox{\hyperlink{classRTreeEntryNode}{RTree\+Entry\+Node$<$ T, \+\_\+\+Ref $>$}}
+\begin{DoxyCompactList}\small\item\em Entrada del R Tree. \end{DoxyCompactList}\item 
+class \mbox{\hyperlink{classRTreeBranch}{RTree\+Branch$<$ T, \+\_\+\+Ref $>$}}
+\begin{DoxyCompactList}\small\item\em Nodo del R Tree. \end{DoxyCompactList}\item 
+class \mbox{\hyperlink{classRTreeForwardIterator}{RTree\+Forward\+Iterator$<$ T, \+\_\+\+Ref $>$}}
+\begin{DoxyCompactList}\small\item\em Iterador de solo avance sobre las entradas del R Tree. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structRTreeTraits}{RTree\+Traits$<$ T, \+\_\+\+Ref $>$}}
+\begin{DoxyCompactList}\small\item\em Tipos asociados a un R Tree. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structRTreeAscTraits}{RTree\+Asc\+Traits$<$ T, \+\_\+\+Ref $>$}}
+\begin{DoxyCompactList}\small\item\em Traits para un R Tree con orden ascendente. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structRTreeDescTraits}{RTree\+Desc\+Traits$<$ T, \+\_\+\+Ref $>$}}
+\begin{DoxyCompactList}\small\item\em Traits para un R Tree con orden descendente. \end{DoxyCompactList}\item 
+class \mbox{\hyperlink{classBaseRTree}{Base\+RTree$<$ Traits, Mixins $>$}}
+\begin{DoxyCompactList}\small\item\em R Tree 2D con inserción por mínima expansión y división cuadrática. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structBaseRTree_1_1BoxDraw}{Base\+RTree$<$ Traits, Mixins $>$\+::\+Box\+Draw}}
+\begin{DoxyCompactList}\small\item\em Rectángulo y metadatos usados al exportar el árbol a VTK. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Typedefs}
+\begin{DoxyCompactItemize}
+\item 
+{\footnotesize template$<$typename Traits $>$ }\\using \mbox{\hyperlink{rtree_8h_a556e2d4b52accaed6d96757e6f07f3b5}{RTree}} = \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Callable, Applicable, Searchable, Printable, Readable $>$
+\begin{DoxyCompactList}\small\item\em R Tree con los mixins estándar del proyecto. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+R Tree 2D para consultas espaciales por intersección de rectángulos. 
+
+Cada entrada asocia un valor y una referencia a un rectángulo alineado con los ejes (MBR). El árbol agrupa entradas e hijos por proximidad espacial y usa inserción por mínima expansión con división cuadrática. También incluye consultas por ventana, persistencia en texto y exportación a VTK. 
+
+\doxysubsection{Typedef Documentation}
+\Hypertarget{rtree_8h_a556e2d4b52accaed6d96757e6f07f3b5}\label{rtree_8h_a556e2d4b52accaed6d96757e6f07f3b5} 
+\index{rtree.h@{rtree.h}!RTree@{RTree}}
+\index{RTree@{RTree}!rtree.h@{rtree.h}}
+\doxysubsubsection{\texorpdfstring{RTree}{RTree}}
+{\footnotesize\ttfamily template$<$typename Traits $>$ \\
+using \mbox{\hyperlink{rtree_8h_a556e2d4b52accaed6d96757e6f07f3b5}{RTree}} =  \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$Traits, Callable, Applicable, Searchable, Printable, Readable$>$}
+
+
+
+R Tree con los mixins estándar del proyecto. 
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em Traits} & Política de comparación y tipos asociados. \\
+\hline
+\end{DoxyTemplParams}

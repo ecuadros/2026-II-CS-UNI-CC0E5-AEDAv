@@ -1,0 +1,528 @@
+\doxysection{Demos.\+cpp File Reference}
+\hypertarget{Demos_8cpp}{}\label{Demos_8cpp}\index{Demos.cpp@{Demos.cpp}}
+
+
+Implementación de las demostraciones de los contenedores.  
+
+
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$fstream$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$thread$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include $<$map$>$}\newline
+{\ttfamily \#include "{}foreach.\+h"{}}\newline
+{\ttfamily \#include "{}containers/binarytree.\+h"{}}\newline
+{\ttfamily \#include "{}containers/\+AVLtree.\+h"{}}\newline
+{\ttfamily \#include "{}containers/merkletree.\+h"{}}\newline
+{\ttfamily \#include "{}containers/hashtable.\+h"{}}\newline
+{\ttfamily \#include "{}containers/graph.\+h"{}}\newline
+{\ttfamily \#include "{}containers/rtree.\+h"{}}\newline
+{\ttfamily \#include "{}containers/b\+\_\+tree.\+h"{}}\newline
+{\ttfamily \#include "{}containers/bplus\+\_\+tree.\+h"{}}\newline
+{\ttfamily \#include "{}utilities/printcolored.\+h"{}}\newline
+{\ttfamily \#include "{}Demos.\+h"{}}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+{\footnotesize template$<$typename \+\_\+\+Ref $>$ }\\void \mbox{\hyperlink{Demos_8cpp_ab21e2b677b6bed75a5a6e14c408f48be}{Add\+One}} (General\+Node$<$ TX, \+\_\+\+Ref $>$ \&node)
+\begin{DoxyCompactList}\small\item\em Suma uno al valor de un nodo. \end{DoxyCompactList}\item 
+{\footnotesize template$<$typename T , typename \+\_\+\+Ref $>$ }\\void \mbox{\hyperlink{Demos_8cpp_aa55c2d2e82b8226977d9fd7d5b2fd653}{AddX}} (General\+Node$<$ T, \+\_\+\+Ref $>$ \&node, T x)
+\begin{DoxyCompactList}\small\item\em Suma una constante al valor de un nodo. \end{DoxyCompactList}\item 
+{\footnotesize template$<$typename \+\_\+\+Ref $>$ }\\void \mbox{\hyperlink{Demos_8cpp_a137e7bff105a7c9f63d8b4c4613c6124}{Square}} (General\+Node$<$ TX, \+\_\+\+Ref $>$ \&node)
+\begin{DoxyCompactList}\small\item\em Eleva al cuadrado el valor de un nodo. \end{DoxyCompactList}\item 
+{\footnotesize template$<$typename T , typename \+\_\+\+Ref $>$ }\\void \mbox{\hyperlink{Demos_8cpp_a47e1e77f447b09766c8f4f623357de16}{ModX}} (General\+Node$<$ T, \+\_\+\+Ref $>$ \&node, T x)
+\begin{DoxyCompactList}\small\item\em Calcula el módulo del valor de un nodo respecto de {\ttfamily x}. \end{DoxyCompactList}\item 
+{\footnotesize template$<$typename Node , typename T $>$ }\\TB \mbox{\hyperlink{Demos_8cpp_aff5adb62edaa9e6855f0ded677ab6cc7}{Is\+Greater\+Than}} (Node \&node, T threshold)
+\begin{DoxyCompactList}\small\item\em Predicado para First\+That/call. \end{DoxyCompactList}\item 
+{\footnotesize template$<$typename Node $>$ }\\void \mbox{\hyperlink{Demos_8cpp_a5275ff230591e0f09e23de10a4c61b0d}{Print\+Node}} (Node \&node, ostream \&os)
+\begin{DoxyCompactList}\small\item\em Imprime un nodo seguido de un espacio. \end{DoxyCompactList}\item 
+{\footnotesize template$<$typename Container $>$ }\\void \mbox{\hyperlink{Demos_8cpp_ad9a097b2b799a511440496ac2d73188a}{Insert\+Elements}} (Container \&container, const vector$<$ pair$<$ typename Container\+::value\+\_\+type, typename Container\+::\+Ref $>$ $>$ \&values)
+\begin{DoxyCompactList}\small\item\em Inserta secuencialmente cada pareja (valor, referencia). \end{DoxyCompactList}\item 
+{\footnotesize template$<$typename Container $>$ }\\void \mbox{\hyperlink{Demos_8cpp_a587837b9776dc26ab3ecde40cff1207d}{Test\+Container}} (Container \&container, const string \&filename)
+\begin{DoxyCompactList}\small\item\em Imprime un contenedor y lo agrega a un archivo de texto. \end{DoxyCompactList}\item 
+{\footnotesize template$<$typename Container $>$ }\\void \mbox{\hyperlink{Demos_8cpp_a2dd922d999dedf04ebc07b7311f07079}{Test\+Traversal}} (Container \&container)
+\begin{DoxyCompactList}\small\item\em Prueba los recorridos hacia adelante y hacia atrás de un contenedor. \end{DoxyCompactList}\item 
+{\footnotesize template$<$typename Container $>$ }\\void \mbox{\hyperlink{Demos_8cpp_ac8df75d7d115a172fcda45d32d4c6a2e}{Test\+Forward\+Traversal}} (Container \&container)
+\begin{DoxyCompactList}\small\item\em Prueba el recorrido hacia adelante de un contenedor. \end{DoxyCompactList}\item 
+{\footnotesize template$<$typename Tree\+Container $>$ }\\void \mbox{\hyperlink{Demos_8cpp_a59b727f9ca9a510e96e9c258d49fca23}{Test\+Binary\+Tree}} (Tree\+Container \&tree, const string \&filename)
+\begin{DoxyCompactList}\small\item\em Prueba genérica para árboles binarios y AVL. \end{DoxyCompactList}\item 
+\Hypertarget{Demos_8cpp_a2ad2e79548294f56cb1caa1e395a118f}\label{Demos_8cpp_a2ad2e79548294f56cb1caa1e395a118f} 
+void {\bfseries Demo\+Binary\+Tree} ()
+\begin{DoxyCompactList}\small\item\em Demuestra las operaciones de un árbol binario de búsqueda. \end{DoxyCompactList}\item 
+\Hypertarget{Demos_8cpp_ad58476b60369e2251c96cb0b8ecd9157}\label{Demos_8cpp_ad58476b60369e2251c96cb0b8ecd9157} 
+void {\bfseries Demo\+AVLTree} ()
+\begin{DoxyCompactList}\small\item\em Demuestra las operaciones de un árbol AVL. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{Demos_8cpp_a7271fffebaeb70729addae89ca899afd}{Demo\+BTree}} ()
+\begin{DoxyCompactList}\small\item\em Demuestra las operaciones del B Tree. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{Demos_8cpp_ad802b1740b4309dcab6cef962b13e286}{Demo\+BPlus\+Tree}} ()
+\begin{DoxyCompactList}\small\item\em Demuestra las operaciones del B+ Tree. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{Demos_8cpp_a89fe05caa9083ede16abea5744ed1369}{Demo\+Merkle\+Tree}} ()
+\begin{DoxyCompactList}\small\item\em Demuestra el Merkle Tree. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{Demos_8cpp_a12d6713858dbc075d177e0a1641c0efa}{Demo\+Hash\+Table}} ()
+\begin{DoxyCompactList}\small\item\em Demuestra la tabla hash con buckets AVL. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{Demos_8cpp_a2bb176e3daf9a746e214e3900596ac7b}{Demo\+Graph}} ()
+\begin{DoxyCompactList}\small\item\em Demuestra el grafo con el mapa de Rumania de Russell \& Norvig. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{Demos_8cpp_a65d3749d59baf743fe0a9eecd9f19a4e}{Demo\+RTree}} ()
+\begin{DoxyCompactList}\small\item\em Demuestra el R Tree. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\begin{Indent}\textbf{ Operaciones aritméticas de ejemplo}\par
+{\em Funciones auxiliares usadas por Demo\+Pointers\+To\+Functions (actualmente comentada). }\begin{DoxyCompactItemize}
+\item 
+TX \mbox{\hyperlink{Demos_8cpp_a8e776a41c686516a36a00f27ac670812}{suma}} (TX a, TX b)
+\begin{DoxyCompactList}\small\item\em Suma dos enteros. \end{DoxyCompactList}\item 
+TX \mbox{\hyperlink{Demos_8cpp_a9fb4f6c2a8927d7b47dab6bf55022b6a}{resta}} (TX a, TX b)
+\begin{DoxyCompactList}\small\item\em Resta dos enteros. \end{DoxyCompactList}\item 
+TX \mbox{\hyperlink{Demos_8cpp_ac3ca0d8241596b539085488a6d1182c6}{multiplicacion}} (TX a, TX b)
+\begin{DoxyCompactList}\small\item\em Multiplica dos enteros. \end{DoxyCompactList}\item 
+TX \mbox{\hyperlink{Demos_8cpp_a5feadd69a76c4661330cdee73a391f6c}{division}} (TX a, TX b)
+\begin{DoxyCompactList}\small\item\em Divide dos enteros. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\end{Indent}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{Demos_8cpp_acec81c5400d6f37495b0979d02cf2f0f}\label{Demos_8cpp_acec81c5400d6f37495b0979d02cf2f0f} 
+const TX {\bfseries NThreads} = 5
+\begin{DoxyCompactList}\small\item\em Número de hilos usados por las demostraciones concurrentes. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Implementación de las demostraciones de los contenedores. 
+
+Cada función {\ttfamily Demo...} construye uno o más contenedores, ejercita sus operaciones principales y muestra los resultados por la salida estándar. Varias demostraciones también verifican persistencia en archivos de texto, copia/movimiento, concurrencia y exportación a VTK. 
+
+\doxysubsection{Function Documentation}
+\Hypertarget{Demos_8cpp_ab21e2b677b6bed75a5a6e14c408f48be}\label{Demos_8cpp_ab21e2b677b6bed75a5a6e14c408f48be} 
+\index{Demos.cpp@{Demos.cpp}!AddOne@{AddOne}}
+\index{AddOne@{AddOne}!Demos.cpp@{Demos.cpp}}
+\doxysubsubsection{\texorpdfstring{AddOne()}{AddOne()}}
+{\footnotesize\ttfamily template$<$typename \+\_\+\+Ref $>$ \\
+void Add\+One (\begin{DoxyParamCaption}\item[{General\+Node$<$ TX, \+\_\+\+Ref $>$ \&}]{node }\end{DoxyParamCaption})}
+
+
+
+Suma uno al valor de un nodo. 
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em \+\_\+\+Ref} & Tipo de la referencia asociada al nodo. \\
+\hline
+\end{DoxyTemplParams}
+
+\begin{DoxyParams}{Parameters}
+{\em node} & Nodo que se modifica. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{Demos_8cpp_aa55c2d2e82b8226977d9fd7d5b2fd653}\label{Demos_8cpp_aa55c2d2e82b8226977d9fd7d5b2fd653} 
+\index{Demos.cpp@{Demos.cpp}!AddX@{AddX}}
+\index{AddX@{AddX}!Demos.cpp@{Demos.cpp}}
+\doxysubsubsection{\texorpdfstring{AddX()}{AddX()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref $>$ \\
+void AddX (\begin{DoxyParamCaption}\item[{General\+Node$<$ T, \+\_\+\+Ref $>$ \&}]{node,  }\item[{T}]{x }\end{DoxyParamCaption})}
+
+
+
+Suma una constante al valor de un nodo. 
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em T} & Tipo del valor almacenado. \\
+\hline
+{\em \+\_\+\+Ref} & Tipo de la referencia asociada. \\
+\hline
+\end{DoxyTemplParams}
+
+\begin{DoxyParams}{Parameters}
+{\em node} & Nodo que se modifica. \\
+\hline
+{\em x} & Valor que se suma. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{Demos_8cpp_ad802b1740b4309dcab6cef962b13e286}\label{Demos_8cpp_ad802b1740b4309dcab6cef962b13e286} 
+\index{Demos.cpp@{Demos.cpp}!DemoBPlusTree@{DemoBPlusTree}}
+\index{DemoBPlusTree@{DemoBPlusTree}!Demos.cpp@{Demos.cpp}}
+\doxysubsubsection{\texorpdfstring{DemoBPlusTree()}{DemoBPlusTree()}}
+{\footnotesize\ttfamily void Demo\+BPlus\+Tree (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+
+
+Demuestra las operaciones del B+ Tree. 
+
+Cubre inserción y divisiones, hojas enlazadas, búsqueda, eliminación con actualización de separadores, aplicación de funciones, persistencia, copia, movimiento e inserción concurrente.
+
+\begin{DoxySeeAlso}{See also}
+\doxylink{bplus__tree_8h_a3b9c85c6612e4d576cad16e33d4ff60e}{BPlus\+Tree} 
+\end{DoxySeeAlso}
+\Hypertarget{Demos_8cpp_a7271fffebaeb70729addae89ca899afd}\label{Demos_8cpp_a7271fffebaeb70729addae89ca899afd} 
+\index{Demos.cpp@{Demos.cpp}!DemoBTree@{DemoBTree}}
+\index{DemoBTree@{DemoBTree}!Demos.cpp@{Demos.cpp}}
+\doxysubsubsection{\texorpdfstring{DemoBTree()}{DemoBTree()}}
+{\footnotesize\ttfamily void Demo\+BTree (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+
+
+Demuestra las operaciones del B Tree. 
+
+Cubre inserción con divisiones de página, búsqueda, eliminación con préstamos/fusiones, aplicación de funciones, persistencia, copia, movimiento e inserción concurrente.
+
+\begin{DoxySeeAlso}{See also}
+BTree 
+\end{DoxySeeAlso}
+\Hypertarget{Demos_8cpp_a2bb176e3daf9a746e214e3900596ac7b}\label{Demos_8cpp_a2bb176e3daf9a746e214e3900596ac7b} 
+\index{Demos.cpp@{Demos.cpp}!DemoGraph@{DemoGraph}}
+\index{DemoGraph@{DemoGraph}!Demos.cpp@{Demos.cpp}}
+\doxysubsubsection{\texorpdfstring{DemoGraph()}{DemoGraph()}}
+{\footnotesize\ttfamily void Demo\+Graph (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+
+
+Demuestra el grafo con el mapa de Rumania de Russell \& Norvig. 
+
+Construye el mapa de carreteras, calcula caminos con A\texorpdfstring{$\ast$}{*} y Dijkstra, serializa el grafo, genera una visualización VTK y comprueba la inserción concurrente de vértices y aristas.
+
+\begin{DoxySeeAlso}{See also}
+\doxylink{classBaseGraph}{Base\+Graph} 
+\end{DoxySeeAlso}
+\Hypertarget{Demos_8cpp_a12d6713858dbc075d177e0a1641c0efa}\label{Demos_8cpp_a12d6713858dbc075d177e0a1641c0efa} 
+\index{Demos.cpp@{Demos.cpp}!DemoHashTable@{DemoHashTable}}
+\index{DemoHashTable@{DemoHashTable}!Demos.cpp@{Demos.cpp}}
+\doxysubsubsection{\texorpdfstring{DemoHashTable()}{DemoHashTable()}}
+{\footnotesize\ttfamily void Demo\+Hash\+Table (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+
+
+Demuestra la tabla hash con buckets AVL. 
+
+Cubre acceso tipo mapa, rehash con colisiones, recorridos, búsqueda, eliminación, actualización de referencias, aplicación de funciones y persistencia.
+
+\begin{DoxySeeAlso}{See also}
+Hash\+Table 
+\end{DoxySeeAlso}
+\Hypertarget{Demos_8cpp_a89fe05caa9083ede16abea5744ed1369}\label{Demos_8cpp_a89fe05caa9083ede16abea5744ed1369} 
+\index{Demos.cpp@{Demos.cpp}!DemoMerkleTree@{DemoMerkleTree}}
+\index{DemoMerkleTree@{DemoMerkleTree}!Demos.cpp@{Demos.cpp}}
+\doxysubsubsection{\texorpdfstring{DemoMerkleTree()}{DemoMerkleTree()}}
+{\footnotesize\ttfamily void Demo\+Merkle\+Tree (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+
+
+Demuestra el Merkle Tree. 
+
+Verifica el hash raíz, las pruebas de inclusión, la detección de datos alterados, la eliminación, la reaplicación de funciones y la copia.
+
+\begin{DoxySeeAlso}{See also}
+Merkle\+Tree 
+\end{DoxySeeAlso}
+\Hypertarget{Demos_8cpp_a65d3749d59baf743fe0a9eecd9f19a4e}\label{Demos_8cpp_a65d3749d59baf743fe0a9eecd9f19a4e} 
+\index{Demos.cpp@{Demos.cpp}!DemoRTree@{DemoRTree}}
+\index{DemoRTree@{DemoRTree}!Demos.cpp@{Demos.cpp}}
+\doxysubsubsection{\texorpdfstring{DemoRTree()}{DemoRTree()}}
+{\footnotesize\ttfamily void Demo\+RTree (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})}
+
+
+
+Demuestra el R Tree. 
+
+Inserta parcelas rectangulares, consulta una ventana espacial, serializa y carga el árbol, comprueba la copia y exporta sus MBR a VTK.
+
+\begin{DoxySeeAlso}{See also}
+\doxylink{rtree_8h_a556e2d4b52accaed6d96757e6f07f3b5}{RTree} 
+\end{DoxySeeAlso}
+\Hypertarget{Demos_8cpp_a5feadd69a76c4661330cdee73a391f6c}\label{Demos_8cpp_a5feadd69a76c4661330cdee73a391f6c} 
+\index{Demos.cpp@{Demos.cpp}!division@{division}}
+\index{division@{division}!Demos.cpp@{Demos.cpp}}
+\doxysubsubsection{\texorpdfstring{division()}{division()}}
+{\footnotesize\ttfamily TX division (\begin{DoxyParamCaption}\item[{TX}]{a,  }\item[{TX}]{b }\end{DoxyParamCaption})}
+
+
+
+Divide dos enteros. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em a} & Dividendo. \\
+\hline
+{\em b} & Divisor; debe ser distinto de cero. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+El cociente {\ttfamily a / b}. 
+\end{DoxyReturn}
+\Hypertarget{Demos_8cpp_ad9a097b2b799a511440496ac2d73188a}\label{Demos_8cpp_ad9a097b2b799a511440496ac2d73188a} 
+\index{Demos.cpp@{Demos.cpp}!InsertElements@{InsertElements}}
+\index{InsertElements@{InsertElements}!Demos.cpp@{Demos.cpp}}
+\doxysubsubsection{\texorpdfstring{InsertElements()}{InsertElements()}}
+{\footnotesize\ttfamily template$<$typename Container $>$ \\
+void Insert\+Elements (\begin{DoxyParamCaption}\item[{Container \&}]{container,  }\item[{const vector$<$ pair$<$ typename Container\+::value\+\_\+type, typename Container\+::\+Ref $>$ $>$ \&}]{values }\end{DoxyParamCaption})}
+
+
+
+Inserta secuencialmente cada pareja (valor, referencia). 
+
+La inserción concurrente se estudia por separado en la demostración de condiciones de carrera.
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em Container} & Tipo del contenedor. \\
+\hline
+\end{DoxyTemplParams}
+
+\begin{DoxyParams}{Parameters}
+{\em container} & Contenedor destino. \\
+\hline
+{\em values} & Parejas (valor, referencia) que se insertan en orden. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{Demos_8cpp_aff5adb62edaa9e6855f0ded677ab6cc7}\label{Demos_8cpp_aff5adb62edaa9e6855f0ded677ab6cc7} 
+\index{Demos.cpp@{Demos.cpp}!IsGreaterThan@{IsGreaterThan}}
+\index{IsGreaterThan@{IsGreaterThan}!Demos.cpp@{Demos.cpp}}
+\doxysubsubsection{\texorpdfstring{IsGreaterThan()}{IsGreaterThan()}}
+{\footnotesize\ttfamily template$<$typename Node , typename T $>$ \\
+TB Is\+Greater\+Than (\begin{DoxyParamCaption}\item[{Node \&}]{node,  }\item[{T}]{threshold }\end{DoxyParamCaption})}
+
+
+
+Predicado para First\+That/call. 
+
+Devuelve {\ttfamily true} si el valor del nodo es mayor que {\ttfamily threshold}. Es genérico en el nodo y en el tipo del umbral para funcionar con contenedores de enteros y de cadenas.
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em Node} & Tipo del nodo. \\
+\hline
+{\em T} & Tipo del valor de comparación. \\
+\hline
+\end{DoxyTemplParams}
+
+\begin{DoxyParams}{Parameters}
+{\em node} & Nodo que se evalúa. \\
+\hline
+{\em threshold} & Umbral inferior. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Resultado de {\ttfamily node.\+get\+Value() \texorpdfstring{$>$}{>} threshold}. 
+\end{DoxyReturn}
+\Hypertarget{Demos_8cpp_a47e1e77f447b09766c8f4f623357de16}\label{Demos_8cpp_a47e1e77f447b09766c8f4f623357de16} 
+\index{Demos.cpp@{Demos.cpp}!ModX@{ModX}}
+\index{ModX@{ModX}!Demos.cpp@{Demos.cpp}}
+\doxysubsubsection{\texorpdfstring{ModX()}{ModX()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref $>$ \\
+void ModX (\begin{DoxyParamCaption}\item[{General\+Node$<$ T, \+\_\+\+Ref $>$ \&}]{node,  }\item[{T}]{x }\end{DoxyParamCaption})}
+
+
+
+Calcula el módulo del valor de un nodo respecto de {\ttfamily x}. 
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em T} & Tipo del valor almacenado. \\
+\hline
+{\em \+\_\+\+Ref} & Tipo de la referencia asociada. \\
+\hline
+\end{DoxyTemplParams}
+
+\begin{DoxyParams}{Parameters}
+{\em node} & Nodo que se modifica. \\
+\hline
+{\em x} & Divisor del módulo. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{Demos_8cpp_ac3ca0d8241596b539085488a6d1182c6}\label{Demos_8cpp_ac3ca0d8241596b539085488a6d1182c6} 
+\index{Demos.cpp@{Demos.cpp}!multiplicacion@{multiplicacion}}
+\index{multiplicacion@{multiplicacion}!Demos.cpp@{Demos.cpp}}
+\doxysubsubsection{\texorpdfstring{multiplicacion()}{multiplicacion()}}
+{\footnotesize\ttfamily TX multiplicacion (\begin{DoxyParamCaption}\item[{TX}]{a,  }\item[{TX}]{b }\end{DoxyParamCaption})}
+
+
+
+Multiplica dos enteros. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em a} & Primer operando. \\
+\hline
+{\em b} & Segundo operando. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+El producto {\ttfamily a \texorpdfstring{$\ast$}{*} b}. 
+\end{DoxyReturn}
+\Hypertarget{Demos_8cpp_a5275ff230591e0f09e23de10a4c61b0d}\label{Demos_8cpp_a5275ff230591e0f09e23de10a4c61b0d} 
+\index{Demos.cpp@{Demos.cpp}!PrintNode@{PrintNode}}
+\index{PrintNode@{PrintNode}!Demos.cpp@{Demos.cpp}}
+\doxysubsubsection{\texorpdfstring{PrintNode()}{PrintNode()}}
+{\footnotesize\ttfamily template$<$typename Node $>$ \\
+void Print\+Node (\begin{DoxyParamCaption}\item[{Node \&}]{node,  }\item[{ostream \&}]{os }\end{DoxyParamCaption})}
+
+
+
+Imprime un nodo seguido de un espacio. 
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em Node} & Tipo del nodo. \\
+\hline
+\end{DoxyTemplParams}
+
+\begin{DoxyParams}{Parameters}
+{\em node} & Nodo que se imprime. \\
+\hline
+{\em os} & Flujo de salida. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{Demos_8cpp_a9fb4f6c2a8927d7b47dab6bf55022b6a}\label{Demos_8cpp_a9fb4f6c2a8927d7b47dab6bf55022b6a} 
+\index{Demos.cpp@{Demos.cpp}!resta@{resta}}
+\index{resta@{resta}!Demos.cpp@{Demos.cpp}}
+\doxysubsubsection{\texorpdfstring{resta()}{resta()}}
+{\footnotesize\ttfamily TX resta (\begin{DoxyParamCaption}\item[{TX}]{a,  }\item[{TX}]{b }\end{DoxyParamCaption})}
+
+
+
+Resta dos enteros. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em a} & Primer operando. \\
+\hline
+{\em b} & Segundo operando. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+La resta {\ttfamily a -\/ b}. 
+\end{DoxyReturn}
+\Hypertarget{Demos_8cpp_a137e7bff105a7c9f63d8b4c4613c6124}\label{Demos_8cpp_a137e7bff105a7c9f63d8b4c4613c6124} 
+\index{Demos.cpp@{Demos.cpp}!Square@{Square}}
+\index{Square@{Square}!Demos.cpp@{Demos.cpp}}
+\doxysubsubsection{\texorpdfstring{Square()}{Square()}}
+{\footnotesize\ttfamily template$<$typename \+\_\+\+Ref $>$ \\
+void Square (\begin{DoxyParamCaption}\item[{General\+Node$<$ TX, \+\_\+\+Ref $>$ \&}]{node }\end{DoxyParamCaption})}
+
+
+
+Eleva al cuadrado el valor de un nodo. 
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em \+\_\+\+Ref} & Tipo de la referencia asociada. \\
+\hline
+\end{DoxyTemplParams}
+
+\begin{DoxyParams}{Parameters}
+{\em node} & Nodo que se modifica. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{Demos_8cpp_a8e776a41c686516a36a00f27ac670812}\label{Demos_8cpp_a8e776a41c686516a36a00f27ac670812} 
+\index{Demos.cpp@{Demos.cpp}!suma@{suma}}
+\index{suma@{suma}!Demos.cpp@{Demos.cpp}}
+\doxysubsubsection{\texorpdfstring{suma()}{suma()}}
+{\footnotesize\ttfamily TX suma (\begin{DoxyParamCaption}\item[{TX}]{a,  }\item[{TX}]{b }\end{DoxyParamCaption})}
+
+
+
+Suma dos enteros. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em a} & Primer operando. \\
+\hline
+{\em b} & Segundo operando. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+La suma {\ttfamily a + b}. 
+\end{DoxyReturn}
+\Hypertarget{Demos_8cpp_a59b727f9ca9a510e96e9c258d49fca23}\label{Demos_8cpp_a59b727f9ca9a510e96e9c258d49fca23} 
+\index{Demos.cpp@{Demos.cpp}!TestBinaryTree@{TestBinaryTree}}
+\index{TestBinaryTree@{TestBinaryTree}!Demos.cpp@{Demos.cpp}}
+\doxysubsubsection{\texorpdfstring{TestBinaryTree()}{TestBinaryTree()}}
+{\footnotesize\ttfamily template$<$typename Tree\+Container $>$ \\
+void Test\+Binary\+Tree (\begin{DoxyParamCaption}\item[{Tree\+Container \&}]{tree,  }\item[{const string \&}]{filename }\end{DoxyParamCaption})}
+
+
+
+Prueba genérica para árboles binarios y AVL. 
+
+Ejercita inserción, recorridos in-\/order/pre-\/order/post-\/order, aplicación de funciones, eliminación, limpieza, persistencia y asignación.
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em Tree\+Container} & Tipo del árbol. \\
+\hline
+\end{DoxyTemplParams}
+
+\begin{DoxyParams}{Parameters}
+{\em tree} & Árbol que se prueba. \\
+\hline
+{\em filename} & Archivo usado para las pruebas de persistencia. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{Demos_8cpp_a587837b9776dc26ab3ecde40cff1207d}\label{Demos_8cpp_a587837b9776dc26ab3ecde40cff1207d} 
+\index{Demos.cpp@{Demos.cpp}!TestContainer@{TestContainer}}
+\index{TestContainer@{TestContainer}!Demos.cpp@{Demos.cpp}}
+\doxysubsubsection{\texorpdfstring{TestContainer()}{TestContainer()}}
+{\footnotesize\ttfamily template$<$typename Container $>$ \\
+void Test\+Container (\begin{DoxyParamCaption}\item[{Container \&}]{container,  }\item[{const string \&}]{filename }\end{DoxyParamCaption})}
+
+
+
+Imprime un contenedor y lo agrega a un archivo de texto. 
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em Container} & Tipo del contenedor. \\
+\hline
+\end{DoxyTemplParams}
+
+\begin{DoxyParams}{Parameters}
+{\em container} & Contenedor que se muestra. \\
+\hline
+{\em filename} & Archivo de salida; se abre en modo append. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{Demos_8cpp_ac8df75d7d115a172fcda45d32d4c6a2e}\label{Demos_8cpp_ac8df75d7d115a172fcda45d32d4c6a2e} 
+\index{Demos.cpp@{Demos.cpp}!TestForwardTraversal@{TestForwardTraversal}}
+\index{TestForwardTraversal@{TestForwardTraversal}!Demos.cpp@{Demos.cpp}}
+\doxysubsubsection{\texorpdfstring{TestForwardTraversal()}{TestForwardTraversal()}}
+{\footnotesize\ttfamily template$<$typename Container $>$ \\
+void Test\+Forward\+Traversal (\begin{DoxyParamCaption}\item[{Container \&}]{container }\end{DoxyParamCaption})}
+
+
+
+Prueba el recorrido hacia adelante de un contenedor. 
+
+Está pensada para contenedores que solo ofrecen recorrido directo, como las listas enlazadas.
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em Container} & Tipo del contenedor. \\
+\hline
+\end{DoxyTemplParams}
+
+\begin{DoxyParams}{Parameters}
+{\em container} & Contenedor que se recorre. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{Demos_8cpp_a2dd922d999dedf04ebc07b7311f07079}\label{Demos_8cpp_a2dd922d999dedf04ebc07b7311f07079} 
+\index{Demos.cpp@{Demos.cpp}!TestTraversal@{TestTraversal}}
+\index{TestTraversal@{TestTraversal}!Demos.cpp@{Demos.cpp}}
+\doxysubsubsection{\texorpdfstring{TestTraversal()}{TestTraversal()}}
+{\footnotesize\ttfamily template$<$typename Container $>$ \\
+void Test\+Traversal (\begin{DoxyParamCaption}\item[{Container \&}]{container }\end{DoxyParamCaption})}
+
+
+
+Prueba los recorridos hacia adelante y hacia atrás de un contenedor. 
+
+También ejecuta {\ttfamily First\+That} para buscar el primer valor mayor que el primer elemento del recorrido.
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em Container} & Tipo del contenedor. \\
+\hline
+\end{DoxyTemplParams}
+
+\begin{DoxyParams}{Parameters}
+{\em container} & Contenedor que se recorre. \\
+\hline
+\end{DoxyParams}

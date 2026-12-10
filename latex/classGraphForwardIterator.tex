@@ -1,0 +1,176 @@
+\doxysection{Graph\+Forward\+Iterator\texorpdfstring{$<$}{<} T, \+\_\+\+Ref \texorpdfstring{$>$}{>} Class Template Reference}
+\hypertarget{classGraphForwardIterator}{}\label{classGraphForwardIterator}\index{GraphForwardIterator$<$ T, \_Ref $>$@{GraphForwardIterator$<$ T, \_Ref $>$}}
+
+
+Iterador de solo avance sobre los vértices del grafo.  
+
+
+
+
+{\ttfamily \#include $<$graph.\+h$>$}
+
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classGraphForwardIterator_af4edf700c14bbcae2d8f6bfbb32fafe7}\label{classGraphForwardIterator_af4edf700c14bbcae2d8f6bfbb32fafe7} 
+using {\bfseries Node} = \mbox{\hyperlink{classGraphVertexNode}{Graph\+Vertex\+Node}}$<$ T, \+\_\+\+Ref $>$
+\begin{DoxyCompactList}\small\item\em Tipo de nodo recorrido. \end{DoxyCompactList}\item 
+\Hypertarget{classGraphForwardIterator_a0c27d163a96a6f5dd7326bf17871b3ac}\label{classGraphForwardIterator_a0c27d163a96a6f5dd7326bf17871b3ac} 
+using {\bfseries iterator\+\_\+category} = std\+::forward\+\_\+iterator\+\_\+tag
+\begin{DoxyCompactList}\small\item\em Categoría del iterador. \end{DoxyCompactList}\item 
+\Hypertarget{classGraphForwardIterator_a8b957c3a50279f88af0d78a59be1cbb2}\label{classGraphForwardIterator_a8b957c3a50279f88af0d78a59be1cbb2} 
+using {\bfseries difference\+\_\+type} = TP
+\begin{DoxyCompactList}\small\item\em Tipo de diferencia. \end{DoxyCompactList}\item 
+\Hypertarget{classGraphForwardIterator_a2308c032ef417b3feec5273e2d41812f}\label{classGraphForwardIterator_a2308c032ef417b3feec5273e2d41812f} 
+using {\bfseries value\+\_\+type} = \mbox{\hyperlink{classGraphForwardIterator_af4edf700c14bbcae2d8f6bfbb32fafe7}{Node}}
+\begin{DoxyCompactList}\small\item\em Tipo del valor. \end{DoxyCompactList}\item 
+\Hypertarget{classGraphForwardIterator_a91fb2c858ca0ad95117f4dfed90b82cc}\label{classGraphForwardIterator_a91fb2c858ca0ad95117f4dfed90b82cc} 
+using {\bfseries pointer} = \mbox{\hyperlink{classGraphForwardIterator_af4edf700c14bbcae2d8f6bfbb32fafe7}{Node}} \texorpdfstring{$\ast$}{*}
+\begin{DoxyCompactList}\small\item\em Tipo del puntero. \end{DoxyCompactList}\item 
+\Hypertarget{classGraphForwardIterator_ae1d2978a5bb2fa775ba007e8db9cb296}\label{classGraphForwardIterator_ae1d2978a5bb2fa775ba007e8db9cb296} 
+using {\bfseries reference} = \mbox{\hyperlink{classGraphForwardIterator_af4edf700c14bbcae2d8f6bfbb32fafe7}{Node}} \&
+\begin{DoxyCompactList}\small\item\em Tipo de referencia. \end{DoxyCompactList}\item 
+\Hypertarget{classGraphForwardIterator_a5aaf253ef05ce9dd02165dfd538fe75e}\label{classGraphForwardIterator_a5aaf253ef05ce9dd02165dfd538fe75e} 
+using {\bfseries Inner\+Iterator} = typename std\+::vector$<$ \mbox{\hyperlink{classGraphForwardIterator_af4edf700c14bbcae2d8f6bfbb32fafe7}{Node}} \texorpdfstring{$\ast$}{*} $>$\+::const\+\_\+iterator
+\begin{DoxyCompactList}\small\item\em Iterador interno. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classGraphForwardIterator_a9a487398ce41bf48946c8378feb6158d}\label{classGraphForwardIterator_a9a487398ce41bf48946c8378feb6158d} 
+{\bfseries Graph\+Forward\+Iterator} ()=default
+\begin{DoxyCompactList}\small\item\em Construye un iterador no asociado a ningún grafo. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classGraphForwardIterator_a680d3cc0406d418ae0c1f41828766671}{Graph\+Forward\+Iterator}} (\mbox{\hyperlink{classGraphForwardIterator_a5aaf253ef05ce9dd02165dfd538fe75e}{Inner\+Iterator}} it)
+\begin{DoxyCompactList}\small\item\em Construye un iterador a partir de un iterador interno. \end{DoxyCompactList}\item 
+\Hypertarget{classGraphForwardIterator_a5ea6b7f69d3f2d7dd9e090b0f4c57383}\label{classGraphForwardIterator_a5ea6b7f69d3f2d7dd9e090b0f4c57383} 
+\mbox{\hyperlink{classGraphForwardIterator_ae1d2978a5bb2fa775ba007e8db9cb296}{reference}} {\bfseries operator\texorpdfstring{$\ast$}{*}} () const
+\begin{DoxyCompactList}\small\item\em Desreferencia el vértice actual. \end{DoxyCompactList}\item 
+\Hypertarget{classGraphForwardIterator_a94869626049a4b0057a65790c0be9bc5}\label{classGraphForwardIterator_a94869626049a4b0057a65790c0be9bc5} 
+\mbox{\hyperlink{classGraphForwardIterator_a91fb2c858ca0ad95117f4dfed90b82cc}{pointer}} {\bfseries operator-\/$>$} () const
+\begin{DoxyCompactList}\small\item\em Accede a los miembros del vértice actual. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classGraphForwardIterator}{Graph\+Forward\+Iterator}} \& \mbox{\hyperlink{classGraphForwardIterator_a23785cf25b39b128b6468febc29eddfa}{operator++}} ()
+\begin{DoxyCompactList}\small\item\em Avanza al siguiente vértice. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classGraphForwardIterator}{Graph\+Forward\+Iterator}} \mbox{\hyperlink{classGraphForwardIterator_a5092dfc46a3ee584244d56b8542fda29}{operator++}} (int)
+\begin{DoxyCompactList}\small\item\em Avanza al siguiente vértice conservando el valor anterior. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Friends}
+\begin{DoxyCompactItemize}
+\item 
+TB \mbox{\hyperlink{classGraphForwardIterator_acf3e55ef8fa9bf2aee694f29ff1da8b2}{operator==}} (const \mbox{\hyperlink{classGraphForwardIterator}{Graph\+Forward\+Iterator}} \&a, const \mbox{\hyperlink{classGraphForwardIterator}{Graph\+Forward\+Iterator}} \&b)
+\begin{DoxyCompactList}\small\item\em Compara dos iteradores por posición. \end{DoxyCompactList}\item 
+TB \mbox{\hyperlink{classGraphForwardIterator_ac8a5390bee8a6a0c5f5fa27377b9b2d4}{operator!=}} (const \mbox{\hyperlink{classGraphForwardIterator}{Graph\+Forward\+Iterator}} \&a, const \mbox{\hyperlink{classGraphForwardIterator}{Graph\+Forward\+Iterator}} \&b)
+\begin{DoxyCompactList}\small\item\em Compara dos iteradores por desigualdad. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+\subsubsection*{template$<$typename T, typename \+\_\+\+Ref$>$\newline
+class Graph\+Forward\+Iterator$<$ T, \+\_\+\+Ref $>$}
+Iterador de solo avance sobre los vértices del grafo. 
+
+Recorre el vector de orden de inserción mantenido por el grafo, por lo que no necesita que el nodo tenga punteros {\ttfamily next}/{\ttfamily prev}. El orden de recorrido es el orden en que se agregaron los vértices.
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em T} & Tipo del valor almacenado en los vértices. \\
+\hline
+{\em \+\_\+\+Ref} & Tipo de la referencia asociada. \\
+\hline
+\end{DoxyTemplParams}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{classGraphForwardIterator_a680d3cc0406d418ae0c1f41828766671}\label{classGraphForwardIterator_a680d3cc0406d418ae0c1f41828766671} 
+\index{GraphForwardIterator$<$ T, \_Ref $>$@{GraphForwardIterator$<$ T, \_Ref $>$}!GraphForwardIterator@{GraphForwardIterator}}
+\index{GraphForwardIterator@{GraphForwardIterator}!GraphForwardIterator$<$ T, \_Ref $>$@{GraphForwardIterator$<$ T, \_Ref $>$}}
+\doxysubsubsection{\texorpdfstring{GraphForwardIterator()}{GraphForwardIterator()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref $>$ \\
+\mbox{\hyperlink{classGraphForwardIterator}{Graph\+Forward\+Iterator}}$<$ T, \+\_\+\+Ref $>$\mbox{\hyperlink{classGraphForwardIterator}{\+::\+Graph\+Forward\+Iterator}} (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classGraphForwardIterator_a5aaf253ef05ce9dd02165dfd538fe75e}{Inner\+Iterator}}}]{it }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [explicit]}}
+
+
+
+Construye un iterador a partir de un iterador interno. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em it} & Iterador del vector de punteros a vértices. \\
+\hline
+\end{DoxyParams}
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{classGraphForwardIterator_a23785cf25b39b128b6468febc29eddfa}\label{classGraphForwardIterator_a23785cf25b39b128b6468febc29eddfa} 
+\index{GraphForwardIterator$<$ T, \_Ref $>$@{GraphForwardIterator$<$ T, \_Ref $>$}!operator++@{operator++}}
+\index{operator++@{operator++}!GraphForwardIterator$<$ T, \_Ref $>$@{GraphForwardIterator$<$ T, \_Ref $>$}}
+\doxysubsubsection{\texorpdfstring{operator++()}{operator++()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref $>$ \\
+\mbox{\hyperlink{classGraphForwardIterator}{Graph\+Forward\+Iterator}} \& \mbox{\hyperlink{classGraphForwardIterator}{Graph\+Forward\+Iterator}}$<$ T, \+\_\+\+Ref $>$\+::operator++ (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Avanza al siguiente vértice. 
+
+\begin{DoxyReturn}{Returns}
+Referencia a este iterador. 
+\end{DoxyReturn}
+\Hypertarget{classGraphForwardIterator_a5092dfc46a3ee584244d56b8542fda29}\label{classGraphForwardIterator_a5092dfc46a3ee584244d56b8542fda29} 
+\index{GraphForwardIterator$<$ T, \_Ref $>$@{GraphForwardIterator$<$ T, \_Ref $>$}!operator++@{operator++}}
+\index{operator++@{operator++}!GraphForwardIterator$<$ T, \_Ref $>$@{GraphForwardIterator$<$ T, \_Ref $>$}}
+\doxysubsubsection{\texorpdfstring{operator++()}{operator++()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref $>$ \\
+\mbox{\hyperlink{classGraphForwardIterator}{Graph\+Forward\+Iterator}} \mbox{\hyperlink{classGraphForwardIterator}{Graph\+Forward\+Iterator}}$<$ T, \+\_\+\+Ref $>$\+::operator++ (\begin{DoxyParamCaption}\item[{int}]{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Avanza al siguiente vértice conservando el valor anterior. 
+
+\begin{DoxyReturn}{Returns}
+Copia del iterador antes del avance. 
+\end{DoxyReturn}
+
+
+\doxysubsection{Friends And Related Symbol Documentation}
+\Hypertarget{classGraphForwardIterator_ac8a5390bee8a6a0c5f5fa27377b9b2d4}\label{classGraphForwardIterator_ac8a5390bee8a6a0c5f5fa27377b9b2d4} 
+\index{GraphForwardIterator$<$ T, \_Ref $>$@{GraphForwardIterator$<$ T, \_Ref $>$}!operator"!=@{operator"!=}}
+\index{operator"!=@{operator"!=}!GraphForwardIterator$<$ T, \_Ref $>$@{GraphForwardIterator$<$ T, \_Ref $>$}}
+\doxysubsubsection{\texorpdfstring{operator"!=}{operator!=}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref $>$ \\
+TB operator!= (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classGraphForwardIterator}{Graph\+Forward\+Iterator}}$<$ T, \+\_\+\+Ref $>$ \&}]{a,  }\item[{const \mbox{\hyperlink{classGraphForwardIterator}{Graph\+Forward\+Iterator}}$<$ T, \+\_\+\+Ref $>$ \&}]{b }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [friend]}}
+
+
+
+Compara dos iteradores por desigualdad. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em a} & Primer iterador. \\
+\hline
+{\em b} & Segundo iterador. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si apuntan a posiciones distintas. 
+\end{DoxyReturn}
+\Hypertarget{classGraphForwardIterator_acf3e55ef8fa9bf2aee694f29ff1da8b2}\label{classGraphForwardIterator_acf3e55ef8fa9bf2aee694f29ff1da8b2} 
+\index{GraphForwardIterator$<$ T, \_Ref $>$@{GraphForwardIterator$<$ T, \_Ref $>$}!operator==@{operator==}}
+\index{operator==@{operator==}!GraphForwardIterator$<$ T, \_Ref $>$@{GraphForwardIterator$<$ T, \_Ref $>$}}
+\doxysubsubsection{\texorpdfstring{operator==}{operator==}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref $>$ \\
+TB operator== (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classGraphForwardIterator}{Graph\+Forward\+Iterator}}$<$ T, \+\_\+\+Ref $>$ \&}]{a,  }\item[{const \mbox{\hyperlink{classGraphForwardIterator}{Graph\+Forward\+Iterator}}$<$ T, \+\_\+\+Ref $>$ \&}]{b }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [friend]}}
+
+
+
+Compara dos iteradores por posición. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em a} & Primer iterador. \\
+\hline
+{\em b} & Segundo iterador. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si apuntan a la misma posición. 
+\end{DoxyReturn}
+
+
+The documentation for this class was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+containers/\mbox{\hyperlink{graph_8h}{graph.\+h}}\end{DoxyCompactItemize}

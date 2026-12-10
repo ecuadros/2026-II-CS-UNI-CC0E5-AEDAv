@@ -1,0 +1,814 @@
+\doxysection{Base\+RTree\texorpdfstring{$<$}{<} Traits, Mixins \texorpdfstring{$>$}{>} Class Template Reference}
+\hypertarget{classBaseRTree}{}\label{classBaseRTree}\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+
+
+R Tree 2D con inserción por mínima expansión y división cuadrática.  
+
+
+
+
+{\ttfamily \#include $<$rtree.\+h$>$}
+
+Inheritance diagram for Base\+RTree\texorpdfstring{$<$}{<} Traits, Mixins \texorpdfstring{$>$}{>}\+:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{classBaseRTree}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{structBaseRTree_1_1BoxDraw}{Box\+Draw}}
+\begin{DoxyCompactList}\small\item\em Rectángulo y metadatos usados al exportar el árbol a VTK. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classBaseRTree_aeca61cc9b9835376fb611a734877ae89}\label{classBaseRTree_aeca61cc9b9835376fb611a734877ae89} 
+using {\bfseries My\+Self} = \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}
+\begin{DoxyCompactList}\small\item\em Tipo de esta clase. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseRTree_a87339cc1631a0c17e54f24238ec29810}\label{classBaseRTree_a87339cc1631a0c17e54f24238ec29810} 
+using {\bfseries Parent} = General\+Container$<$ Traits, Mixins... $>$
+\begin{DoxyCompactList}\small\item\em Clase base. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseRTree_aa88cc737004d257b3a5747c07f52e8d1}\label{classBaseRTree_aa88cc737004d257b3a5747c07f52e8d1} 
+using {\bfseries Node\+Ptr} = Node \texorpdfstring{$\ast$}{*}
+\begin{DoxyCompactList}\small\item\em Puntero a entrada. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseRTree_ae8efe6519cf8901ad71ada9075262b97}\label{classBaseRTree_ae8efe6519cf8901ad71ada9075262b97} 
+using {\bfseries Forward\+Iterator} = typename Traits\+::\+Forward\+Iterator
+\begin{DoxyCompactList}\small\item\em Iterador de entradas. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseRTree_a2304d303034fd6c7aa1ca665a5731b40}\label{classBaseRTree_a2304d303034fd6c7aa1ca665a5731b40} 
+using {\bfseries Rect} = \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}}
+\begin{DoxyCompactList}\small\item\em Tipo de rectángulo MBR. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseRTree_a23f93d43a38ae63bae55dc3148b4009a}\label{classBaseRTree_a23f93d43a38ae63bae55dc3148b4009a} 
+using {\bfseries Branch} = \mbox{\hyperlink{classRTreeBranch}{RTree\+Branch}}$<$ value\+\_\+type, Ref $>$
+\begin{DoxyCompactList}\small\item\em Tipo de nodo interno. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}\label{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295} 
+using {\bfseries Branch\+Ptr} = \mbox{\hyperlink{classBaseRTree_a23f93d43a38ae63bae55dc3148b4009a}{Branch}} \texorpdfstring{$\ast$}{*}
+\begin{DoxyCompactList}\small\item\em Puntero a nodo. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{classBaseRTree_a48c933366332003e29f446b2c6058fa4}{Base\+RTree}} (TS \mbox{\hyperlink{classBaseRTree_a6756726772c75c746e8c57a3093f0e9e}{max\+Entries}}=4, TS \mbox{\hyperlink{classBaseRTree_a5a907023c061ec64daf12c4ab8acac59}{min\+Entries}}=0)
+\begin{DoxyCompactList}\small\item\em Construye un R Tree vacío. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseRTree_a86c475ddcb4853a38b0f0102d3fba70b}{Base\+RTree}} (const \mbox{\hyperlink{classBaseRTree}{Base\+RTree}} \&another)
+\begin{DoxyCompactList}\small\item\em Construye una copia profunda de otro R Tree. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseRTree_a5188cadf2fee659e0ba5ddb923fa67ac}{Base\+RTree}} (\mbox{\hyperlink{classBaseRTree}{Base\+RTree}} \&\&another) noexcept
+\begin{DoxyCompactList}\small\item\em Transfiere el contenido de otro R Tree. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseRTree}{Base\+RTree}} \& \mbox{\hyperlink{classBaseRTree_adcda900041bbb61dcacfdcd8c4b567b1}{operator=}} (const \mbox{\hyperlink{classBaseRTree}{Base\+RTree}} \&another)
+\begin{DoxyCompactList}\small\item\em Asigna una copia profunda de otro R Tree. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseRTree}{Base\+RTree}} \& \mbox{\hyperlink{classBaseRTree_a42505d933bcdcd5efa82cef83658eedb}{operator=}} (\mbox{\hyperlink{classBaseRTree}{Base\+RTree}} \&\&another) noexcept
+\begin{DoxyCompactList}\small\item\em Transfiere el contenido de otro R Tree a este. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseRTree_a910c6977c0aa18e7a7e786931be18dc8}\label{classBaseRTree_a910c6977c0aa18e7a7e786931be18dc8} 
+virtual {\bfseries \texorpdfstring{$\sim$}{\string~}\+Base\+RTree} ()
+\begin{DoxyCompactList}\small\item\em Libera todos los nodos y entradas del árbol. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseRTree_a1fbf6a8806f06998964ac2c2cd8ebb1e}\label{classBaseRTree_a1fbf6a8806f06998964ac2c2cd8ebb1e} 
+void {\bfseries clear} () override
+\begin{DoxyCompactList}\small\item\em Elimina todas las entradas y deja el árbol vacío. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseRTree_a4e6d803434abf80ed1171ec6e9fb541c}{push\+\_\+back}} (const value\+\_\+type \&value, Ref ref) override
+\begin{DoxyCompactList}\small\item\em Inserta una entrada como un punto en el origen. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseRTree_a7e5e2550d0e1cf1331ed214112db672b}{insert}} (const value\+\_\+type \&value, Ref ref, const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&rect)
+\begin{DoxyCompactList}\small\item\em Inserta una entrada con un MBR explícito. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseRTree_a9e9ffb6f9961ec7b7348b8293a4c5e35}{insert}} (const value\+\_\+type \&value, Ref ref, TD xmin, TD ymin, TD xmax, TD ymax)
+\begin{DoxyCompactList}\small\item\em Inserta una entrada con un MBR definido por dos esquinas. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseRTree_a9bb354ace1b4841a83d6ea7a6ecd9150}{insert\+Point}} (const value\+\_\+type \&value, Ref ref, TD x, TD y)
+\begin{DoxyCompactList}\small\item\em Inserta una entrada como un punto. \end{DoxyCompactList}\item 
+std\+::vector$<$ Node $>$ \mbox{\hyperlink{classBaseRTree_ae6b1e11393fac09429f2b963d253280c}{query}} (const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&area) const
+\begin{DoxyCompactList}\small\item\em Consulta las entradas cuyos MBR intersectan un área. \end{DoxyCompactList}\item 
+std\+::vector$<$ Node $>$ \mbox{\hyperlink{classBaseRTree_a6ac4c3fbcd37c06b39f3f3e82ad4a96b}{query}} (TD xmin, TD ymin, TD xmax, TD ymax) const
+\begin{DoxyCompactList}\small\item\em Consulta las entradas que intersectan un área rectangular. \end{DoxyCompactList}\item 
+TS \mbox{\hyperlink{classBaseRTree_a03fd36ac03567b72397964ca5f5caeb1}{size}} () const
+\begin{DoxyCompactList}\small\item\em Devuelve la cantidad de entradas del árbol. \end{DoxyCompactList}\item 
+TB \mbox{\hyperlink{classBaseRTree_a7c68835558a716b27cc25dedbc4a20c4}{empty}} () const
+\begin{DoxyCompactList}\small\item\em Comprueba si el árbol está vacío. \end{DoxyCompactList}\item 
+TS \mbox{\hyperlink{classBaseRTree_a305fd0625851cf3a2b621fcc2869726d}{height}} () const
+\begin{DoxyCompactList}\small\item\em Devuelve la altura del árbol. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseRTree_a6756726772c75c746e8c57a3093f0e9e}\label{classBaseRTree_a6756726772c75c746e8c57a3093f0e9e} 
+TS {\bfseries max\+Entries} () const
+\begin{DoxyCompactList}\small\item\em Devuelve el máximo de entradas por nodo. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseRTree_a5a907023c061ec64daf12c4ab8acac59}\label{classBaseRTree_a5a907023c061ec64daf12c4ab8acac59} 
+TS {\bfseries min\+Entries} () const
+\begin{DoxyCompactList}\small\item\em Devuelve el mínimo de entradas por nodo. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \mbox{\hyperlink{classBaseRTree_af671ec0ed7e99b1c1092a4d93af02938}{root\+Box}} () const
+\begin{DoxyCompactList}\small\item\em Devuelve el MBR que cubre todo el árbol. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseRTree_ae8efe6519cf8901ad71ada9075262b97}{Forward\+Iterator}} \mbox{\hyperlink{classBaseRTree_ad98344c40af066421f2934ba8e15d483}{begin}} () const override
+\begin{DoxyCompactList}\small\item\em Devuelve un iterador a la primera entrada en orden de inserción. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseRTree_ae8efe6519cf8901ad71ada9075262b97}{Forward\+Iterator}} \mbox{\hyperlink{classBaseRTree_a9e31ece4e9ca78dc6f16c34718b1a89c}{end}} () const override
+\begin{DoxyCompactList}\small\item\em Devuelve un iterador al final del recorrido. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseRTree_a28c5c39c7a91f6c6c14717636535a092}{write\+VTK}} (const std\+::string \&filename) const
+\begin{DoxyCompactList}\small\item\em Exporta los MBR del árbol a un archivo VTK legacy. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Protected Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{classBaseRTree_a921bb568a5434c878392360a9b266b3a}{insert\+Unlocked}} (const value\+\_\+type \&value, Ref ref, const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&rect)
+\begin{DoxyCompactList}\small\item\em Inserta una entrada sin tomar el mutex. \end{DoxyCompactList}\item 
+TB \mbox{\hyperlink{classBaseRTree_a3f9613d34abcff66c9246a7431b51f80}{insert\+Recursive\+Unlocked}} (\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{Branch\+Ptr}} node, \mbox{\hyperlink{classBaseRTree_aa88cc737004d257b3a5747c07f52e8d1}{Node\+Ptr}} entry, \mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{Branch\+Ptr}} \&sibling)
+\begin{DoxyCompactList}\small\item\em Inserta una entrada en un subárbol de forma recursiva. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{Branch\+Ptr}} \mbox{\hyperlink{classBaseRTree_af5c54acfe45d471d5a299cdde8741a92}{choose\+Subtree\+Unlocked}} (\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{Branch\+Ptr}} node, const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&rect) const
+\begin{DoxyCompactList}\small\item\em Elige el hijo que requiere la menor expansión de su MBR. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseRTree_a09fbd1e422cd896a8508f69957ff325f}{split\+Node\+Unlocked}} (\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{Branch\+Ptr}} node, \mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{Branch\+Ptr}} \&sibling)
+\begin{DoxyCompactList}\small\item\em Divide un nodo con exceso de entradas o hijos. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseRTree_adeee2931a491cc9c7c6c248c0872fb1d}{query\+Unlocked}} (\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{Branch\+Ptr}} node, const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&area, std\+::vector$<$ Node $>$ \&result) const
+\begin{DoxyCompactList}\small\item\em Recorre un subárbol y acumula las entradas que intersectan un área. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseRTree_a260c991d47e455db1791aad2b0370a4e}{clear\+Branch\+Unlocked}} (\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{Branch\+Ptr}} node)
+\begin{DoxyCompactList}\small\item\em Libera recursivamente un subárbol de nodos internos. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseRTree_a3398da6bb5e3f1a392a083bb03745944}{clear\+Unlocked}} ()
+\begin{DoxyCompactList}\small\item\em Libera todos los nodos y entradas sin tomar el mutex. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{Branch\+Ptr}} \mbox{\hyperlink{classBaseRTree_a46b624eb2e706babcb8631964d114fea}{clone\+Branch\+Unlocked}} (\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{Branch\+Ptr}} source, const std\+::map$<$ \mbox{\hyperlink{classBaseRTree_aa88cc737004d257b3a5747c07f52e8d1}{Node\+Ptr}}, \mbox{\hyperlink{classBaseRTree_aa88cc737004d257b3a5747c07f52e8d1}{Node\+Ptr}} $>$ \&cloned\+Entries) const
+\begin{DoxyCompactList}\small\item\em Clona un subárbol reutilizando las entradas ya clonadas. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseRTree_a9d393a7485c42230f398b7d118360653}{clone\+From\+Unlocked}} (const \mbox{\hyperlink{classBaseRTree_aeca61cc9b9835376fb611a734877ae89}{My\+Self}} \&other)
+\begin{DoxyCompactList}\small\item\em Copia en profundidad otro R Tree sin tomar el mutex. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseRTree_adcf3588e3bd138394fdfb6de6a26a8e2}{collect\+Boxes\+Unlocked}} (\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{Branch\+Ptr}} node, std\+::vector$<$ \mbox{\hyperlink{structBaseRTree_1_1BoxDraw}{Box\+Draw}} $>$ \&boxes) const
+\begin{DoxyCompactList}\small\item\em Acumula los MBR que se exportarán a VTK. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Protected Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+static TS \mbox{\hyperlink{classBaseRTree_a242314acb7f34cab29a5cf426977d7a1}{normalize\+Max}} (TS \mbox{\hyperlink{classBaseRTree_a6756726772c75c746e8c57a3093f0e9e}{max\+Entries}})
+\begin{DoxyCompactList}\small\item\em Normaliza el máximo de entradas por nodo. \end{DoxyCompactList}\item 
+static TS \mbox{\hyperlink{classBaseRTree_ac44284be9c75a3a6b8a34f320242647c}{normalize\+Min}} (TS \mbox{\hyperlink{classBaseRTree_a6756726772c75c746e8c57a3093f0e9e}{max\+Entries}}, TS \mbox{\hyperlink{classBaseRTree_a5a907023c061ec64daf12c4ab8acac59}{min\+Entries}})
+\begin{DoxyCompactList}\small\item\em Normaliza el mínimo de entradas por nodo. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Protected Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classBaseRTree_a4c7f14789b08752abf116c3f6d533605}\label{classBaseRTree_a4c7f14789b08752abf116c3f6d533605} 
+TS {\bfseries m\+\_\+max\+Entries}
+\begin{DoxyCompactList}\small\item\em Máximo de entradas por nodo. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseRTree_a6fd0f81f9de47d5cb0db956e5abec6a5}\label{classBaseRTree_a6fd0f81f9de47d5cb0db956e5abec6a5} 
+TS {\bfseries m\+\_\+min\+Entries}
+\begin{DoxyCompactList}\small\item\em Mínimo de entradas por nodo. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseRTree_aa9cd8f0a372349673bb98a59a5d800b1}\label{classBaseRTree_aa9cd8f0a372349673bb98a59a5d800b1} 
+\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{Branch\+Ptr}} {\bfseries m\+\_\+root} = nullptr
+\begin{DoxyCompactList}\small\item\em Raíz del árbol; {\ttfamily nullptr} si está vacío. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseRTree_a6587c04f1fe3a271046cd8442cc3eb06}\label{classBaseRTree_a6587c04f1fe3a271046cd8442cc3eb06} 
+std\+::vector$<$ \mbox{\hyperlink{classBaseRTree_aa88cc737004d257b3a5747c07f52e8d1}{Node\+Ptr}} $>$ {\bfseries m\+\_\+entries}
+\begin{DoxyCompactList}\small\item\em Dueño de las entradas, en orden de inserción. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Friends}
+\begin{DoxyCompactItemize}
+\item 
+std\+::ostream \& \mbox{\hyperlink{classBaseRTree_a882898d59ebd675b9e09fa366c717124}{operator$<$$<$}} (std\+::ostream \&os, const \mbox{\hyperlink{classBaseRTree_aeca61cc9b9835376fb611a734877ae89}{My\+Self}} \&tree)
+\begin{DoxyCompactList}\small\item\em Serializa el árbol en texto. \end{DoxyCompactList}\item 
+std\+::istream \& \mbox{\hyperlink{classBaseRTree_a0db51a64818430ee9f258f5578c2a6f3}{operator$>$$>$}} (std\+::istream \&is, \mbox{\hyperlink{classBaseRTree_aeca61cc9b9835376fb611a734877ae89}{My\+Self}} \&tree)
+\begin{DoxyCompactList}\small\item\em Carga un R Tree serializado en texto. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+\subsubsection*{template$<$typename Traits, template$<$ typename $>$ typename... Mixins$>$\newline
+class Base\+RTree$<$ Traits, Mixins $>$}
+R Tree 2D con inserción por mínima expansión y división cuadrática. 
+
+Mantiene un árbol balanceado de MBR\+: las hojas guardan entradas y los nodos internos agrupan hijos por proximidad. Las consultas por ventana recorren solo las ramas cuyos MBR intersectan el área buscada.
+
+Los métodos públicos toman el mutex recursivo heredado de Container\+Core, por lo que una misma instancia puede compartirse entre varios hilos. Los iteradores de \doxylink{classBaseRTree_ad98344c40af066421f2934ba8e15d483}{begin()}/end() recorren las entradas en orden de inserción.
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em Traits} & Política de comparación y tipos asociados. \\
+\hline
+{\em Mixins} & Mixins adicionales heredados de General\+Container. \\
+\hline
+\end{DoxyTemplParams}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{classBaseRTree_a48c933366332003e29f446b2c6058fa4}\label{classBaseRTree_a48c933366332003e29f446b2c6058fa4} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!BaseRTree@{BaseRTree}}
+\index{BaseRTree@{BaseRTree}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{BaseRTree()}{BaseRTree()}\hspace{0.1cm}{\footnotesize\ttfamily [1/3]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\mbox{\hyperlink{classBaseRTree}{\+::\+Base\+RTree}} (\begin{DoxyParamCaption}\item[{TS}]{max\+Entries = {\ttfamily 4},  }\item[{TS}]{min\+Entries = {\ttfamily 0} }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [explicit]}}
+
+
+
+Construye un R Tree vacío. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em max\+Entries} & Máximo de entradas por nodo; se normaliza a \texorpdfstring{$>$}{>}= 2. \\
+\hline
+{\em min\+Entries} & Mínimo de entradas por nodo; 0 usa la mitad del máximo. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classBaseRTree_a86c475ddcb4853a38b0f0102d3fba70b}\label{classBaseRTree_a86c475ddcb4853a38b0f0102d3fba70b} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!BaseRTree@{BaseRTree}}
+\index{BaseRTree@{BaseRTree}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{BaseRTree()}{BaseRTree()}\hspace{0.1cm}{\footnotesize\ttfamily [2/3]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\mbox{\hyperlink{classBaseRTree}{\+::\+Base\+RTree}} (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$ \&}]{another }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Construye una copia profunda de otro R Tree. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em another} & Árbol que se desea copiar. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classBaseRTree_a5188cadf2fee659e0ba5ddb923fa67ac}\label{classBaseRTree_a5188cadf2fee659e0ba5ddb923fa67ac} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!BaseRTree@{BaseRTree}}
+\index{BaseRTree@{BaseRTree}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{BaseRTree()}{BaseRTree()}\hspace{0.1cm}{\footnotesize\ttfamily [3/3]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\mbox{\hyperlink{classBaseRTree}{\+::\+Base\+RTree}} (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$ \&\&}]{another }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [noexcept]}}
+
+
+
+Transfiere el contenido de otro R Tree. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em another} & Árbol de origen; queda vacío tras la operación. \\
+\hline
+\end{DoxyParams}
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{classBaseRTree_ad98344c40af066421f2934ba8e15d483}\label{classBaseRTree_ad98344c40af066421f2934ba8e15d483} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!begin@{begin}}
+\index{begin@{begin}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{begin()}{begin()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseRTree_ae8efe6519cf8901ad71ada9075262b97}{Forward\+Iterator}} \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::begin (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}}
+
+
+
+Devuelve un iterador a la primera entrada en orden de inserción. 
+
+\begin{DoxyReturn}{Returns}
+Iterador al inicio del recorrido. 
+\end{DoxyReturn}
+\Hypertarget{classBaseRTree_af5c54acfe45d471d5a299cdde8741a92}\label{classBaseRTree_af5c54acfe45d471d5a299cdde8741a92} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!chooseSubtreeUnlocked@{chooseSubtreeUnlocked}}
+\index{chooseSubtreeUnlocked@{chooseSubtreeUnlocked}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{chooseSubtreeUnlocked()}{chooseSubtreeUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{Branch\+Ptr}} \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::choose\+Subtree\+Unlocked (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{Branch\+Ptr}}}]{node,  }\item[{const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&}]{rect }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Elige el hijo que requiere la menor expansión de su MBR. 
+
+Ante empate en crecimiento se prefiere el hijo de menor área.
+
+
+\begin{DoxyParams}{Parameters}
+{\em node} & Nodo interno cuyos hijos se evalúan. \\
+\hline
+{\em rect} & MBR de la entrada que se insertará. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Hijo elegido. 
+\end{DoxyReturn}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseRTree_a260c991d47e455db1791aad2b0370a4e}\label{classBaseRTree_a260c991d47e455db1791aad2b0370a4e} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!clearBranchUnlocked@{clearBranchUnlocked}}
+\index{clearBranchUnlocked@{clearBranchUnlocked}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{clearBranchUnlocked()}{clearBranchUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::clear\+Branch\+Unlocked (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{Branch\+Ptr}}}]{node }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Libera recursivamente un subárbol de nodos internos. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em node} & Raíz del subárbol que se libera. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseRTree_a3398da6bb5e3f1a392a083bb03745944}\label{classBaseRTree_a3398da6bb5e3f1a392a083bb03745944} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!clearUnlocked@{clearUnlocked}}
+\index{clearUnlocked@{clearUnlocked}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{clearUnlocked()}{clearUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::clear\+Unlocked (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Libera todos los nodos y entradas sin tomar el mutex. 
+
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseRTree_a46b624eb2e706babcb8631964d114fea}\label{classBaseRTree_a46b624eb2e706babcb8631964d114fea} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!cloneBranchUnlocked@{cloneBranchUnlocked}}
+\index{cloneBranchUnlocked@{cloneBranchUnlocked}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{cloneBranchUnlocked()}{cloneBranchUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{Branch\+Ptr}} \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::clone\+Branch\+Unlocked (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{Branch\+Ptr}}}]{source,  }\item[{const std\+::map$<$ \mbox{\hyperlink{classBaseRTree_aa88cc737004d257b3a5747c07f52e8d1}{Node\+Ptr}}, \mbox{\hyperlink{classBaseRTree_aa88cc737004d257b3a5747c07f52e8d1}{Node\+Ptr}} $>$ \&}]{cloned\+Entries }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Clona un subárbol reutilizando las entradas ya clonadas. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em source} & Nodo de origen. \\
+\hline
+{\em cloned\+Entries} & Mapa entrada original -\/\texorpdfstring{$>$}{>} entrada clonada. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Raíz del subárbol clonado, o {\ttfamily nullptr} si {\ttfamily source} es nulo. 
+\end{DoxyReturn}
+\begin{DoxyNote}{Note}
+Debe llamarse con los mutex de ambos árboles bloqueados. 
+\end{DoxyNote}
+\Hypertarget{classBaseRTree_a9d393a7485c42230f398b7d118360653}\label{classBaseRTree_a9d393a7485c42230f398b7d118360653} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!cloneFromUnlocked@{cloneFromUnlocked}}
+\index{cloneFromUnlocked@{cloneFromUnlocked}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{cloneFromUnlocked()}{cloneFromUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::clone\+From\+Unlocked (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classBaseRTree_aeca61cc9b9835376fb611a734877ae89}{My\+Self}} \&}]{other }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Copia en profundidad otro R Tree sin tomar el mutex. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em other} & Árbol de origen. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyNote}{Note}
+Debe llamarse con los mutex de ambos árboles bloqueados. 
+\end{DoxyNote}
+\Hypertarget{classBaseRTree_adcf3588e3bd138394fdfb6de6a26a8e2}\label{classBaseRTree_adcf3588e3bd138394fdfb6de6a26a8e2} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!collectBoxesUnlocked@{collectBoxesUnlocked}}
+\index{collectBoxesUnlocked@{collectBoxesUnlocked}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{collectBoxesUnlocked()}{collectBoxesUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::collect\+Boxes\+Unlocked (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{Branch\+Ptr}}}]{node,  }\item[{std\+::vector$<$ \mbox{\hyperlink{structBaseRTree_1_1BoxDraw}{Box\+Draw}} $>$ \&}]{boxes }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Acumula los MBR que se exportarán a VTK. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em node} & Raíz del subárbol que se recorre. \\
+\hline
+{\em boxes} & Vector donde se agregan los rectángulos y sus metadatos. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseRTree_a7c68835558a716b27cc25dedbc4a20c4}\label{classBaseRTree_a7c68835558a716b27cc25dedbc4a20c4} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!empty@{empty}}
+\index{empty@{empty}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{empty()}{empty()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+TB \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::empty (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Comprueba si el árbol está vacío. 
+
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si no contiene entradas. 
+\end{DoxyReturn}
+\Hypertarget{classBaseRTree_a9e31ece4e9ca78dc6f16c34718b1a89c}\label{classBaseRTree_a9e31ece4e9ca78dc6f16c34718b1a89c} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!end@{end}}
+\index{end@{end}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{end()}{end()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseRTree_ae8efe6519cf8901ad71ada9075262b97}{Forward\+Iterator}} \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::end (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}}
+
+
+
+Devuelve un iterador al final del recorrido. 
+
+\begin{DoxyReturn}{Returns}
+Iterador pasado el último elemento. 
+\end{DoxyReturn}
+\Hypertarget{classBaseRTree_a305fd0625851cf3a2b621fcc2869726d}\label{classBaseRTree_a305fd0625851cf3a2b621fcc2869726d} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!height@{height}}
+\index{height@{height}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{height()}{height()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+TS \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::height (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve la altura del árbol. 
+
+\begin{DoxyReturn}{Returns}
+Número de niveles; 0 si está vacío. 
+\end{DoxyReturn}
+\Hypertarget{classBaseRTree_a7e5e2550d0e1cf1331ed214112db672b}\label{classBaseRTree_a7e5e2550d0e1cf1331ed214112db672b} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!insert@{insert}}
+\index{insert@{insert}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{insert()}{insert()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::insert (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{value,  }\item[{Ref}]{ref,  }\item[{const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&}]{rect }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Inserta una entrada con un MBR explícito. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Valor que se inserta. \\
+\hline
+{\em ref} & Referencia asociada. \\
+\hline
+{\em rect} & Rectángulo MBR de la entrada. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classBaseRTree_a9e9ffb6f9961ec7b7348b8293a4c5e35}\label{classBaseRTree_a9e9ffb6f9961ec7b7348b8293a4c5e35} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!insert@{insert}}
+\index{insert@{insert}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{insert()}{insert()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::insert (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{value,  }\item[{Ref}]{ref,  }\item[{TD}]{xmin,  }\item[{TD}]{ymin,  }\item[{TD}]{xmax,  }\item[{TD}]{ymax }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Inserta una entrada con un MBR definido por dos esquinas. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Valor que se inserta. \\
+\hline
+{\em ref} & Referencia asociada. \\
+\hline
+{\em xmin} & Coordenada X de una esquina. \\
+\hline
+{\em ymin} & Coordenada Y de una esquina. \\
+\hline
+{\em xmax} & Coordenada X de la esquina opuesta. \\
+\hline
+{\em ymax} & Coordenada Y de la esquina opuesta. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classBaseRTree_a9bb354ace1b4841a83d6ea7a6ecd9150}\label{classBaseRTree_a9bb354ace1b4841a83d6ea7a6ecd9150} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!insertPoint@{insertPoint}}
+\index{insertPoint@{insertPoint}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{insertPoint()}{insertPoint()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::insert\+Point (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{value,  }\item[{Ref}]{ref,  }\item[{TD}]{x,  }\item[{TD}]{y }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Inserta una entrada como un punto. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Valor que se inserta. \\
+\hline
+{\em ref} & Referencia asociada. \\
+\hline
+{\em x} & Coordenada X del punto. \\
+\hline
+{\em y} & Coordenada Y del punto. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classBaseRTree_a3f9613d34abcff66c9246a7431b51f80}\label{classBaseRTree_a3f9613d34abcff66c9246a7431b51f80} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!insertRecursiveUnlocked@{insertRecursiveUnlocked}}
+\index{insertRecursiveUnlocked@{insertRecursiveUnlocked}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{insertRecursiveUnlocked()}{insertRecursiveUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+TB \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::insert\+Recursive\+Unlocked (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{Branch\+Ptr}}}]{node,  }\item[{\mbox{\hyperlink{classBaseRTree_aa88cc737004d257b3a5747c07f52e8d1}{Node\+Ptr}}}]{entry,  }\item[{\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{Branch\+Ptr}} \&}]{sibling }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Inserta una entrada en un subárbol de forma recursiva. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em node} & Nodo raíz del subárbol. \\
+\hline
+{\em entry} & Entrada que se inserta. \\
+\hline
+{\em sibling} & Recibe el nuevo nodo si {\ttfamily node} se divide. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si el nodo se dividió y hay un hermano nuevo. 
+\end{DoxyReturn}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseRTree_a921bb568a5434c878392360a9b266b3a}\label{classBaseRTree_a921bb568a5434c878392360a9b266b3a} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!insertUnlocked@{insertUnlocked}}
+\index{insertUnlocked@{insertUnlocked}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{insertUnlocked()}{insertUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::insert\+Unlocked (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{value,  }\item[{Ref}]{ref,  }\item[{const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&}]{rect }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Inserta una entrada sin tomar el mutex. 
+
+Si la raíz se divide, crea una nueva raíz y aumenta la altura del árbol.
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Valor que se inserta. \\
+\hline
+{\em ref} & Referencia asociada. \\
+\hline
+{\em rect} & MBR de la nueva entrada. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseRTree_a242314acb7f34cab29a5cf426977d7a1}\label{classBaseRTree_a242314acb7f34cab29a5cf426977d7a1} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!normalizeMax@{normalizeMax}}
+\index{normalizeMax@{normalizeMax}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{normalizeMax()}{normalizeMax()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+static TS \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::normalize\+Max (\begin{DoxyParamCaption}\item[{TS}]{max\+Entries }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}, {\ttfamily [protected]}}
+
+
+
+Normaliza el máximo de entradas por nodo. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em max\+Entries} & Valor solicitado. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Al menos 2. 
+\end{DoxyReturn}
+\Hypertarget{classBaseRTree_ac44284be9c75a3a6b8a34f320242647c}\label{classBaseRTree_ac44284be9c75a3a6b8a34f320242647c} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!normalizeMin@{normalizeMin}}
+\index{normalizeMin@{normalizeMin}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{normalizeMin()}{normalizeMin()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+static TS \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::normalize\+Min (\begin{DoxyParamCaption}\item[{TS}]{max\+Entries,  }\item[{TS}]{min\+Entries }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}, {\ttfamily [protected]}}
+
+
+
+Normaliza el mínimo de entradas por nodo. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em max\+Entries} & Máximo ya normalizado. \\
+\hline
+{\em min\+Entries} & Valor solicitado; 0 pide la mitad del máximo. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Mínimo válido entre 1 y la mitad del máximo. 
+\end{DoxyReturn}
+\Hypertarget{classBaseRTree_a42505d933bcdcd5efa82cef83658eedb}\label{classBaseRTree_a42505d933bcdcd5efa82cef83658eedb} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!operator=@{operator=}}
+\index{operator=@{operator=}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{operator=()}{operator=()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseRTree}{Base\+RTree}} \& \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::operator= (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$ \&\&}]{another }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [noexcept]}}
+
+
+
+Transfiere el contenido de otro R Tree a este. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em another} & Árbol de origen; queda vacío tras la operación. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Referencia a este árbol. 
+\end{DoxyReturn}
+\Hypertarget{classBaseRTree_adcda900041bbb61dcacfdcd8c4b567b1}\label{classBaseRTree_adcda900041bbb61dcacfdcd8c4b567b1} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!operator=@{operator=}}
+\index{operator=@{operator=}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{operator=()}{operator=()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseRTree}{Base\+RTree}} \& \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::operator= (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$ \&}]{another }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Asigna una copia profunda de otro R Tree. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em another} & Árbol de origen. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Referencia a este árbol. 
+\end{DoxyReturn}
+\Hypertarget{classBaseRTree_a4e6d803434abf80ed1171ec6e9fb541c}\label{classBaseRTree_a4e6d803434abf80ed1171ec6e9fb541c} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!push\_back@{push\_back}}
+\index{push\_back@{push\_back}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{push\_back()}{push\_back()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::push\+\_\+back (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{value,  }\item[{Ref}]{ref }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}}
+
+
+
+Inserta una entrada como un punto en el origen. 
+
+Implementa el requisito de inserción de Container\+Core. Para geometría explícita se usan las sobrecargas de \doxylink{classBaseRTree_a7e5e2550d0e1cf1331ed214112db672b}{insert()}.
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Valor que se inserta. \\
+\hline
+{\em ref} & Referencia asociada. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classBaseRTree_ae6b1e11393fac09429f2b963d253280c}\label{classBaseRTree_ae6b1e11393fac09429f2b963d253280c} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!query@{query}}
+\index{query@{query}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{query()}{query()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+std\+::vector$<$ Node $>$ \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::query (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&}]{area }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Consulta las entradas cuyos MBR intersectan un área. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em area} & Ventana de consulta. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Copias de las entradas encontradas. 
+\end{DoxyReturn}
+\Hypertarget{classBaseRTree_a6ac4c3fbcd37c06b39f3f3e82ad4a96b}\label{classBaseRTree_a6ac4c3fbcd37c06b39f3f3e82ad4a96b} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!query@{query}}
+\index{query@{query}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{query()}{query()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+std\+::vector$<$ Node $>$ \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::query (\begin{DoxyParamCaption}\item[{TD}]{xmin,  }\item[{TD}]{ymin,  }\item[{TD}]{xmax,  }\item[{TD}]{ymax }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Consulta las entradas que intersectan un área rectangular. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em xmin} & Coordenada X mínima de la ventana. \\
+\hline
+{\em ymin} & Coordenada Y mínima de la ventana. \\
+\hline
+{\em xmax} & Coordenada X máxima de la ventana. \\
+\hline
+{\em ymax} & Coordenada Y máxima de la ventana. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Copias de las entradas encontradas. 
+\end{DoxyReturn}
+\Hypertarget{classBaseRTree_adeee2931a491cc9c7c6c248c0872fb1d}\label{classBaseRTree_adeee2931a491cc9c7c6c248c0872fb1d} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!queryUnlocked@{queryUnlocked}}
+\index{queryUnlocked@{queryUnlocked}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{queryUnlocked()}{queryUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::query\+Unlocked (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{Branch\+Ptr}}}]{node,  }\item[{const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&}]{area,  }\item[{std\+::vector$<$ Node $>$ \&}]{result }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Recorre un subárbol y acumula las entradas que intersectan un área. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em node} & Raíz del subárbol que se recorre. \\
+\hline
+{\em area} & Ventana de consulta. \\
+\hline
+{\em result} & Vector donde se agregan copias de las entradas encontradas. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseRTree_af671ec0ed7e99b1c1092a4d93af02938}\label{classBaseRTree_af671ec0ed7e99b1c1092a4d93af02938} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!rootBox@{rootBox}}
+\index{rootBox@{rootBox}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{rootBox()}{rootBox()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::root\+Box (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve el MBR que cubre todo el árbol. 
+
+\begin{DoxyReturn}{Returns}
+MBR de la raíz, o un rectángulo vacío si el árbol está vacío. 
+\end{DoxyReturn}
+\Hypertarget{classBaseRTree_a03fd36ac03567b72397964ca5f5caeb1}\label{classBaseRTree_a03fd36ac03567b72397964ca5f5caeb1} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!size@{size}}
+\index{size@{size}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{size()}{size()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+TS \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::size (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve la cantidad de entradas del árbol. 
+
+\begin{DoxyReturn}{Returns}
+Número de entradas. 
+\end{DoxyReturn}
+\Hypertarget{classBaseRTree_a09fbd1e422cd896a8508f69957ff325f}\label{classBaseRTree_a09fbd1e422cd896a8508f69957ff325f} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!splitNodeUnlocked@{splitNodeUnlocked}}
+\index{splitNodeUnlocked@{splitNodeUnlocked}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{splitNodeUnlocked()}{splitNodeUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::split\+Node\+Unlocked (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{Branch\+Ptr}}}]{node,  }\item[{\mbox{\hyperlink{classBaseRTree_aabae7ad55ae7647184347ab63cbc5295}{Branch\+Ptr}} \&}]{sibling }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Divide un nodo con exceso de entradas o hijos. 
+
+Usa la división cuadrática\+: elige como semillas la pareja que desperdicia más área y reparte el resto minimizando el crecimiento de las MBR, respetando el mínimo de entradas por nodo.
+
+
+\begin{DoxyParams}{Parameters}
+{\em node} & Nodo que se divide. \\
+\hline
+{\em sibling} & Recibe el nuevo nodo hermano. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseRTree_a28c5c39c7a91f6c6c14717636535a092}\label{classBaseRTree_a28c5c39c7a91f6c6c14717636535a092} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!writeVTK@{writeVTK}}
+\index{writeVTK@{writeVTK}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{writeVTK()}{writeVTK()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseRTree}{Base\+RTree}}$<$ Traits, Mixins $>$\+::write\+VTK (\begin{DoxyParamCaption}\item[{const std\+::string \&}]{filename }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Exporta los MBR del árbol a un archivo VTK legacy. 
+
+Los nodos internos se dibujan como rectángulos, las entradas como rectángulos y puntos centrales. Los escalares {\ttfamily cell\+\_\+kind} y {\ttfamily level} permiten colorear la visualización en Para\+View.
+
+
+\begin{DoxyParams}{Parameters}
+{\em filename} & Ruta del archivo VTK que se desea crear. \\
+\hline
+\end{DoxyParams}
+
+\begin{DoxyExceptions}{Exceptions}
+{\em std\+::runtime\+\_\+error} & Si no se puede abrir {\ttfamily filename}. \\
+\hline
+\end{DoxyExceptions}
+
+
+\doxysubsection{Friends And Related Symbol Documentation}
+\Hypertarget{classBaseRTree_a882898d59ebd675b9e09fa366c717124}\label{classBaseRTree_a882898d59ebd675b9e09fa366c717124} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!operator$<$$<$@{operator$<$$<$}}
+\index{operator$<$$<$@{operator$<$$<$}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{operator$<$$<$}{operator<<}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+std\+::ostream \& operator$<$$<$ (\begin{DoxyParamCaption}\item[{std\+::ostream \&}]{os,  }\item[{const \mbox{\hyperlink{classBaseRTree_aeca61cc9b9835376fb611a734877ae89}{My\+Self}} \&}]{tree }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [friend]}}
+
+
+
+Serializa el árbol en texto. 
+
+Guarda la capacidad y las entradas con sus MBR en orden de inserción. Al leer el archivo se reconstruye el árbol con la misma capacidad.
+
+
+\begin{DoxyParams}{Parameters}
+{\em os} & Flujo de salida. \\
+\hline
+{\em tree} & Árbol que se serializa. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+El flujo de salida actualizado. 
+\end{DoxyReturn}
+\Hypertarget{classBaseRTree_a0db51a64818430ee9f258f5578c2a6f3}\label{classBaseRTree_a0db51a64818430ee9f258f5578c2a6f3} 
+\index{BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}!operator$>$$>$@{operator$>$$>$}}
+\index{operator$>$$>$@{operator$>$$>$}!BaseRTree$<$ Traits, Mixins $>$@{BaseRTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{operator$>$$>$}{operator>>}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+std\+::istream \& operator$>$$>$ (\begin{DoxyParamCaption}\item[{std\+::istream \&}]{is,  }\item[{\mbox{\hyperlink{classBaseRTree_aeca61cc9b9835376fb611a734877ae89}{My\+Self}} \&}]{tree }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [friend]}}
+
+
+
+Carga un R Tree serializado en texto. 
+
+El árbol destino se vacía antes de leer. Si el formato no es válido, se activa {\ttfamily failbit} y el contenido puede quedar parcialmente cargado.
+
+
+\begin{DoxyParams}{Parameters}
+{\em is} & Flujo de entrada. \\
+\hline
+{\em tree} & Árbol que se carga. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+El flujo de entrada actualizado. 
+\end{DoxyReturn}
+
+
+The documentation for this class was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+containers/\mbox{\hyperlink{rtree_8h}{rtree.\+h}}\end{DoxyCompactItemize}

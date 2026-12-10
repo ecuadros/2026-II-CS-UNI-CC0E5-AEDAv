@@ -1,0 +1,176 @@
+\doxysection{RTree\+Forward\+Iterator\texorpdfstring{$<$}{<} T, \+\_\+\+Ref \texorpdfstring{$>$}{>} Class Template Reference}
+\hypertarget{classRTreeForwardIterator}{}\label{classRTreeForwardIterator}\index{RTreeForwardIterator$<$ T, \_Ref $>$@{RTreeForwardIterator$<$ T, \_Ref $>$}}
+
+
+Iterador de solo avance sobre las entradas del R Tree.  
+
+
+
+
+{\ttfamily \#include $<$rtree.\+h$>$}
+
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classRTreeForwardIterator_aea1347f8c0f01ff0e4f2dfb6a839f31e}\label{classRTreeForwardIterator_aea1347f8c0f01ff0e4f2dfb6a839f31e} 
+using {\bfseries Node} = \mbox{\hyperlink{classRTreeEntryNode}{RTree\+Entry\+Node}}$<$ T, \+\_\+\+Ref $>$
+\begin{DoxyCompactList}\small\item\em Tipo de nodo recorrido. \end{DoxyCompactList}\item 
+\Hypertarget{classRTreeForwardIterator_aee30ae1acf1cb1b0cf7c974a0c5cb13e}\label{classRTreeForwardIterator_aee30ae1acf1cb1b0cf7c974a0c5cb13e} 
+using {\bfseries iterator\+\_\+category} = std\+::forward\+\_\+iterator\+\_\+tag
+\begin{DoxyCompactList}\small\item\em Categoría del iterador. \end{DoxyCompactList}\item 
+\Hypertarget{classRTreeForwardIterator_afe63b843e0c5fb3c292116bfe9806d43}\label{classRTreeForwardIterator_afe63b843e0c5fb3c292116bfe9806d43} 
+using {\bfseries difference\+\_\+type} = TP
+\begin{DoxyCompactList}\small\item\em Tipo de diferencia. \end{DoxyCompactList}\item 
+\Hypertarget{classRTreeForwardIterator_acf2997e0bb77aba4a7427b45e9e0f4b7}\label{classRTreeForwardIterator_acf2997e0bb77aba4a7427b45e9e0f4b7} 
+using {\bfseries value\+\_\+type} = \mbox{\hyperlink{classRTreeForwardIterator_aea1347f8c0f01ff0e4f2dfb6a839f31e}{Node}}
+\begin{DoxyCompactList}\small\item\em Tipo del valor. \end{DoxyCompactList}\item 
+\Hypertarget{classRTreeForwardIterator_afaf82f54b17058db8e8ecc235b5e5b67}\label{classRTreeForwardIterator_afaf82f54b17058db8e8ecc235b5e5b67} 
+using {\bfseries pointer} = \mbox{\hyperlink{classRTreeForwardIterator_aea1347f8c0f01ff0e4f2dfb6a839f31e}{Node}} \texorpdfstring{$\ast$}{*}
+\begin{DoxyCompactList}\small\item\em Tipo del puntero. \end{DoxyCompactList}\item 
+\Hypertarget{classRTreeForwardIterator_aff6822cbe969927f7054c402fd68cca1}\label{classRTreeForwardIterator_aff6822cbe969927f7054c402fd68cca1} 
+using {\bfseries reference} = \mbox{\hyperlink{classRTreeForwardIterator_aea1347f8c0f01ff0e4f2dfb6a839f31e}{Node}} \&
+\begin{DoxyCompactList}\small\item\em Tipo de referencia. \end{DoxyCompactList}\item 
+\Hypertarget{classRTreeForwardIterator_af7689ba09103e0fa331aab08ecf2bcb1}\label{classRTreeForwardIterator_af7689ba09103e0fa331aab08ecf2bcb1} 
+using {\bfseries Inner\+Iterator} = typename std\+::vector$<$ \mbox{\hyperlink{classRTreeForwardIterator_aea1347f8c0f01ff0e4f2dfb6a839f31e}{Node}} \texorpdfstring{$\ast$}{*} $>$\+::const\+\_\+iterator
+\begin{DoxyCompactList}\small\item\em Iterador interno. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classRTreeForwardIterator_a39e51b18cef31d196b82e047c31a9933}\label{classRTreeForwardIterator_a39e51b18cef31d196b82e047c31a9933} 
+{\bfseries RTree\+Forward\+Iterator} ()=default
+\begin{DoxyCompactList}\small\item\em Construye un iterador no asociado a ningún árbol. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classRTreeForwardIterator_a57ec35dade9d8772316005d498992445}{RTree\+Forward\+Iterator}} (\mbox{\hyperlink{classRTreeForwardIterator_af7689ba09103e0fa331aab08ecf2bcb1}{Inner\+Iterator}} it)
+\begin{DoxyCompactList}\small\item\em Construye un iterador a partir de un iterador interno. \end{DoxyCompactList}\item 
+\Hypertarget{classRTreeForwardIterator_a2504c7a9c9687d534cda7f0584e666a4}\label{classRTreeForwardIterator_a2504c7a9c9687d534cda7f0584e666a4} 
+\mbox{\hyperlink{classRTreeForwardIterator_aff6822cbe969927f7054c402fd68cca1}{reference}} {\bfseries operator\texorpdfstring{$\ast$}{*}} () const
+\begin{DoxyCompactList}\small\item\em Desreferencia la entrada actual. \end{DoxyCompactList}\item 
+\Hypertarget{classRTreeForwardIterator_ac1a76523e0a4e56f333797147ae4ac3c}\label{classRTreeForwardIterator_ac1a76523e0a4e56f333797147ae4ac3c} 
+\mbox{\hyperlink{classRTreeForwardIterator_afaf82f54b17058db8e8ecc235b5e5b67}{pointer}} {\bfseries operator-\/$>$} () const
+\begin{DoxyCompactList}\small\item\em Accede a los miembros de la entrada actual. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classRTreeForwardIterator}{RTree\+Forward\+Iterator}} \& \mbox{\hyperlink{classRTreeForwardIterator_a8d3442d8472d51a63a7a55bf028b7a5b}{operator++}} ()
+\begin{DoxyCompactList}\small\item\em Avanza a la siguiente entrada. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classRTreeForwardIterator}{RTree\+Forward\+Iterator}} \mbox{\hyperlink{classRTreeForwardIterator_ad9e610fe4bfe212991ba9a7259bd5e12}{operator++}} (int)
+\begin{DoxyCompactList}\small\item\em Avanza a la siguiente entrada conservando el valor anterior. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Friends}
+\begin{DoxyCompactItemize}
+\item 
+TB \mbox{\hyperlink{classRTreeForwardIterator_ad65e736ea9012dbb3d5d8c80298f67ac}{operator==}} (const \mbox{\hyperlink{classRTreeForwardIterator}{RTree\+Forward\+Iterator}} \&a, const \mbox{\hyperlink{classRTreeForwardIterator}{RTree\+Forward\+Iterator}} \&b)
+\begin{DoxyCompactList}\small\item\em Compara dos iteradores por posición. \end{DoxyCompactList}\item 
+TB \mbox{\hyperlink{classRTreeForwardIterator_a0ecbc1aa6cf4e308144723c020edee91}{operator!=}} (const \mbox{\hyperlink{classRTreeForwardIterator}{RTree\+Forward\+Iterator}} \&a, const \mbox{\hyperlink{classRTreeForwardIterator}{RTree\+Forward\+Iterator}} \&b)
+\begin{DoxyCompactList}\small\item\em Compara dos iteradores por desigualdad. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+\subsubsection*{template$<$typename T, typename \+\_\+\+Ref$>$\newline
+class RTree\+Forward\+Iterator$<$ T, \+\_\+\+Ref $>$}
+Iterador de solo avance sobre las entradas del R Tree. 
+
+Recorre el vector de entradas en orden de inserción, no el orden espacial del árbol.
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em T} & Tipo del valor almacenado. \\
+\hline
+{\em \+\_\+\+Ref} & Tipo de la referencia asociada. \\
+\hline
+\end{DoxyTemplParams}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{classRTreeForwardIterator_a57ec35dade9d8772316005d498992445}\label{classRTreeForwardIterator_a57ec35dade9d8772316005d498992445} 
+\index{RTreeForwardIterator$<$ T, \_Ref $>$@{RTreeForwardIterator$<$ T, \_Ref $>$}!RTreeForwardIterator@{RTreeForwardIterator}}
+\index{RTreeForwardIterator@{RTreeForwardIterator}!RTreeForwardIterator$<$ T, \_Ref $>$@{RTreeForwardIterator$<$ T, \_Ref $>$}}
+\doxysubsubsection{\texorpdfstring{RTreeForwardIterator()}{RTreeForwardIterator()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref $>$ \\
+\mbox{\hyperlink{classRTreeForwardIterator}{RTree\+Forward\+Iterator}}$<$ T, \+\_\+\+Ref $>$\mbox{\hyperlink{classRTreeForwardIterator}{\+::\+RTree\+Forward\+Iterator}} (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classRTreeForwardIterator_af7689ba09103e0fa331aab08ecf2bcb1}{Inner\+Iterator}}}]{it }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [explicit]}}
+
+
+
+Construye un iterador a partir de un iterador interno. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em it} & Iterador del vector de punteros a entradas. \\
+\hline
+\end{DoxyParams}
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{classRTreeForwardIterator_a8d3442d8472d51a63a7a55bf028b7a5b}\label{classRTreeForwardIterator_a8d3442d8472d51a63a7a55bf028b7a5b} 
+\index{RTreeForwardIterator$<$ T, \_Ref $>$@{RTreeForwardIterator$<$ T, \_Ref $>$}!operator++@{operator++}}
+\index{operator++@{operator++}!RTreeForwardIterator$<$ T, \_Ref $>$@{RTreeForwardIterator$<$ T, \_Ref $>$}}
+\doxysubsubsection{\texorpdfstring{operator++()}{operator++()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref $>$ \\
+\mbox{\hyperlink{classRTreeForwardIterator}{RTree\+Forward\+Iterator}} \& \mbox{\hyperlink{classRTreeForwardIterator}{RTree\+Forward\+Iterator}}$<$ T, \+\_\+\+Ref $>$\+::operator++ (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Avanza a la siguiente entrada. 
+
+\begin{DoxyReturn}{Returns}
+Referencia a este iterador. 
+\end{DoxyReturn}
+\Hypertarget{classRTreeForwardIterator_ad9e610fe4bfe212991ba9a7259bd5e12}\label{classRTreeForwardIterator_ad9e610fe4bfe212991ba9a7259bd5e12} 
+\index{RTreeForwardIterator$<$ T, \_Ref $>$@{RTreeForwardIterator$<$ T, \_Ref $>$}!operator++@{operator++}}
+\index{operator++@{operator++}!RTreeForwardIterator$<$ T, \_Ref $>$@{RTreeForwardIterator$<$ T, \_Ref $>$}}
+\doxysubsubsection{\texorpdfstring{operator++()}{operator++()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref $>$ \\
+\mbox{\hyperlink{classRTreeForwardIterator}{RTree\+Forward\+Iterator}} \mbox{\hyperlink{classRTreeForwardIterator}{RTree\+Forward\+Iterator}}$<$ T, \+\_\+\+Ref $>$\+::operator++ (\begin{DoxyParamCaption}\item[{int}]{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Avanza a la siguiente entrada conservando el valor anterior. 
+
+\begin{DoxyReturn}{Returns}
+Copia del iterador antes del avance. 
+\end{DoxyReturn}
+
+
+\doxysubsection{Friends And Related Symbol Documentation}
+\Hypertarget{classRTreeForwardIterator_a0ecbc1aa6cf4e308144723c020edee91}\label{classRTreeForwardIterator_a0ecbc1aa6cf4e308144723c020edee91} 
+\index{RTreeForwardIterator$<$ T, \_Ref $>$@{RTreeForwardIterator$<$ T, \_Ref $>$}!operator"!=@{operator"!=}}
+\index{operator"!=@{operator"!=}!RTreeForwardIterator$<$ T, \_Ref $>$@{RTreeForwardIterator$<$ T, \_Ref $>$}}
+\doxysubsubsection{\texorpdfstring{operator"!=}{operator!=}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref $>$ \\
+TB operator!= (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classRTreeForwardIterator}{RTree\+Forward\+Iterator}}$<$ T, \+\_\+\+Ref $>$ \&}]{a,  }\item[{const \mbox{\hyperlink{classRTreeForwardIterator}{RTree\+Forward\+Iterator}}$<$ T, \+\_\+\+Ref $>$ \&}]{b }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [friend]}}
+
+
+
+Compara dos iteradores por desigualdad. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em a} & Primer iterador. \\
+\hline
+{\em b} & Segundo iterador. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si apuntan a posiciones distintas. 
+\end{DoxyReturn}
+\Hypertarget{classRTreeForwardIterator_ad65e736ea9012dbb3d5d8c80298f67ac}\label{classRTreeForwardIterator_ad65e736ea9012dbb3d5d8c80298f67ac} 
+\index{RTreeForwardIterator$<$ T, \_Ref $>$@{RTreeForwardIterator$<$ T, \_Ref $>$}!operator==@{operator==}}
+\index{operator==@{operator==}!RTreeForwardIterator$<$ T, \_Ref $>$@{RTreeForwardIterator$<$ T, \_Ref $>$}}
+\doxysubsubsection{\texorpdfstring{operator==}{operator==}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref $>$ \\
+TB operator== (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classRTreeForwardIterator}{RTree\+Forward\+Iterator}}$<$ T, \+\_\+\+Ref $>$ \&}]{a,  }\item[{const \mbox{\hyperlink{classRTreeForwardIterator}{RTree\+Forward\+Iterator}}$<$ T, \+\_\+\+Ref $>$ \&}]{b }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [friend]}}
+
+
+
+Compara dos iteradores por posición. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em a} & Primer iterador. \\
+\hline
+{\em b} & Segundo iterador. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si apuntan a la misma posición. 
+\end{DoxyReturn}
+
+
+The documentation for this class was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+containers/\mbox{\hyperlink{rtree_8h}{rtree.\+h}}\end{DoxyCompactItemize}

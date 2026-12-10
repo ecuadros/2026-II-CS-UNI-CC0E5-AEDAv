@@ -72,3 +72,6 @@ main
 
 # Archivos de texto generados
 *.txt
+
+# Salidas de visualizacion VTK
+*.vtk

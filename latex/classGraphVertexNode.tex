@@ -1,0 +1,224 @@
+\doxysection{Graph\+Vertex\+Node\texorpdfstring{$<$}{<} T, \+\_\+\+Ref \texorpdfstring{$>$}{>} Class Template Reference}
+\hypertarget{classGraphVertexNode}{}\label{classGraphVertexNode}\index{GraphVertexNode$<$ T, \_Ref $>$@{GraphVertexNode$<$ T, \_Ref $>$}}
+
+
+Vértice del grafo.  
+
+
+
+
+{\ttfamily \#include $<$graph.\+h$>$}
+
+Inheritance diagram for Graph\+Vertex\+Node\texorpdfstring{$<$}{<} T, \+\_\+\+Ref \texorpdfstring{$>$}{>}\+:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{classGraphVertexNode}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{structGraphVertexNode_1_1Adjacency}{Adjacency}}
+\begin{DoxyCompactList}\small\item\em Arista interna de la lista de adyacencia. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classGraphVertexNode_aa04e689462bf9ab59cca20d61d578875}\label{classGraphVertexNode_aa04e689462bf9ab59cca20d61d578875} 
+using {\bfseries My\+Self} = \mbox{\hyperlink{classGraphVertexNode}{Graph\+Vertex\+Node}}$<$ T, \+\_\+\+Ref $>$
+\begin{DoxyCompactList}\small\item\em Tipo de esta clase. \end{DoxyCompactList}\item 
+\Hypertarget{classGraphVertexNode_a106f37a62ded85a8b355d681675d55c4}\label{classGraphVertexNode_a106f37a62ded85a8b355d681675d55c4} 
+using {\bfseries Parent} = General\+Node$<$ T, \+\_\+\+Ref $>$
+\begin{DoxyCompactList}\small\item\em Clase base. \end{DoxyCompactList}\item 
+\Hypertarget{classGraphVertexNode_ad824b79c0b61a90f4eccda4580a03440}\label{classGraphVertexNode_ad824b79c0b61a90f4eccda4580a03440} 
+using {\bfseries Node} = \mbox{\hyperlink{classGraphVertexNode_aa04e689462bf9ab59cca20d61d578875}{My\+Self}}
+\begin{DoxyCompactList}\small\item\em Alias del tipo de nodo. \end{DoxyCompactList}\item 
+\Hypertarget{classGraphVertexNode_a82beae8225c673658abb7c022f8f540e}\label{classGraphVertexNode_a82beae8225c673658abb7c022f8f540e} 
+using {\bfseries Node\+Ptr} = \mbox{\hyperlink{classGraphVertexNode_ad824b79c0b61a90f4eccda4580a03440}{Node}} \texorpdfstring{$\ast$}{*}
+\begin{DoxyCompactList}\small\item\em Puntero a un nodo. \end{DoxyCompactList}\item 
+\Hypertarget{classGraphVertexNode_afeeeebaac18bce1f711a2b99c07439d9}\label{classGraphVertexNode_afeeeebaac18bce1f711a2b99c07439d9} 
+using {\bfseries value\+\_\+type} = T
+\begin{DoxyCompactList}\small\item\em Tipo del valor almacenado. \end{DoxyCompactList}\item 
+\Hypertarget{classGraphVertexNode_a44f531a2cf65c378dd0192ab9e598fc7}\label{classGraphVertexNode_a44f531a2cf65c378dd0192ab9e598fc7} 
+using {\bfseries Ref} = \+\_\+\+Ref
+\begin{DoxyCompactList}\small\item\em Tipo de la referencia. \end{DoxyCompactList}\item 
+\Hypertarget{classGraphVertexNode_a08bc36b564ed10dd6f738c213024f062}\label{classGraphVertexNode_a08bc36b564ed10dd6f738c213024f062} 
+using {\bfseries Adjacency\+List} = std\+::vector$<$ \mbox{\hyperlink{structGraphVertexNode_1_1Adjacency}{Adjacency}} $>$
+\begin{DoxyCompactList}\small\item\em Contenedor de aristas salientes. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classGraphVertexNode_af19317b8a0d309743531023db1b51871}\label{classGraphVertexNode_af19317b8a0d309743531023db1b51871} 
+{\bfseries Graph\+Vertex\+Node} ()
+\begin{DoxyCompactList}\small\item\em Construye un vértice vacío en el origen de coordenadas. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classGraphVertexNode_ac891461ae17355279dda77e21990e418}{Graph\+Vertex\+Node}} (const T \&value, \mbox{\hyperlink{classGraphVertexNode_a44f531a2cf65c378dd0192ab9e598fc7}{Ref}} ref, TD \mbox{\hyperlink{classGraphVertexNode_ae8f8173a34b1f08eb5da752ccab54011}{x}}=0.\+0, TD \mbox{\hyperlink{classGraphVertexNode_a9af46190beb52095f8904cdd943b95ea}{y}}=0.\+0, TD \mbox{\hyperlink{classGraphVertexNode_ab506eab622ab6293ffc5ab25e4c675ab}{z}}=0.\+0)
+\begin{DoxyCompactList}\small\item\em Construye un vértice con valor, referencia y posición. \end{DoxyCompactList}\item 
+\Hypertarget{classGraphVertexNode_ae8f8173a34b1f08eb5da752ccab54011}\label{classGraphVertexNode_ae8f8173a34b1f08eb5da752ccab54011} 
+TD {\bfseries x} () const
+\begin{DoxyCompactList}\small\item\em Devuelve la coordenada X. \end{DoxyCompactList}\item 
+\Hypertarget{classGraphVertexNode_a9af46190beb52095f8904cdd943b95ea}\label{classGraphVertexNode_a9af46190beb52095f8904cdd943b95ea} 
+TD {\bfseries y} () const
+\begin{DoxyCompactList}\small\item\em Devuelve la coordenada Y. \end{DoxyCompactList}\item 
+\Hypertarget{classGraphVertexNode_ab506eab622ab6293ffc5ab25e4c675ab}\label{classGraphVertexNode_ab506eab622ab6293ffc5ab25e4c675ab} 
+TD {\bfseries z} () const
+\begin{DoxyCompactList}\small\item\em Devuelve la coordenada Z. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classGraphVertexNode_a8a442f23a7fb11b5272dfff1908fd825}{set\+Position}} (TD \mbox{\hyperlink{classGraphVertexNode_ae8f8173a34b1f08eb5da752ccab54011}{x}}, TD \mbox{\hyperlink{classGraphVertexNode_a9af46190beb52095f8904cdd943b95ea}{y}}, TD \mbox{\hyperlink{classGraphVertexNode_ab506eab622ab6293ffc5ab25e4c675ab}{z}})
+\begin{DoxyCompactList}\small\item\em Actualiza la posición tridimensional del vértice. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classGraphVertexNode_aecf94404dca9b195e3dd9498b4aac575}{set\+Arc}} (\mbox{\hyperlink{classGraphVertexNode_a82beae8225c673658abb7c022f8f540e}{Node\+Ptr}} target, TD weight, TB directed)
+\begin{DoxyCompactList}\small\item\em Agrega o actualiza una arista hacia {\ttfamily target}. \end{DoxyCompactList}\item 
+TB \mbox{\hyperlink{classGraphVertexNode_a3dc4da154d9e88149742eef73477dd12}{remove\+Arc}} (\mbox{\hyperlink{classGraphVertexNode_a82beae8225c673658abb7c022f8f540e}{Node\+Ptr}} target)
+\begin{DoxyCompactList}\small\item\em Elimina la arista que apunta a {\ttfamily target}, si existe. \end{DoxyCompactList}\item 
+TB \mbox{\hyperlink{classGraphVertexNode_a40bef069e1e2937f76113577a96a8d3e}{has\+Arc}} (\mbox{\hyperlink{classGraphVertexNode_a82beae8225c673658abb7c022f8f540e}{Node\+Ptr}} target) const
+\begin{DoxyCompactList}\small\item\em Comprueba si existe una arista hacia {\ttfamily target}. \end{DoxyCompactList}\item 
+const \mbox{\hyperlink{classGraphVertexNode_a08bc36b564ed10dd6f738c213024f062}{Adjacency\+List}} \& \mbox{\hyperlink{classGraphVertexNode_aeaadb3cd20a3c1486d7c205b59218839}{adjacency}} () const
+\begin{DoxyCompactList}\small\item\em Devuelve la lista de adyacencia del vértice. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+\subsubsection*{template$<$typename T, typename \+\_\+\+Ref$>$\newline
+class Graph\+Vertex\+Node$<$ T, \+\_\+\+Ref $>$}
+Vértice del grafo. 
+
+Hereda el valor y la referencia de General\+Node y agrega\+:
+\begin{DoxyItemize}
+\item una posición tridimensional usada por las heurísticas y por VTK;
+\item una lista de adyacencia con punteros a los nodos destino.
+\end{DoxyItemize}
+
+Las aristas guardan punteros a los vértices, por lo que siguen siendo válidas aunque el valor del nodo cambie.
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em T} & Tipo del valor almacenado. \\
+\hline
+{\em \+\_\+\+Ref} & Tipo de la referencia asociada. \\
+\hline
+\end{DoxyTemplParams}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{classGraphVertexNode_ac891461ae17355279dda77e21990e418}\label{classGraphVertexNode_ac891461ae17355279dda77e21990e418} 
+\index{GraphVertexNode$<$ T, \_Ref $>$@{GraphVertexNode$<$ T, \_Ref $>$}!GraphVertexNode@{GraphVertexNode}}
+\index{GraphVertexNode@{GraphVertexNode}!GraphVertexNode$<$ T, \_Ref $>$@{GraphVertexNode$<$ T, \_Ref $>$}}
+\doxysubsubsection{\texorpdfstring{GraphVertexNode()}{GraphVertexNode()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref $>$ \\
+\mbox{\hyperlink{classGraphVertexNode}{Graph\+Vertex\+Node}}$<$ T, \+\_\+\+Ref $>$\mbox{\hyperlink{classGraphVertexNode}{\+::\+Graph\+Vertex\+Node}} (\begin{DoxyParamCaption}\item[{const T \&}]{value,  }\item[{\mbox{\hyperlink{classGraphVertexNode_a44f531a2cf65c378dd0192ab9e598fc7}{Ref}}}]{ref,  }\item[{TD}]{x = {\ttfamily 0.0},  }\item[{TD}]{y = {\ttfamily 0.0},  }\item[{TD}]{z = {\ttfamily 0.0} }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Construye un vértice con valor, referencia y posición. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Valor que se almacenará en el vértice. \\
+\hline
+{\em ref} & Referencia asociada al valor. \\
+\hline
+{\em x} & Coordenada X (por defecto 0). \\
+\hline
+{\em y} & Coordenada Y (por defecto 0). \\
+\hline
+{\em z} & Coordenada Z (por defecto 0). \\
+\hline
+\end{DoxyParams}
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{classGraphVertexNode_aeaadb3cd20a3c1486d7c205b59218839}\label{classGraphVertexNode_aeaadb3cd20a3c1486d7c205b59218839} 
+\index{GraphVertexNode$<$ T, \_Ref $>$@{GraphVertexNode$<$ T, \_Ref $>$}!adjacency@{adjacency}}
+\index{adjacency@{adjacency}!GraphVertexNode$<$ T, \_Ref $>$@{GraphVertexNode$<$ T, \_Ref $>$}}
+\doxysubsubsection{\texorpdfstring{adjacency()}{adjacency()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref $>$ \\
+const \mbox{\hyperlink{classGraphVertexNode_a08bc36b564ed10dd6f738c213024f062}{Adjacency\+List}} \& \mbox{\hyperlink{classGraphVertexNode}{Graph\+Vertex\+Node}}$<$ T, \+\_\+\+Ref $>$\+::adjacency (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve la lista de adyacencia del vértice. 
+
+\begin{DoxyReturn}{Returns}
+Referencia constante a las aristas salientes. 
+\end{DoxyReturn}
+\Hypertarget{classGraphVertexNode_a40bef069e1e2937f76113577a96a8d3e}\label{classGraphVertexNode_a40bef069e1e2937f76113577a96a8d3e} 
+\index{GraphVertexNode$<$ T, \_Ref $>$@{GraphVertexNode$<$ T, \_Ref $>$}!hasArc@{hasArc}}
+\index{hasArc@{hasArc}!GraphVertexNode$<$ T, \_Ref $>$@{GraphVertexNode$<$ T, \_Ref $>$}}
+\doxysubsubsection{\texorpdfstring{hasArc()}{hasArc()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref $>$ \\
+TB \mbox{\hyperlink{classGraphVertexNode}{Graph\+Vertex\+Node}}$<$ T, \+\_\+\+Ref $>$\+::has\+Arc (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classGraphVertexNode_a82beae8225c673658abb7c022f8f540e}{Node\+Ptr}}}]{target }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Comprueba si existe una arista hacia {\ttfamily target}. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em target} & Nodo destino. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si la arista existe. 
+\end{DoxyReturn}
+\Hypertarget{classGraphVertexNode_a3dc4da154d9e88149742eef73477dd12}\label{classGraphVertexNode_a3dc4da154d9e88149742eef73477dd12} 
+\index{GraphVertexNode$<$ T, \_Ref $>$@{GraphVertexNode$<$ T, \_Ref $>$}!removeArc@{removeArc}}
+\index{removeArc@{removeArc}!GraphVertexNode$<$ T, \_Ref $>$@{GraphVertexNode$<$ T, \_Ref $>$}}
+\doxysubsubsection{\texorpdfstring{removeArc()}{removeArc()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref $>$ \\
+TB \mbox{\hyperlink{classGraphVertexNode}{Graph\+Vertex\+Node}}$<$ T, \+\_\+\+Ref $>$\+::remove\+Arc (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classGraphVertexNode_a82beae8225c673658abb7c022f8f540e}{Node\+Ptr}}}]{target }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Elimina la arista que apunta a {\ttfamily target}, si existe. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em target} & Nodo destino. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si se eliminó alguna arista. 
+\end{DoxyReturn}
+\Hypertarget{classGraphVertexNode_aecf94404dca9b195e3dd9498b4aac575}\label{classGraphVertexNode_aecf94404dca9b195e3dd9498b4aac575} 
+\index{GraphVertexNode$<$ T, \_Ref $>$@{GraphVertexNode$<$ T, \_Ref $>$}!setArc@{setArc}}
+\index{setArc@{setArc}!GraphVertexNode$<$ T, \_Ref $>$@{GraphVertexNode$<$ T, \_Ref $>$}}
+\doxysubsubsection{\texorpdfstring{setArc()}{setArc()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref $>$ \\
+void \mbox{\hyperlink{classGraphVertexNode}{Graph\+Vertex\+Node}}$<$ T, \+\_\+\+Ref $>$\+::set\+Arc (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classGraphVertexNode_a82beae8225c673658abb7c022f8f540e}{Node\+Ptr}}}]{target,  }\item[{TD}]{weight,  }\item[{TB}]{directed }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Agrega o actualiza una arista hacia {\ttfamily target}. 
+
+Si ya existe una arista hacia el mismo destino, solo se actualizan su peso y su condición de dirigida.
+
+
+\begin{DoxyParams}{Parameters}
+{\em target} & Nodo destino. \\
+\hline
+{\em weight} & Peso de la arista. \\
+\hline
+{\em directed} & {\ttfamily true} para una arista dirigida. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classGraphVertexNode_a8a442f23a7fb11b5272dfff1908fd825}\label{classGraphVertexNode_a8a442f23a7fb11b5272dfff1908fd825} 
+\index{GraphVertexNode$<$ T, \_Ref $>$@{GraphVertexNode$<$ T, \_Ref $>$}!setPosition@{setPosition}}
+\index{setPosition@{setPosition}!GraphVertexNode$<$ T, \_Ref $>$@{GraphVertexNode$<$ T, \_Ref $>$}}
+\doxysubsubsection{\texorpdfstring{setPosition()}{setPosition()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref $>$ \\
+void \mbox{\hyperlink{classGraphVertexNode}{Graph\+Vertex\+Node}}$<$ T, \+\_\+\+Ref $>$\+::set\+Position (\begin{DoxyParamCaption}\item[{TD}]{x,  }\item[{TD}]{y,  }\item[{TD}]{z }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Actualiza la posición tridimensional del vértice. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em x} & Nueva coordenada X. \\
+\hline
+{\em y} & Nueva coordenada Y. \\
+\hline
+{\em z} & Nueva coordenada Z. \\
+\hline
+\end{DoxyParams}
+
+
+The documentation for this class was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+containers/\mbox{\hyperlink{graph_8h}{graph.\+h}}\end{DoxyCompactItemize}

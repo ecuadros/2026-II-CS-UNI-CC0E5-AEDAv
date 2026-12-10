@@ -1,0 +1,69 @@
+\doxysection{Graph\+Path\texorpdfstring{$<$}{<} T \texorpdfstring{$>$}{>} Struct Template Reference}
+\hypertarget{structGraphPath}{}\label{structGraphPath}\index{GraphPath$<$ T $>$@{GraphPath$<$ T $>$}}
+
+
+Resultado de una búsqueda A\texorpdfstring{$\ast$}{*} o Dijkstra.  
+
+
+
+
+{\ttfamily \#include $<$graph.\+h$>$}
+
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{structGraphPath_a0c88b204e2bf8ceecc9313f974cf0917}\label{structGraphPath_a0c88b204e2bf8ceecc9313f974cf0917} 
+TB {\bfseries found} = false
+\begin{DoxyCompactList}\small\item\em {\ttfamily true} si se encontró un camino. \end{DoxyCompactList}\item 
+\Hypertarget{structGraphPath_aaf1236e4a87e6d48d5db936d37411fb1}\label{structGraphPath_aaf1236e4a87e6d48d5db936d37411fb1} 
+TD {\bfseries cost} = std\+::numeric\+\_\+limits$<$TD$>$\+::infinity()
+\begin{DoxyCompactList}\small\item\em Costo total del camino. \end{DoxyCompactList}\item 
+\Hypertarget{structGraphPath_a736a5c475dbad7b3dfd764c8a0c06ed2}\label{structGraphPath_a736a5c475dbad7b3dfd764c8a0c06ed2} 
+std\+::vector$<$ T $>$ {\bfseries vertices}
+\begin{DoxyCompactList}\small\item\em Vértices en orden origen-\/destino. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Friends}
+\begin{DoxyCompactItemize}
+\item 
+std\+::ostream \& \mbox{\hyperlink{structGraphPath_a653f090d183104f20cffb3cc6318ec95}{operator$<$$<$}} (std\+::ostream \&os, const \mbox{\hyperlink{structGraphPath}{Graph\+Path}} \&path)
+\begin{DoxyCompactList}\small\item\em Imprime el camino y su costo. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+\subsubsection*{template$<$typename T$>$\newline
+struct Graph\+Path$<$ T $>$}
+Resultado de una búsqueda A\texorpdfstring{$\ast$}{*} o Dijkstra. 
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em T} & Tipo del valor almacenado en los vértices. \\
+\hline
+\end{DoxyTemplParams}
+
+
+\doxysubsection{Friends And Related Symbol Documentation}
+\Hypertarget{structGraphPath_a653f090d183104f20cffb3cc6318ec95}\label{structGraphPath_a653f090d183104f20cffb3cc6318ec95} 
+\index{GraphPath$<$ T $>$@{GraphPath$<$ T $>$}!operator$<$$<$@{operator$<$$<$}}
+\index{operator$<$$<$@{operator$<$$<$}!GraphPath$<$ T $>$@{GraphPath$<$ T $>$}}
+\doxysubsubsection{\texorpdfstring{operator$<$$<$}{operator<<}}
+{\footnotesize\ttfamily template$<$typename T $>$ \\
+std\+::ostream \& operator$<$$<$ (\begin{DoxyParamCaption}\item[{std\+::ostream \&}]{os,  }\item[{const \mbox{\hyperlink{structGraphPath}{Graph\+Path}}$<$ T $>$ \&}]{path }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [friend]}}
+
+
+
+Imprime el camino y su costo. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em os} & Flujo de salida. \\
+\hline
+{\em path} & Camino que se desea imprimir. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+El flujo de salida actualizado. 
+\end{DoxyReturn}
+
+
+The documentation for this struct was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+containers/\mbox{\hyperlink{graph_8h}{graph.\+h}}\end{DoxyCompactItemize}

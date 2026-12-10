@@ -1,0 +1,696 @@
+\doxysection{graph.\+h}
+\hypertarget{graph_8h_source}{}\label{graph_8h_source}\index{containers/graph.h@{containers/graph.h}}
+\mbox{\hyperlink{graph_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#ifndef\ \_\_GRAPH\_H\_\_}}
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#define\ \_\_GRAPH\_H\_\_}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#include\ <algorithm>}}
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#include\ <cmath>}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ <cstddef>}}
+\DoxyCodeLine{00016\ \textcolor{preprocessor}{\#include\ <fstream>}}
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ <functional>}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ <iomanip>}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <limits>}}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ <map>}}
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ <mutex>}}
+\DoxyCodeLine{00023\ \textcolor{preprocessor}{\#include\ <queue>}}
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#include\ <stdexcept>}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#include\ <type\_traits>}}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ <utility>}}
+\DoxyCodeLine{00028\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00029\ }
+\DoxyCodeLine{00030\ \textcolor{preprocessor}{\#include\ "{}../types.h"{}}}
+\DoxyCodeLine{00031\ \textcolor{preprocessor}{\#include\ "{}GeneralContainer.h"{}}}
+\DoxyCodeLine{00032\ \textcolor{preprocessor}{\#include\ "{}GeneralIterator.h"{}}}
+\DoxyCodeLine{00033\ \textcolor{preprocessor}{\#include\ "{}GeneralNode.h"{}}}
+\DoxyCodeLine{00034\ \textcolor{preprocessor}{\#include\ "{}mixins.h"{}}}
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00043\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>}
+\DoxyCodeLine{00044\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structGraphEdge}{GraphEdge}}\ \{}
+\DoxyCodeLine{00045\ \ \ \ \ T\ \ \mbox{\hyperlink{structGraphEdge_a8420c7e97459add571f7b87e41b18b5a}{from}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00046\ \ \ \ \ T\ \ \mbox{\hyperlink{structGraphEdge_a74af516f49e828630053588c5154152a}{to}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00047\ \ \ \ \ TD\ \mbox{\hyperlink{structGraphEdge_a24fd7c8210532654fe4ac8efd77606b1}{weight}}\ \ \ =\ 1.0;\ \ \ \ \ \ }
+\DoxyCodeLine{00048\ \ \ \ \ TB\ \mbox{\hyperlink{structGraphEdge_aaaa74225206b790a8c64e486de965f66}{directed}}\ =\ \textcolor{keyword}{false};\ \ \ \ }
+\DoxyCodeLine{00049\ \};}
+\DoxyCodeLine{00050\ }
+\DoxyCodeLine{00056\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T>}
+\DoxyCodeLine{00057\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structGraphPath}{GraphPath}}\ \{}
+\DoxyCodeLine{00058\ \ \ \ \ TB\ \mbox{\hyperlink{structGraphPath_a0c88b204e2bf8ceecc9313f974cf0917}{found}}\ =\ \textcolor{keyword}{false};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00059\ \ \ \ \ TD\ \mbox{\hyperlink{structGraphPath_aaf1236e4a87e6d48d5db936d37411fb1}{cost}}\ \ =\ std::numeric\_limits<TD>::infinity();\ }
+\DoxyCodeLine{00060\ \ \ \ \ std::vector<T>\ \mbox{\hyperlink{structGraphPath_a736a5c475dbad7b3dfd764c8a0c06ed2}{vertices}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00068\ \ \ \ \ \textcolor{keyword}{friend}\ std::ostream\&\ \mbox{\hyperlink{structGraphPath_a653f090d183104f20cffb3cc6318ec95}{operator<<}}(std::ostream\&\ os,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{structGraphPath}{GraphPath}}\&\ path)\ \{}
+\DoxyCodeLine{00069\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!path.\mbox{\hyperlink{structGraphPath_a0c88b204e2bf8ceecc9313f974cf0917}{found}})\ \textcolor{keywordflow}{return}\ os\ <<\ \textcolor{stringliteral}{"{}[sin\ camino]"{}};}
+\DoxyCodeLine{00070\ \ \ \ \ \ \ \ \ os\ <<\ \textcolor{stringliteral}{"{}["{}};}
+\DoxyCodeLine{00071\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (TS\ i\ =\ 0;\ i\ <\ path.\mbox{\hyperlink{structGraphPath_a736a5c475dbad7b3dfd764c8a0c06ed2}{vertices}}.size();\ ++i)\ \{}
+\DoxyCodeLine{00072\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (i)\ os\ <<\ \textcolor{stringliteral}{"{}\ -\/>\ "{}};}
+\DoxyCodeLine{00073\ \ \ \ \ \ \ \ \ \ \ \ \ os\ <<\ path.\mbox{\hyperlink{structGraphPath_a736a5c475dbad7b3dfd764c8a0c06ed2}{vertices}}[i];}
+\DoxyCodeLine{00074\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00075\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ os\ <<\ \textcolor{stringliteral}{"{}]\ costo\ "{}}\ <<\ path.\mbox{\hyperlink{structGraphPath_aaf1236e4a87e6d48d5db936d37411fb1}{cost}};}
+\DoxyCodeLine{00076\ \ \ \ \ \}}
+\DoxyCodeLine{00077\ \};}
+\DoxyCodeLine{00078\ }
+\DoxyCodeLine{00092\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ \_Ref>}
+\DoxyCodeLine{00093\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classGraphVertexNode}{GraphVertexNode}}\ :\ \textcolor{keyword}{public}\ GeneralNode<T,\ \_Ref>\ \{}
+\DoxyCodeLine{00094\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00095\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classGraphVertexNode_aa04e689462bf9ab59cca20d61d578875}{MySelf}}\ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{classGraphVertexNode}{GraphVertexNode<T,\ \_Ref>}};\ }
+\DoxyCodeLine{00096\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classGraphVertexNode_a106f37a62ded85a8b355d681675d55c4}{Parent}}\ \ \ \ \ \ \ \ =\ GeneralNode<T,\ \_Ref>;\ \ \ \ \ }
+\DoxyCodeLine{00097\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classGraphVertexNode_ad824b79c0b61a90f4eccda4580a03440}{Node}}\ \ \ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{classGraphVertexNode_aa04e689462bf9ab59cca20d61d578875}{MySelf}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00098\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classGraphVertexNode_a82beae8225c673658abb7c022f8f540e}{NodePtr}}\ \ \ \ \ \ \ =\ \mbox{\hyperlink{classGraphVertexNode_ad824b79c0b61a90f4eccda4580a03440}{Node}}*;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00099\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classGraphVertexNode_afeeeebaac18bce1f711a2b99c07439d9}{value\_type}}\ \ \ \ =\ T;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00100\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classGraphVertexNode_a44f531a2cf65c378dd0192ab9e598fc7}{Ref}}\ \ \ \ \ \ \ \ \ \ \ =\ \_Ref;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00101\ }
+\DoxyCodeLine{00105\ \ \ \ \ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structGraphVertexNode_1_1Adjacency}{Adjacency}}\ \{}
+\DoxyCodeLine{00106\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classGraphVertexNode_a82beae8225c673658abb7c022f8f540e}{NodePtr}}\ \mbox{\hyperlink{structGraphVertexNode_1_1Adjacency_aadfab31b788c805e0fb0d4aa41e59c08}{target}};\ \ \ \ \ }
+\DoxyCodeLine{00107\ \ \ \ \ \ \ \ \ TD\ \mbox{\hyperlink{structGraphVertexNode_1_1Adjacency_ab075b8778b83d85af6876443f827e242}{weight}};\ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00108\ \ \ \ \ \ \ \ \ TB\ \mbox{\hyperlink{structGraphVertexNode_1_1Adjacency_a550b23a73e3023a7d12c166346e48f85}{directed}};\ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00109\ \ \ \ \ \};}
+\DoxyCodeLine{00110\ }
+\DoxyCodeLine{00111\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classGraphVertexNode_a08bc36b564ed10dd6f738c213024f062}{AdjacencyList}}\ =\ std::vector<Adjacency>;\ }
+\DoxyCodeLine{00112\ }
+\DoxyCodeLine{00113\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00114\ \ \ \ \ TD\ m\_x\ =\ 0.0;\ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00115\ \ \ \ \ TD\ m\_y\ =\ 0.0;\ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00116\ \ \ \ \ TD\ m\_z\ =\ 0.0;\ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00117\ \ \ \ \ \mbox{\hyperlink{classGraphVertexNode_a08bc36b564ed10dd6f738c213024f062}{AdjacencyList}}\ m\_adjacency;\ }
+\DoxyCodeLine{00118\ }
+\DoxyCodeLine{00119\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00123\ \ \ \ \ \mbox{\hyperlink{classGraphVertexNode_af19317b8a0d309743531023db1b51871}{GraphVertexNode}}()\ :\ \mbox{\hyperlink{classGraphVertexNode_a106f37a62ded85a8b355d681675d55c4}{Parent}}(T\{\},\ \mbox{\hyperlink{classGraphVertexNode_a44f531a2cf65c378dd0192ab9e598fc7}{Ref}}\{\})\ \{\}}
+\DoxyCodeLine{00124\ }
+\DoxyCodeLine{00133\ \ \ \ \ \mbox{\hyperlink{classGraphVertexNode_ac891461ae17355279dda77e21990e418}{GraphVertexNode}}(\textcolor{keyword}{const}\ T\&\ value,\ \mbox{\hyperlink{classGraphVertexNode_a44f531a2cf65c378dd0192ab9e598fc7}{Ref}}\ ref,\ TD\ \mbox{\hyperlink{classGraphVertexNode_ae8f8173a34b1f08eb5da752ccab54011}{x}}\ =\ 0.0,}
+\DoxyCodeLine{00134\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ TD\ \mbox{\hyperlink{classGraphVertexNode_a9af46190beb52095f8904cdd943b95ea}{y}}\ =\ 0.0,\ TD\ \mbox{\hyperlink{classGraphVertexNode_ab506eab622ab6293ffc5ab25e4c675ab}{z}}\ =\ 0.0)}
+\DoxyCodeLine{00135\ \ \ \ \ \ \ \ \ :\ \mbox{\hyperlink{classGraphVertexNode_a106f37a62ded85a8b355d681675d55c4}{Parent}}(value,\ ref),\ m\_x(\mbox{\hyperlink{classGraphVertexNode_ae8f8173a34b1f08eb5da752ccab54011}{x}}),\ m\_y(\mbox{\hyperlink{classGraphVertexNode_a9af46190beb52095f8904cdd943b95ea}{y}}),\ m\_z(\mbox{\hyperlink{classGraphVertexNode_ab506eab622ab6293ffc5ab25e4c675ab}{z}})\ \{\}}
+\DoxyCodeLine{00136\ }
+\DoxyCodeLine{00137\ \ \ \ \ TD\ \mbox{\hyperlink{classGraphVertexNode_ae8f8173a34b1f08eb5da752ccab54011}{x}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ m\_x;\ \}\ }
+\DoxyCodeLine{00138\ \ \ \ \ TD\ \mbox{\hyperlink{classGraphVertexNode_a9af46190beb52095f8904cdd943b95ea}{y}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ m\_y;\ \}\ }
+\DoxyCodeLine{00139\ \ \ \ \ TD\ \mbox{\hyperlink{classGraphVertexNode_ab506eab622ab6293ffc5ab25e4c675ab}{z}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ m\_z;\ \}\ }
+\DoxyCodeLine{00140\ }
+\DoxyCodeLine{00147\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classGraphVertexNode_a8a442f23a7fb11b5272dfff1908fd825}{setPosition}}(TD\ \mbox{\hyperlink{classGraphVertexNode_ae8f8173a34b1f08eb5da752ccab54011}{x}},\ TD\ \mbox{\hyperlink{classGraphVertexNode_a9af46190beb52095f8904cdd943b95ea}{y}},\ TD\ \mbox{\hyperlink{classGraphVertexNode_ab506eab622ab6293ffc5ab25e4c675ab}{z}})\ \{}
+\DoxyCodeLine{00148\ \ \ \ \ \ \ \ \ m\_x\ =\ \mbox{\hyperlink{classGraphVertexNode_ae8f8173a34b1f08eb5da752ccab54011}{x}};}
+\DoxyCodeLine{00149\ \ \ \ \ \ \ \ \ m\_y\ =\ \mbox{\hyperlink{classGraphVertexNode_a9af46190beb52095f8904cdd943b95ea}{y}};}
+\DoxyCodeLine{00150\ \ \ \ \ \ \ \ \ m\_z\ =\ \mbox{\hyperlink{classGraphVertexNode_ab506eab622ab6293ffc5ab25e4c675ab}{z}};}
+\DoxyCodeLine{00151\ \ \ \ \ \}}
+\DoxyCodeLine{00152\ }
+\DoxyCodeLine{00163\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classGraphVertexNode_aecf94404dca9b195e3dd9498b4aac575}{setArc}}(\mbox{\hyperlink{classGraphVertexNode_a82beae8225c673658abb7c022f8f540e}{NodePtr}}\ target,\ TD\ weight,\ TB\ directed)\ \{}
+\DoxyCodeLine{00164\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\&\ arc\ :\ m\_adjacency)\ \{}
+\DoxyCodeLine{00165\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (arc.target\ ==\ target)\ \{}
+\DoxyCodeLine{00166\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ arc.weight\ \ \ =\ weight;}
+\DoxyCodeLine{00167\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ arc.directed\ =\ directed;}
+\DoxyCodeLine{00168\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00169\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00171\ \ \ \ \ \ \ \ \ m\_adjacency.push\_back(\{target,\ weight,\ directed\});}
+\DoxyCodeLine{00172\ \ \ \ \ \}}
+\DoxyCodeLine{00173\ }
+\DoxyCodeLine{00179\ \ \ \ \ TB\ \mbox{\hyperlink{classGraphVertexNode_a3dc4da154d9e88149742eef73477dd12}{removeArc}}(\mbox{\hyperlink{classGraphVertexNode_a82beae8225c673658abb7c022f8f540e}{NodePtr}}\ target)\ \{}
+\DoxyCodeLine{00180\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ oldSize\ =\ m\_adjacency.size();}
+\DoxyCodeLine{00181\ \ \ \ \ \ \ \ \ m\_adjacency.erase(}
+\DoxyCodeLine{00182\ \ \ \ \ \ \ \ \ \ \ \ \ std::remove\_if(m\_adjacency.begin(),\ m\_adjacency.end(),}
+\DoxyCodeLine{00183\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ [target](\textcolor{keyword}{const}\ \mbox{\hyperlink{structGraphVertexNode_1_1Adjacency}{Adjacency}}\&\ arc)\ \{\ return\ arc.target\ ==\ target;\ \}),}
+\DoxyCodeLine{00184\ \ \ \ \ \ \ \ \ \ \ \ \ m\_adjacency.end());}
+\DoxyCodeLine{00185\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ m\_adjacency.size()\ !=\ oldSize;}
+\DoxyCodeLine{00186\ \ \ \ \ \}}
+\DoxyCodeLine{00187\ }
+\DoxyCodeLine{00193\ \ \ \ \ TB\ \mbox{\hyperlink{classGraphVertexNode_a40bef069e1e2937f76113577a96a8d3e}{hasArc}}(\mbox{\hyperlink{classGraphVertexNode_a82beae8225c673658abb7c022f8f540e}{NodePtr}}\ target)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00194\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::any\_of(m\_adjacency.begin(),\ m\_adjacency.end(),}
+\DoxyCodeLine{00195\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ [target](\textcolor{keyword}{const}\ \mbox{\hyperlink{structGraphVertexNode_1_1Adjacency}{Adjacency}}\&\ arc)\ \{\ return\ arc.target\ ==\ target;\ \});}
+\DoxyCodeLine{00196\ \ \ \ \ \}}
+\DoxyCodeLine{00197\ }
+\DoxyCodeLine{00202\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classGraphVertexNode_a08bc36b564ed10dd6f738c213024f062}{AdjacencyList}}\&\ \mbox{\hyperlink{classGraphVertexNode_aeaadb3cd20a3c1486d7c205b59218839}{adjacency}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ m\_adjacency;\ \}}
+\DoxyCodeLine{00203\ \};}
+\DoxyCodeLine{00204\ }
+\DoxyCodeLine{00215\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ \_Ref>}
+\DoxyCodeLine{00216\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classGraphForwardIterator}{GraphForwardIterator}}\ \{}
+\DoxyCodeLine{00217\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00218\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classGraphForwardIterator_af4edf700c14bbcae2d8f6bfbb32fafe7}{Node}}\ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{classGraphVertexNode}{GraphVertexNode<T,\ \_Ref>}};\ }
+\DoxyCodeLine{00219\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classGraphForwardIterator_a0c27d163a96a6f5dd7326bf17871b3ac}{iterator\_category}}\ =\ std::forward\_iterator\_tag;\ }
+\DoxyCodeLine{00220\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classGraphForwardIterator_a8b957c3a50279f88af0d78a59be1cbb2}{difference\_type}}\ \ \ =\ TP;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00221\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classGraphForwardIterator_a2308c032ef417b3feec5273e2d41812f}{value\_type}}\ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{classGraphForwardIterator_af4edf700c14bbcae2d8f6bfbb32fafe7}{Node}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00222\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classGraphForwardIterator_a91fb2c858ca0ad95117f4dfed90b82cc}{pointer}}\ \ \ \ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{classGraphForwardIterator_af4edf700c14bbcae2d8f6bfbb32fafe7}{Node}}*;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00223\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classGraphForwardIterator_ae1d2978a5bb2fa775ba007e8db9cb296}{reference}}\ \ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{classGraphForwardIterator_af4edf700c14bbcae2d8f6bfbb32fafe7}{Node}}\&;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00224\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classGraphForwardIterator_a5aaf253ef05ce9dd02165dfd538fe75e}{InnerIterator}}\ \ \ \ \ =\ \textcolor{keyword}{typename}\ std::vector<Node*>::const\_iterator;\ }
+\DoxyCodeLine{00225\ }
+\DoxyCodeLine{00226\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00227\ \ \ \ \ \mbox{\hyperlink{classGraphForwardIterator_a5aaf253ef05ce9dd02165dfd538fe75e}{InnerIterator}}\ m\_it;\ }
+\DoxyCodeLine{00228\ }
+\DoxyCodeLine{00229\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00233\ \ \ \ \ \mbox{\hyperlink{classGraphForwardIterator_a9a487398ce41bf48946c8378feb6158d}{GraphForwardIterator}}()\ =\ \textcolor{keywordflow}{default};}
+\DoxyCodeLine{00234\ }
+\DoxyCodeLine{00239\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classGraphForwardIterator_a680d3cc0406d418ae0c1f41828766671}{GraphForwardIterator}}(\mbox{\hyperlink{classGraphForwardIterator_a5aaf253ef05ce9dd02165dfd538fe75e}{InnerIterator}}\ it)\ :\ m\_it(it)\ \{\}}
+\DoxyCodeLine{00240\ }
+\DoxyCodeLine{00241\ \ \ \ \ \mbox{\hyperlink{classGraphForwardIterator_ae1d2978a5bb2fa775ba007e8db9cb296}{reference}}\ \mbox{\hyperlink{classGraphForwardIterator_a5ea6b7f69d3f2d7dd9e090b0f4c57383}{operator*}}()\textcolor{keyword}{\ \ const\ }\{\ \textcolor{keywordflow}{return}\ **m\_it;\ \}\ \ \ }
+\DoxyCodeLine{00242\ \ \ \ \ \mbox{\hyperlink{classGraphForwardIterator_a91fb2c858ca0ad95117f4dfed90b82cc}{pointer}}\ \ \ \mbox{\hyperlink{classGraphForwardIterator_a94869626049a4b0057a65790c0be9bc5}{operator-\/>}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ *m\_it;\ \}\ \ \ \ }
+\DoxyCodeLine{00243\ }
+\DoxyCodeLine{00248\ \ \ \ \ \mbox{\hyperlink{classGraphForwardIterator}{GraphForwardIterator}}\&\ \mbox{\hyperlink{classGraphForwardIterator_a23785cf25b39b128b6468febc29eddfa}{operator++}}()\ \{}
+\DoxyCodeLine{00249\ \ \ \ \ \ \ \ \ ++m\_it;}
+\DoxyCodeLine{00250\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00251\ \ \ \ \ \}}
+\DoxyCodeLine{00252\ }
+\DoxyCodeLine{00257\ \ \ \ \ \mbox{\hyperlink{classGraphForwardIterator}{GraphForwardIterator}}\ \mbox{\hyperlink{classGraphForwardIterator_a5092dfc46a3ee584244d56b8542fda29}{operator++}}(\textcolor{keywordtype}{int})\ \{}
+\DoxyCodeLine{00258\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ copy\ =\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00259\ \ \ \ \ \ \ \ \ ++(*this);}
+\DoxyCodeLine{00260\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ copy;}
+\DoxyCodeLine{00261\ \ \ \ \ \}}
+\DoxyCodeLine{00262\ }
+\DoxyCodeLine{00269\ \ \ \ \ \textcolor{keyword}{friend}\ TB\ \mbox{\hyperlink{classGraphForwardIterator_acf3e55ef8fa9bf2aee694f29ff1da8b2}{operator==}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classGraphForwardIterator}{GraphForwardIterator}}\&\ a,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classGraphForwardIterator}{GraphForwardIterator}}\&\ b)\ \{}
+\DoxyCodeLine{00270\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ a.m\_it\ ==\ b.m\_it;}
+\DoxyCodeLine{00271\ \ \ \ \ \}}
+\DoxyCodeLine{00272\ }
+\DoxyCodeLine{00279\ \ \ \ \ \textcolor{keyword}{friend}\ TB\ \mbox{\hyperlink{classGraphForwardIterator_ac8a5390bee8a6a0c5f5fa27377b9b2d4}{operator!=}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classGraphForwardIterator}{GraphForwardIterator}}\&\ a,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classGraphForwardIterator}{GraphForwardIterator}}\&\ b)\ \{}
+\DoxyCodeLine{00280\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ !(a\ ==\ b);}
+\DoxyCodeLine{00281\ \ \ \ \ \}}
+\DoxyCodeLine{00282\ \};}
+\DoxyCodeLine{00283\ }
+\DoxyCodeLine{00289\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ \_Ref>}
+\DoxyCodeLine{00290\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structGraphTraits}{GraphTraits}}\ \{}
+\DoxyCodeLine{00291\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{structGraphTraits_add366b52f3386eca70d340ff6854d0a0}{Node}}\ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{classGraphVertexNode}{GraphVertexNode<T,\ \_Ref>}};\ \ \ \ \ \ }
+\DoxyCodeLine{00292\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{structGraphTraits_ad3f53ecc381e8d20e960fb5924d03416}{ForwardIterator}}\ \ \ =\ \mbox{\hyperlink{classGraphForwardIterator}{GraphForwardIterator<T,\ \_Ref>}};\ }
+\DoxyCodeLine{00293\ \};}
+\DoxyCodeLine{00294\ }
+\DoxyCodeLine{00300\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ \_Ref>}
+\DoxyCodeLine{00301\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structGraphAscTraits}{GraphAscTraits}}\ :\ \textcolor{keyword}{public}\ AscendingTraits<T,\ \_Ref>,\ \textcolor{keyword}{public}\ \mbox{\hyperlink{structGraphTraits}{GraphTraits}}<T,\ \_Ref>\ \{\};}
+\DoxyCodeLine{00302\ }
+\DoxyCodeLine{00308\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ \_Ref>}
+\DoxyCodeLine{00309\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structGraphDescTraits}{GraphDescTraits}}\ :\ \textcolor{keyword}{public}\ DescendingTraits<T,\ \_Ref>,\ \textcolor{keyword}{public}\ \mbox{\hyperlink{structGraphTraits}{GraphTraits}}<T,\ \_Ref>\ \{\};}
+\DoxyCodeLine{00310\ }
+\DoxyCodeLine{00311\ \textcolor{comment}{//\ Declaración\ adelantada\ de\ la\ implementación\ base\ del\ grafo.}}
+\DoxyCodeLine{00312\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ Traits,\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}>\ \textcolor{keyword}{typename}...\ Mixins>}
+\DoxyCodeLine{00313\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classBaseGraph}{BaseGraph}};}
+\DoxyCodeLine{00314\ }
+\DoxyCodeLine{00319\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ Traits>}
+\DoxyCodeLine{00320\ \textcolor{keyword}{using\ }\mbox{\hyperlink{graph_8h_ac2c81420b4fb92b69f04011ea61ca7a4}{Graph}}\ =\ \mbox{\hyperlink{classBaseGraph}{BaseGraph<Traits,\ Callable,\ Applicable,\ Searchable,\ Printable,\ Readable>}};}
+\DoxyCodeLine{00321\ }
+\DoxyCodeLine{00338\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ Traits,\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}>\ \textcolor{keyword}{typename}...\ Mixins>}
+\DoxyCodeLine{00339\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classBaseGraph}{BaseGraph}}\ :\ \textcolor{keyword}{public}\ GeneralContainer<Traits,\ Mixins...>\ \{}
+\DoxyCodeLine{00340\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00341\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBaseGraph}{MySelf}}\ \ \ \ \ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{classBaseGraph_a74526c6cf0cb8078a299a59e3fc78536}{BaseGraph}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00342\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBaseGraph_a831a63e7ce94eba9b7dc0d9ef8cb4614}{Parent}}\ \ \ \ \ \ \ \ \ \ \ \ =\ GeneralContainer<Traits,\ Mixins...>;\ }
+\DoxyCodeLine{00343\ \ \ \ \ \textcolor{keyword}{using\ }typename\ Parent::value\_type;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00344\ \ \ \ \ \textcolor{keyword}{using\ }typename\ Parent::Ref;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00345\ \ \ \ \ \textcolor{keyword}{using\ }typename\ Parent::Node;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00346\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBaseGraph_a0b2e8ba7705205ef17de3c1fd5ba8654}{NodePtr}}\ \ \ \ \ \ \ \ \ \ \ =\ Node*;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00347\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBaseGraph_abff019eabbcb768b2291ace0a03b6586}{ForwardIterator}}\ \ \ =\ \textcolor{keyword}{typename}\ Traits::ForwardIterator;\ }
+\DoxyCodeLine{00348\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBaseGraph_a1b8028b99137cbb9a77fa6ce73e4841f}{Compare}}\ \ \ \ \ \ \ \ \ \ \ =\ \textcolor{keyword}{typename}\ Traits::Compare;\ \ \ \ \ \ \ }
+\DoxyCodeLine{00349\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBaseGraph_ae59edeb6d80b2d08163ea190d2da1430}{Edge}}\ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{structGraphEdge}{GraphEdge<value\_type>}};\ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00350\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBaseGraph_af2993cfa89cb3b05a7aa560c0fcfcb52}{EdgeList}}\ \ \ \ \ \ \ \ \ \ =\ std::vector<Edge>;\ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00351\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}}\ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{structGraphPath}{GraphPath<value\_type>}};\ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00352\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBaseGraph_acd0a6c2f79adaee0da9b16c02063b6f5}{VertexMap}}\ \ \ \ \ \ \ \ \ =\ std::map<value\_type,\ NodePtr,\ Compare>;\ }
+\DoxyCodeLine{00353\ }
+\DoxyCodeLine{00354\ \textcolor{keyword}{protected}:}
+\DoxyCodeLine{00355\ \ \ \ \ \textcolor{keyword}{using\ }Parent::m\_mutex;}
+\DoxyCodeLine{00356\ }
+\DoxyCodeLine{00357\ \ \ \ \ \mbox{\hyperlink{classBaseGraph_a1b8028b99137cbb9a77fa6ce73e4841f}{Compare}}\ \ \ \mbox{\hyperlink{classBaseGraph_a6d98cfe0b99471c53b262a8a8616eb0f}{m\_comp}};\ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00358\ \ \ \ \ \mbox{\hyperlink{classBaseGraph_acd0a6c2f79adaee0da9b16c02063b6f5}{VertexMap}}\ \mbox{\hyperlink{classBaseGraph_ac832da7165a12d3cd626d2c2209062e0}{m\_vertices}};\ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00359\ \ \ \ \ std::vector<NodePtr>\ \mbox{\hyperlink{classBaseGraph_af7783400572ddf35f079c7b13caeaf59}{m\_order}};\ \ }
+\DoxyCodeLine{00360\ }
+\DoxyCodeLine{00367\ \ \ \ \ TB\ \mbox{\hyperlink{classBaseGraph_a8f1c5b6c3f2b9f472417c8bc7b5e73a3}{sameValue}}(\textcolor{keyword}{const}\ value\_type\&\ a,\ \textcolor{keyword}{const}\ value\_type\&\ b)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00368\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ !\mbox{\hyperlink{classBaseGraph_a6d98cfe0b99471c53b262a8a8616eb0f}{m\_comp}}(a,\ b)\ \&\&\ !\mbox{\hyperlink{classBaseGraph_a6d98cfe0b99471c53b262a8a8616eb0f}{m\_comp}}(b,\ a);}
+\DoxyCodeLine{00369\ \ \ \ \ \}}
+\DoxyCodeLine{00370\ }
+\DoxyCodeLine{00377\ \ \ \ \ \mbox{\hyperlink{classBaseGraph_a0b2e8ba7705205ef17de3c1fd5ba8654}{NodePtr}}\ \mbox{\hyperlink{classBaseGraph_a81321181778dec5ab4e92bd6426f0b92}{findVertexUnlocked}}(\textcolor{keyword}{const}\ value\_type\&\ value)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00378\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ \mbox{\hyperlink{classBaseGraph_ac832da7165a12d3cd626d2c2209062e0}{m\_vertices}}.find(value);}
+\DoxyCodeLine{00379\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ it\ ==\ \mbox{\hyperlink{classBaseGraph_ac832da7165a12d3cd626d2c2209062e0}{m\_vertices}}.end()\ ?\ nullptr\ :\ it-\/>second;}
+\DoxyCodeLine{00380\ \ \ \ \ \}}
+\DoxyCodeLine{00381\ }
+\DoxyCodeLine{00396\ \ \ \ \ \mbox{\hyperlink{classBaseGraph_a0b2e8ba7705205ef17de3c1fd5ba8654}{NodePtr}}\ \mbox{\hyperlink{classBaseGraph_a3d3da58e42fcab0c037041fa44890adf}{addVertexUnlocked}}(\textcolor{keyword}{const}\ value\_type\&\ value,\ Ref\ ref,}
+\DoxyCodeLine{00397\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ TD\ x\ =\ 0.0,\ TD\ y\ =\ 0.0,\ TD\ z\ =\ 0.0)\ \{}
+\DoxyCodeLine{00398\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ \mbox{\hyperlink{classBaseGraph_ac832da7165a12d3cd626d2c2209062e0}{m\_vertices}}.find(value);}
+\DoxyCodeLine{00399\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (it\ !=\ \mbox{\hyperlink{classBaseGraph_ac832da7165a12d3cd626d2c2209062e0}{m\_vertices}}.end())\ \{}
+\DoxyCodeLine{00400\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Si\ ya\ existe\ se\ actualiza\ su\ contenido;\ no\ se\ duplica\ el\ vértice.}}
+\DoxyCodeLine{00401\ \ \ \ \ \ \ \ \ \ \ \ \ it-\/>second-\/>value()\ =\ value;}
+\DoxyCodeLine{00402\ \ \ \ \ \ \ \ \ \ \ \ \ it-\/>second-\/>ref()\ \ \ =\ ref;}
+\DoxyCodeLine{00403\ \ \ \ \ \ \ \ \ \ \ \ \ it-\/>second-\/>setPosition(x,\ y,\ z);}
+\DoxyCodeLine{00404\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ it-\/>second;}
+\DoxyCodeLine{00405\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00406\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ node\ =\ \textcolor{keyword}{new}\ Node(value,\ ref,\ x,\ y,\ z);}
+\DoxyCodeLine{00407\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBaseGraph_ac832da7165a12d3cd626d2c2209062e0}{m\_vertices}}.emplace(value,\ node);}
+\DoxyCodeLine{00408\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBaseGraph_af7783400572ddf35f079c7b13caeaf59}{m\_order}}.push\_back(node);}
+\DoxyCodeLine{00409\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ node;}
+\DoxyCodeLine{00410\ \ \ \ \ \}}
+\DoxyCodeLine{00411\ }
+\DoxyCodeLine{00420\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseGraph_a331bc1fbe18663f4ff768cd0c95e9db8}{addEdgeUnlocked}}(\textcolor{keyword}{const}\ value\_type\&\ from,\ \textcolor{keyword}{const}\ value\_type\&\ to,\ TD\ weight)\ \{}
+\DoxyCodeLine{00421\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ fromNode\ =\ \mbox{\hyperlink{classBaseGraph_a81321181778dec5ab4e92bd6426f0b92}{findVertexUnlocked}}(from);}
+\DoxyCodeLine{00422\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ toNode\ \ \ =\ \mbox{\hyperlink{classBaseGraph_a81321181778dec5ab4e92bd6426f0b92}{findVertexUnlocked}}(to);}
+\DoxyCodeLine{00423\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!fromNode\ ||\ !toNode)}
+\DoxyCodeLine{00424\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{throw}\ std::runtime\_error(\textcolor{stringliteral}{"{}Graph::addEdge():\ vertice\ no\ encontrado"{}});}
+\DoxyCodeLine{00425\ \ \ \ \ \ \ \ \ fromNode-\/>setArc(toNode,\ weight,\ \textcolor{keyword}{false});}
+\DoxyCodeLine{00426\ \ \ \ \ \ \ \ \ toNode-\/>setArc(fromNode,\ weight,\ \textcolor{keyword}{false});}
+\DoxyCodeLine{00427\ \ \ \ \ \}}
+\DoxyCodeLine{00428\ }
+\DoxyCodeLine{00437\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseGraph_a088d82631415e2ece1c50735d13032dc}{addDirectedEdgeUnlocked}}(\textcolor{keyword}{const}\ value\_type\&\ from,\ \textcolor{keyword}{const}\ value\_type\&\ to,\ TD\ weight)\ \{}
+\DoxyCodeLine{00438\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ fromNode\ =\ \mbox{\hyperlink{classBaseGraph_a81321181778dec5ab4e92bd6426f0b92}{findVertexUnlocked}}(from);}
+\DoxyCodeLine{00439\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ toNode\ \ \ =\ \mbox{\hyperlink{classBaseGraph_a81321181778dec5ab4e92bd6426f0b92}{findVertexUnlocked}}(to);}
+\DoxyCodeLine{00440\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!fromNode\ ||\ !toNode)}
+\DoxyCodeLine{00441\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{throw}\ std::runtime\_error(\textcolor{stringliteral}{"{}Graph::addDirectedEdge():\ vertice\ no\ encontrado"{}});}
+\DoxyCodeLine{00442\ \ \ \ \ \ \ \ \ fromNode-\/>setArc(toNode,\ weight,\ \textcolor{keyword}{true});}
+\DoxyCodeLine{00443\ \ \ \ \ \}}
+\DoxyCodeLine{00444\ }
+\DoxyCodeLine{00454\ \ \ \ \ \mbox{\hyperlink{classBaseGraph_af2993cfa89cb3b05a7aa560c0fcfcb52}{EdgeList}}\ \mbox{\hyperlink{classBaseGraph_a3688b48b806a50e3e14df2f4283c65c8}{edgesUnlocked}}()\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00455\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBaseGraph_af2993cfa89cb3b05a7aa560c0fcfcb52}{EdgeList}}\ result;}
+\DoxyCodeLine{00456\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ node\ :\ \mbox{\hyperlink{classBaseGraph_af7783400572ddf35f079c7b13caeaf59}{m\_order}})\ \{}
+\DoxyCodeLine{00457\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ value\_type\ from\ =\ node-\/>getValue();}
+\DoxyCodeLine{00458\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ arc\ :\ node-\/>adjacency())\ \{}
+\DoxyCodeLine{00459\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ value\_type\ to\ =\ arc.target-\/>getValue();}
+\DoxyCodeLine{00460\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (arc.directed)\ \{}
+\DoxyCodeLine{00461\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ result.push\_back(\{from,\ to,\ arc.weight,\ \textcolor{keyword}{true}\});}
+\DoxyCodeLine{00462\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00463\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Las\ aristas\ no\ dirigidas\ se\ guardan\ en\ ambos\ sentidos:}}
+\DoxyCodeLine{00464\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ se\ reportan\ una\ sola\ vez.}}
+\DoxyCodeLine{00465\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\mbox{\hyperlink{classBaseGraph_a8f1c5b6c3f2b9f472417c8bc7b5e73a3}{sameValue}}(from,\ to)\ ||\ \mbox{\hyperlink{classBaseGraph_a6d98cfe0b99471c53b262a8a8616eb0f}{m\_comp}}(from,\ to))}
+\DoxyCodeLine{00466\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ result.push\_back(\{from,\ to,\ arc.weight,\ \textcolor{keyword}{false}\});}
+\DoxyCodeLine{00467\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00468\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00469\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00470\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ result;}
+\DoxyCodeLine{00471\ \ \ \ \ \}}
+\DoxyCodeLine{00472\ }
+\DoxyCodeLine{00477\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseGraph_adb158b1391dd15d78edae831000a142e}{clearUnlocked}}()\ \{}
+\DoxyCodeLine{00478\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ node\ :\ m\_order)\ \textcolor{keyword}{delete}\ node;}
+\DoxyCodeLine{00479\ \ \ \ \ \ \ \ \ m\_order.clear();}
+\DoxyCodeLine{00480\ \ \ \ \ \ \ \ \ m\_vertices.clear();}
+\DoxyCodeLine{00481\ \ \ \ \ \}}
+\DoxyCodeLine{00482\ }
+\DoxyCodeLine{00488\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseGraph_a08df1c1e28e137ca2e8fcb9f08cec1b8}{cloneFromUnlocked}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classBaseGraph}{MySelf}}\&\ other)\ \{}
+\DoxyCodeLine{00489\ \ \ \ \ \ \ \ \ std::map<NodePtr,\ NodePtr>\ cloned;}
+\DoxyCodeLine{00490\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ source\ :\ other.\mbox{\hyperlink{classBaseGraph_af7783400572ddf35f079c7b13caeaf59}{m\_order}})\ \{}
+\DoxyCodeLine{00491\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ copy\ =\ \textcolor{keyword}{new}\ Node(source-\/>getValue(),\ source-\/>getRef(),}
+\DoxyCodeLine{00492\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ source-\/>x(),\ source-\/>y(),\ source-\/>z());}
+\DoxyCodeLine{00493\ \ \ \ \ \ \ \ \ \ \ \ \ m\_vertices.emplace(copy-\/>getValue(),\ copy);}
+\DoxyCodeLine{00494\ \ \ \ \ \ \ \ \ \ \ \ \ m\_order.push\_back(copy);}
+\DoxyCodeLine{00495\ \ \ \ \ \ \ \ \ \ \ \ \ cloned[source]\ =\ copy;}
+\DoxyCodeLine{00496\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00497\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ source\ :\ other.\mbox{\hyperlink{classBaseGraph_af7783400572ddf35f079c7b13caeaf59}{m\_order}})\ \{}
+\DoxyCodeLine{00498\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ copy\ =\ cloned[source];}
+\DoxyCodeLine{00499\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ arc\ :\ source-\/>adjacency())\ \{}
+\DoxyCodeLine{00500\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ target\ =\ cloned.find(arc.target);}
+\DoxyCodeLine{00501\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (target\ !=\ cloned.end())}
+\DoxyCodeLine{00502\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ copy-\/>setArc(target-\/>second,\ arc.weight,\ arc.directed);}
+\DoxyCodeLine{00503\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00504\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00505\ \ \ \ \ \}}
+\DoxyCodeLine{00506\ }
+\DoxyCodeLine{00511\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseGraph_a9070fd2f069a23fad0ece992fdba2745}{rebuildIndexUnlocked}}()\ \{}
+\DoxyCodeLine{00512\ \ \ \ \ \ \ \ \ m\_vertices.clear();}
+\DoxyCodeLine{00513\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ node\ :\ m\_order)}
+\DoxyCodeLine{00514\ \ \ \ \ \ \ \ \ \ \ \ \ m\_vertices.emplace(node-\/>getValue(),\ node);}
+\DoxyCodeLine{00515\ \ \ \ \ \}}
+\DoxyCodeLine{00516\ }
+\DoxyCodeLine{00517\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00521\ \ \ \ \ \mbox{\hyperlink{classBaseGraph_a74526c6cf0cb8078a299a59e3fc78536}{BaseGraph}}()\ :\ m\_comp(),\ m\_vertices(m\_comp),\ m\_order()\ \{\}}
+\DoxyCodeLine{00522\ }
+\DoxyCodeLine{00527\ \ \ \ \ \mbox{\hyperlink{classBaseGraph_a04f7106e9570c9301862eb328efc9b33}{BaseGraph}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classBaseGraph}{BaseGraph}}\&\ another)}
+\DoxyCodeLine{00528\ \ \ \ \ \ \ \ \ :\ ContainerCore<Traits>(),\ \mbox{\hyperlink{classBaseGraph_a831a63e7ce94eba9b7dc0d9ef8cb4614}{Parent}}(),\ m\_comp(another.m\_comp),}
+\DoxyCodeLine{00529\ \ \ \ \ \ \ \ \ \ \ m\_vertices(another.m\_comp),\ m\_order()\ \{}
+\DoxyCodeLine{00530\ \ \ \ \ \ \ \ \ std::scoped\_lock\ lock(this-\/>m\_mutex,\ another.m\_mutex);}
+\DoxyCodeLine{00531\ \ \ \ \ \ \ \ \ cloneFromUnlocked(another);}
+\DoxyCodeLine{00532\ \ \ \ \ \}}
+\DoxyCodeLine{00533\ }
+\DoxyCodeLine{00541\ \ \ \ \ \mbox{\hyperlink{classBaseGraph_ad5f4d790ec2d2d9c27713fc340ff43be}{BaseGraph}}(\mbox{\hyperlink{classBaseGraph}{BaseGraph}}\&\&\ another)\ noexcept}
+\DoxyCodeLine{00542\ \ \ \ \ \ \ \ \ :\ ContainerCore<Traits>(),\ \mbox{\hyperlink{classBaseGraph_a831a63e7ce94eba9b7dc0d9ef8cb4614}{Parent}}(),\ m\_comp(another.m\_comp),}
+\DoxyCodeLine{00543\ \ \ \ \ \ \ \ \ \ \ m\_vertices(another.m\_comp),\ m\_order()\ \{}
+\DoxyCodeLine{00544\ \ \ \ \ \ \ \ \ std::scoped\_lock\ lock(this-\/>m\_mutex,\ another.m\_mutex);}
+\DoxyCodeLine{00545\ \ \ \ \ \ \ \ \ m\_vertices\ =\ std::move(another.m\_vertices);}
+\DoxyCodeLine{00546\ \ \ \ \ \ \ \ \ m\_order\ \ \ \ =\ std::move(another.m\_order);}
+\DoxyCodeLine{00547\ \ \ \ \ \ \ \ \ another.m\_vertices.clear();}
+\DoxyCodeLine{00548\ \ \ \ \ \ \ \ \ another.m\_order.clear();}
+\DoxyCodeLine{00549\ \ \ \ \ \}}
+\DoxyCodeLine{00550\ }
+\DoxyCodeLine{00556\ \ \ \ \ \mbox{\hyperlink{classBaseGraph}{BaseGraph}}\&\ \mbox{\hyperlink{classBaseGraph_af4b774018dc91f940e3188eec547187e}{operator=}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classBaseGraph}{BaseGraph}}\&\ another)\ \{}
+\DoxyCodeLine{00557\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\textcolor{keyword}{this}\ ==\ \&another)\ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00558\ \ \ \ \ \ \ \ \ std::scoped\_lock\ lock(this-\/>m\_mutex,\ another.m\_mutex);}
+\DoxyCodeLine{00559\ \ \ \ \ \ \ \ \ clearUnlocked();}
+\DoxyCodeLine{00560\ \ \ \ \ \ \ \ \ m\_comp\ \ \ \ \ =\ another.\mbox{\hyperlink{classBaseGraph_a6d98cfe0b99471c53b262a8a8616eb0f}{m\_comp}};}
+\DoxyCodeLine{00561\ \ \ \ \ \ \ \ \ m\_vertices\ =\ \mbox{\hyperlink{classBaseGraph_acd0a6c2f79adaee0da9b16c02063b6f5}{VertexMap}}(m\_comp);}
+\DoxyCodeLine{00562\ \ \ \ \ \ \ \ \ cloneFromUnlocked(another);}
+\DoxyCodeLine{00563\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00564\ \ \ \ \ \}}
+\DoxyCodeLine{00565\ }
+\DoxyCodeLine{00571\ \ \ \ \ \mbox{\hyperlink{classBaseGraph}{BaseGraph}}\&\ \mbox{\hyperlink{classBaseGraph_ae57195da2c3c290bcbfe627d89e0e684}{operator=}}(\mbox{\hyperlink{classBaseGraph}{BaseGraph}}\&\&\ another)\ \textcolor{keyword}{noexcept}\ \{}
+\DoxyCodeLine{00572\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (\textcolor{keyword}{this}\ ==\ \&another)\ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00573\ \ \ \ \ \ \ \ \ std::scoped\_lock\ lock(this-\/>m\_mutex,\ another.m\_mutex);}
+\DoxyCodeLine{00574\ \ \ \ \ \ \ \ \ clearUnlocked();}
+\DoxyCodeLine{00575\ \ \ \ \ \ \ \ \ m\_comp\ \ \ \ \ =\ another.m\_comp;}
+\DoxyCodeLine{00576\ \ \ \ \ \ \ \ \ m\_vertices\ =\ std::move(another.m\_vertices);}
+\DoxyCodeLine{00577\ \ \ \ \ \ \ \ \ m\_order\ \ \ \ =\ std::move(another.m\_order);}
+\DoxyCodeLine{00578\ \ \ \ \ \ \ \ \ another.m\_vertices.clear();}
+\DoxyCodeLine{00579\ \ \ \ \ \ \ \ \ another.m\_order.clear();}
+\DoxyCodeLine{00580\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00581\ \ \ \ \ \}}
+\DoxyCodeLine{00582\ }
+\DoxyCodeLine{00586\ \ \ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classBaseGraph_ace808f645b4b3fb7da3f63c33ab476fd}{\string~BaseGraph}}()\ \{\ clear();\ \}}
+\DoxyCodeLine{00587\ }
+\DoxyCodeLine{00591\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseGraph_a870d6b6ab08de8470e11307c8079c2d3}{clear}}()\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00592\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(this-\/>m\_mutex);}
+\DoxyCodeLine{00593\ \ \ \ \ \ \ \ \ clearUnlocked();}
+\DoxyCodeLine{00594\ \ \ \ \ \}}
+\DoxyCodeLine{00595\ }
+\DoxyCodeLine{00604\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseGraph_acf0096710357b6a53aab3c87079bd99e}{push\_back}}(\textcolor{keyword}{const}\ value\_type\&\ value,\ Ref\ ref)\textcolor{keyword}{\ override\ }\{}
+\DoxyCodeLine{00605\ \ \ \ \ \ \ \ \ addVertex(value,\ ref);}
+\DoxyCodeLine{00606\ \ \ \ \ \}}
+\DoxyCodeLine{00607\ }
+\DoxyCodeLine{00619\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseGraph_a72da77de422672005e4173ca86167d90}{addVertex}}(\textcolor{keyword}{const}\ value\_type\&\ value,\ Ref\ ref,}
+\DoxyCodeLine{00620\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ TD\ x\ =\ 0.0,\ TD\ y\ =\ 0.0,\ TD\ z\ =\ 0.0)\ \{}
+\DoxyCodeLine{00621\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(this-\/>m\_mutex);}
+\DoxyCodeLine{00622\ \ \ \ \ \ \ \ \ addVertexUnlocked(value,\ ref,\ x,\ y,\ z);}
+\DoxyCodeLine{00623\ \ \ \ \ \}}
+\DoxyCodeLine{00624\ }
+\DoxyCodeLine{00632\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseGraph_a957d92f0424d09b04e955676f5a93a01}{addEdge}}(\textcolor{keyword}{const}\ value\_type\&\ from,\ \textcolor{keyword}{const}\ value\_type\&\ to,\ TD\ weight\ =\ 1.0)\ \{}
+\DoxyCodeLine{00633\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(this-\/>m\_mutex);}
+\DoxyCodeLine{00634\ \ \ \ \ \ \ \ \ addEdgeUnlocked(from,\ to,\ weight);}
+\DoxyCodeLine{00635\ \ \ \ \ \}}
+\DoxyCodeLine{00636\ }
+\DoxyCodeLine{00644\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseGraph_acbdb2157cf47efa151cf6b23d00a5a5d}{addDirectedEdge}}(\textcolor{keyword}{const}\ value\_type\&\ from,\ \textcolor{keyword}{const}\ value\_type\&\ to,\ TD\ weight\ =\ 1.0)\ \{}
+\DoxyCodeLine{00645\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(this-\/>m\_mutex);}
+\DoxyCodeLine{00646\ \ \ \ \ \ \ \ \ addDirectedEdgeUnlocked(from,\ to,\ weight);}
+\DoxyCodeLine{00647\ \ \ \ \ \}}
+\DoxyCodeLine{00648\ }
+\DoxyCodeLine{00658\ \ \ \ \ TB\ \mbox{\hyperlink{classBaseGraph_ab47ee4ff28e80af186bb4b066dd8d392}{removeEdge}}(\textcolor{keyword}{const}\ value\_type\&\ from,\ \textcolor{keyword}{const}\ value\_type\&\ to)\ \{}
+\DoxyCodeLine{00659\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(this-\/>m\_mutex);}
+\DoxyCodeLine{00660\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ fromNode\ =\ findVertexUnlocked(from);}
+\DoxyCodeLine{00661\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ toNode\ \ \ =\ findVertexUnlocked(to);}
+\DoxyCodeLine{00662\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!fromNode\ ||\ !toNode)\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00663\ \ \ \ \ \ \ \ \ TB\ removed\ =\ fromNode-\/>removeArc(toNode);}
+\DoxyCodeLine{00664\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (fromNode\ !=\ toNode)}
+\DoxyCodeLine{00665\ \ \ \ \ \ \ \ \ \ \ \ \ removed\ =\ toNode-\/>removeArc(fromNode)\ ||\ removed;}
+\DoxyCodeLine{00666\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ removed;}
+\DoxyCodeLine{00667\ \ \ \ \ \}}
+\DoxyCodeLine{00668\ }
+\DoxyCodeLine{00674\ \ \ \ \ TB\ \mbox{\hyperlink{classBaseGraph_a86be4f15bea92f8b904ffb9421ea2af1}{removeVertex}}(\textcolor{keyword}{const}\ value\_type\&\ value)\ \{}
+\DoxyCodeLine{00675\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(this-\/>m\_mutex);}
+\DoxyCodeLine{00676\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ node\ =\ findVertexUnlocked(value);}
+\DoxyCodeLine{00677\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!node)\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00678\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ other\ :\ m\_order)\ \{}
+\DoxyCodeLine{00679\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (other\ !=\ node)\ other-\/>removeArc(node);}
+\DoxyCodeLine{00680\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00681\ \ \ \ \ \ \ \ \ m\_order.erase(std::remove(m\_order.begin(),\ m\_order.end(),\ node),\ m\_order.end());}
+\DoxyCodeLine{00682\ \ \ \ \ \ \ \ \ m\_vertices.erase(value);}
+\DoxyCodeLine{00683\ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}\ node;}
+\DoxyCodeLine{00684\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00685\ \ \ \ \ \}}
+\DoxyCodeLine{00686\ }
+\DoxyCodeLine{00693\ \ \ \ \ TB\ \mbox{\hyperlink{classBaseGraph_a90fd9c90292abf15e307ed5a2d0240da}{hasEdge}}(\textcolor{keyword}{const}\ value\_type\&\ from,\ \textcolor{keyword}{const}\ value\_type\&\ to)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00694\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(this-\/>m\_mutex);}
+\DoxyCodeLine{00695\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ fromNode\ =\ findVertexUnlocked(from);}
+\DoxyCodeLine{00696\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ toNode\ \ \ =\ findVertexUnlocked(to);}
+\DoxyCodeLine{00697\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ fromNode\ \&\&\ toNode\ \&\&\ fromNode-\/>hasArc(toNode);}
+\DoxyCodeLine{00698\ \ \ \ \ \}}
+\DoxyCodeLine{00699\ }
+\DoxyCodeLine{00707\ \ \ \ \ \mbox{\hyperlink{classBaseGraph_a0b2e8ba7705205ef17de3c1fd5ba8654}{NodePtr}}\ \mbox{\hyperlink{classBaseGraph_ad65d9c5ae9cfa55617404f0e0bd097b6}{findNodePtr}}(\textcolor{keyword}{const}\ value\_type\&\ value)\ \{}
+\DoxyCodeLine{00708\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(this-\/>m\_mutex);}
+\DoxyCodeLine{00709\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ findVertexUnlocked(value);}
+\DoxyCodeLine{00710\ \ \ \ \ \}}
+\DoxyCodeLine{00711\ }
+\DoxyCodeLine{00719\ \ \ \ \ \textcolor{keyword}{const}\ Node*\ \mbox{\hyperlink{classBaseGraph_a2bb4dd8a1ec873b910aa232bb38af8d2}{findNodePtr}}(\textcolor{keyword}{const}\ value\_type\&\ value)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00720\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(this-\/>m\_mutex);}
+\DoxyCodeLine{00721\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ findVertexUnlocked(value);}
+\DoxyCodeLine{00722\ \ \ \ \ \}}
+\DoxyCodeLine{00723\ }
+\DoxyCodeLine{00728\ \ \ \ \ TS\ \mbox{\hyperlink{classBaseGraph_a7c12550da2da586ad8bb364871cdfa03}{size}}()\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00729\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(this-\/>m\_mutex);}
+\DoxyCodeLine{00730\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ m\_order.size();}
+\DoxyCodeLine{00731\ \ \ \ \ \}}
+\DoxyCodeLine{00732\ }
+\DoxyCodeLine{00740\ \ \ \ \ \mbox{\hyperlink{classBaseGraph_af2993cfa89cb3b05a7aa560c0fcfcb52}{EdgeList}}\ \mbox{\hyperlink{classBaseGraph_a3bbffb86b3185698082b562f0675a6c0}{edges}}()\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00741\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(this-\/>m\_mutex);}
+\DoxyCodeLine{00742\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ edgesUnlocked();}
+\DoxyCodeLine{00743\ \ \ \ \ \}}
+\DoxyCodeLine{00744\ }
+\DoxyCodeLine{00749\ \ \ \ \ \mbox{\hyperlink{classBaseGraph_abff019eabbcb768b2291ace0a03b6586}{ForwardIterator}}\ \mbox{\hyperlink{classBaseGraph_a6bdb417b1464626a2c6d6fef4661f841}{begin}}()\textcolor{keyword}{\ const\ override\ }\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classBaseGraph_abff019eabbcb768b2291ace0a03b6586}{ForwardIterator}}(m\_order.cbegin());\ \}}
+\DoxyCodeLine{00750\ }
+\DoxyCodeLine{00755\ \ \ \ \ \mbox{\hyperlink{classBaseGraph_abff019eabbcb768b2291ace0a03b6586}{ForwardIterator}}\ \mbox{\hyperlink{classBaseGraph_a4a3d4c988a1ad1271055802c4d5b8cd9}{end}}()\textcolor{keyword}{\ \ \ const\ override\ }\{\ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classBaseGraph_abff019eabbcb768b2291ace0a03b6586}{ForwardIterator}}(m\_order.cend());\ \}}
+\DoxyCodeLine{00756\ }
+\DoxyCodeLine{00769\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ Func,\ \textcolor{keyword}{typename}...\ Args>}
+\DoxyCodeLine{00770\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseGraph_aae21764aa4235726cbe2918d06d928c1}{ApplyFunction}}(Func\ func,\ Args\&\&...\ args)\ \{}
+\DoxyCodeLine{00771\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(this-\/>m\_mutex);}
+\DoxyCodeLine{00772\ \ \ \ \ \ \ \ \ Parent::ApplyFunction(std::forward<Func>(func),\ std::forward<Args>(args)...);}
+\DoxyCodeLine{00773\ \ \ \ \ \ \ \ \ rebuildIndexUnlocked();}
+\DoxyCodeLine{00774\ \ \ \ \ \}}
+\DoxyCodeLine{00775\ }
+\DoxyCodeLine{00782\ \ \ \ \ \textcolor{keyword}{static}\ TD\ \mbox{\hyperlink{classBaseGraph_acc3e8cc68b04b9b3e51621144da1965a}{euclideanHeuristic}}(\textcolor{keyword}{const}\ Node\&\ a,\ \textcolor{keyword}{const}\ Node\&\ b)\ \{}
+\DoxyCodeLine{00783\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TD\ dx\ =\ a.x()\ -\/\ b.x();}
+\DoxyCodeLine{00784\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TD\ dy\ =\ a.y()\ -\/\ b.y();}
+\DoxyCodeLine{00785\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TD\ dz\ =\ a.z()\ -\/\ b.z();}
+\DoxyCodeLine{00786\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::sqrt(dx\ *\ dx\ +\ dy\ *\ dy\ +\ dz\ *\ dz);}
+\DoxyCodeLine{00787\ \ \ \ \ \}}
+\DoxyCodeLine{00788\ }
+\DoxyCodeLine{00795\ \ \ \ \ \textcolor{keyword}{static}\ TD\ \mbox{\hyperlink{classBaseGraph_a5e91c10542722f29fd8b396b87620589}{manhattanHeuristic}}(\textcolor{keyword}{const}\ Node\&\ a,\ \textcolor{keyword}{const}\ Node\&\ b)\ \{}
+\DoxyCodeLine{00796\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::abs(a.x()\ -\/\ b.x())\ +\ std::abs(a.y()\ -\/\ b.y())\ +\ std::abs(a.z()\ -\/\ b.z());}
+\DoxyCodeLine{00797\ \ \ \ \ \}}
+\DoxyCodeLine{00798\ }
+\DoxyCodeLine{00805\ \ \ \ \ \textcolor{keyword}{static}\ TD\ \mbox{\hyperlink{classBaseGraph_a84700aa5eb517c2e86f3a2473c23080b}{chebyshevHeuristic}}(\textcolor{keyword}{const}\ Node\&\ a,\ \textcolor{keyword}{const}\ Node\&\ b)\ \{}
+\DoxyCodeLine{00806\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::max(\{std::abs(a.x()\ -\/\ b.x()),}
+\DoxyCodeLine{00807\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::abs(a.y()\ -\/\ b.y()),}
+\DoxyCodeLine{00808\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::abs(a.z()\ -\/\ b.z())\});}
+\DoxyCodeLine{00809\ \ \ \ \ \}}
+\DoxyCodeLine{00810\ }
+\DoxyCodeLine{00817\ \ \ \ \ \mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}}\ \mbox{\hyperlink{classBaseGraph_a54983909b2f32b38fbb626e838ab8d68}{astar}}(\textcolor{keyword}{const}\ value\_type\&\ start,\ \textcolor{keyword}{const}\ value\_type\&\ goal)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00818\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ astar(start,\ goal,\ [](\textcolor{keyword}{const}\ Node\&\ a,\ \textcolor{keyword}{const}\ Node\&\ b)\ \{}
+\DoxyCodeLine{00819\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ euclideanHeuristic(a,\ b);}
+\DoxyCodeLine{00820\ \ \ \ \ \ \ \ \ \});}
+\DoxyCodeLine{00821\ \ \ \ \ \}}
+\DoxyCodeLine{00822\ }
+\DoxyCodeLine{00836\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ Heuristic>}
+\DoxyCodeLine{00837\ \ \ \ \ \mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}}\ \mbox{\hyperlink{classBaseGraph_acf90145494a92b7622ea0de6d3ac9cea}{astar}}(\textcolor{keyword}{const}\ value\_type\&\ start,\ \textcolor{keyword}{const}\ value\_type\&\ goal,}
+\DoxyCodeLine{00838\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Heuristic\ heuristic)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00839\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(this-\/>m\_mutex);}
+\DoxyCodeLine{00840\ }
+\DoxyCodeLine{00841\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}}\ result;}
+\DoxyCodeLine{00842\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ startIt\ =\ m\_vertices.find(start);}
+\DoxyCodeLine{00843\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ goalIt\ \ =\ m\_vertices.find(goal);}
+\DoxyCodeLine{00844\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (startIt\ ==\ m\_vertices.end()\ ||\ goalIt\ ==\ m\_vertices.end())}
+\DoxyCodeLine{00845\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ result;}
+\DoxyCodeLine{00846\ }
+\DoxyCodeLine{00847\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ goalNode\ =\ goalIt-\/>second;}
+\DoxyCodeLine{00848\ }
+\DoxyCodeLine{00849\ \ \ \ \ \ \ \ \ \textcolor{keyword}{using\ }ScoreMap\ =\ std::map<value\_type,\ TD,\ Compare>;}
+\DoxyCodeLine{00850\ \ \ \ \ \ \ \ \ \textcolor{keyword}{using\ }PrevMap\ \ =\ std::map<value\_type,\ value\_type,\ Compare>;}
+\DoxyCodeLine{00851\ \ \ \ \ \ \ \ \ ScoreMap\ gScore(m\_comp);}
+\DoxyCodeLine{00852\ \ \ \ \ \ \ \ \ PrevMap\ \ cameFrom(m\_comp);}
+\DoxyCodeLine{00853\ }
+\DoxyCodeLine{00854\ \ \ \ \ \ \ \ \ \textcolor{keyword}{struct\ }Item\ \{}
+\DoxyCodeLine{00855\ \ \ \ \ \ \ \ \ \ \ \ \ TD\ \ \ \ \ \ \ \ \ f;}
+\DoxyCodeLine{00856\ \ \ \ \ \ \ \ \ \ \ \ \ value\_type\ value;}
+\DoxyCodeLine{00857\ \ \ \ \ \ \ \ \ \};}
+\DoxyCodeLine{00858\ \ \ \ \ \ \ \ \ \textcolor{keyword}{struct\ }ItemCompare\ \{}
+\DoxyCodeLine{00859\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBaseGraph_a1b8028b99137cbb9a77fa6ce73e4841f}{Compare}}\ comp;}
+\DoxyCodeLine{00860\ \ \ \ \ \ \ \ \ \ \ \ \ TB\ operator()(\textcolor{keyword}{const}\ Item\&\ a,\ \textcolor{keyword}{const}\ Item\&\ b)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00861\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a.f\ >\ b.f)\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00862\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (a.f\ <\ b.f)\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00863\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ comp(b.value,\ a.value);}
+\DoxyCodeLine{00864\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00865\ \ \ \ \ \ \ \ \ \};}
+\DoxyCodeLine{00866\ }
+\DoxyCodeLine{00867\ \ \ \ \ \ \ \ \ std::priority\_queue<Item,\ std::vector<Item>,\ ItemCompare>\ open(ItemCompare\{m\_comp\});}
+\DoxyCodeLine{00868\ \ \ \ \ \ \ \ \ gScore.emplace(start,\ 0.0);}
+\DoxyCodeLine{00869\ \ \ \ \ \ \ \ \ open.push(\{heuristic(*startIt-\/>second,\ *goalNode),\ start\});}
+\DoxyCodeLine{00870\ }
+\DoxyCodeLine{00871\ \ \ \ \ \ \ \ \ TB\ found\ =\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00872\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{while}\ (!open.empty())\ \{}
+\DoxyCodeLine{00873\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ [f,\ current]\ =\ open.top();}
+\DoxyCodeLine{00874\ \ \ \ \ \ \ \ \ \ \ \ \ open.pop();}
+\DoxyCodeLine{00875\ }
+\DoxyCodeLine{00876\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ gIt\ =\ gScore.find(current);}
+\DoxyCodeLine{00877\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (gIt\ ==\ gScore.end())\ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{00878\ }
+\DoxyCodeLine{00879\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ currentIt\ =\ m\_vertices.find(current);}
+\DoxyCodeLine{00880\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (currentIt\ ==\ m\_vertices.end())\ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{00881\ }
+\DoxyCodeLine{00882\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TD\ g\ =\ gIt-\/>second;}
+\DoxyCodeLine{00883\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TD\ h\ =\ heuristic(*currentIt-\/>second,\ *goalNode);}
+\DoxyCodeLine{00884\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (f\ >\ g\ +\ h\ +\ 1e-\/12)\ \textcolor{keywordflow}{continue};\ \textcolor{comment}{//\ entrada\ obsoleta\ en\ la\ cola}}
+\DoxyCodeLine{00885\ }
+\DoxyCodeLine{00886\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (sameValue(current,\ goal))\ \{}
+\DoxyCodeLine{00887\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ found\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00888\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00889\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00890\ }
+\DoxyCodeLine{00891\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ arc\ :\ currentIt-\/>second-\/>adjacency())\ \{}
+\DoxyCodeLine{00892\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TD\ tentative\ =\ g\ +\ arc.weight;}
+\DoxyCodeLine{00893\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ nextIt\ =\ gScore.find(arc.target-\/>getValue());}
+\DoxyCodeLine{00894\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (nextIt\ ==\ gScore.end()\ ||\ tentative\ <\ nextIt-\/>second)\ \{}
+\DoxyCodeLine{00895\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ gScore[arc.target-\/>getValue()]\ =\ tentative;}
+\DoxyCodeLine{00896\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ cameFrom[arc.target-\/>getValue()]\ =\ current;}
+\DoxyCodeLine{00897\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ open.push(\{tentative\ +\ heuristic(*arc.target,\ *goalNode),}
+\DoxyCodeLine{00898\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ arc.target-\/>getValue()\});}
+\DoxyCodeLine{00899\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00900\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00901\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00902\ }
+\DoxyCodeLine{00903\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!found)\ \textcolor{keywordflow}{return}\ result;}
+\DoxyCodeLine{00904\ }
+\DoxyCodeLine{00905\ \ \ \ \ \ \ \ \ result.found\ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00906\ \ \ \ \ \ \ \ \ result.cost\ \ =\ gScore.at(goal);}
+\DoxyCodeLine{00907\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ current\ =\ goal;;\ current\ =\ cameFrom.at(current))\ \{}
+\DoxyCodeLine{00908\ \ \ \ \ \ \ \ \ \ \ \ \ result.vertices.push\_back(current);}
+\DoxyCodeLine{00909\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (sameValue(current,\ start))\ \textcolor{keywordflow}{break};}
+\DoxyCodeLine{00910\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00911\ \ \ \ \ \ \ \ \ std::reverse(result.vertices.begin(),\ result.vertices.end());}
+\DoxyCodeLine{00912\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ result;}
+\DoxyCodeLine{00913\ \ \ \ \ \}}
+\DoxyCodeLine{00914\ }
+\DoxyCodeLine{00925\ \ \ \ \ \mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}}\ \mbox{\hyperlink{classBaseGraph_a64803d1dad23c6fcdfc3cdfc181618a0}{dijkstra}}(\textcolor{keyword}{const}\ value\_type\&\ start,\ \textcolor{keyword}{const}\ value\_type\&\ goal)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00926\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ astar(start,\ goal,\ [](\textcolor{keyword}{const}\ Node\&,\ \textcolor{keyword}{const}\ Node\&)\ \{\ \textcolor{keywordflow}{return}\ 0.0;\ \});}
+\DoxyCodeLine{00927\ \ \ \ \ \}}
+\DoxyCodeLine{00928\ }
+\DoxyCodeLine{00939\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classBaseGraph_a09fec63079e784670107db7a683e9ee6}{writeVTK}}(\textcolor{keyword}{const}\ std::string\&\ filename,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}}\&\ path\ =\ \mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}}\{\})\ \textcolor{keyword}{const}\ \{}
+\DoxyCodeLine{00940\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(this-\/>m\_mutex);}
+\DoxyCodeLine{00941\ }
+\DoxyCodeLine{00942\ \ \ \ \ \ \ \ \ std::ofstream\ out(filename);}
+\DoxyCodeLine{00943\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!out)}
+\DoxyCodeLine{00944\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{throw}\ std::runtime\_error(\textcolor{stringliteral}{"{}Graph::writeVTK():\ no\ se\ pudo\ abrir\ "{}}\ +\ filename);}
+\DoxyCodeLine{00945\ }
+\DoxyCodeLine{00946\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TS\ vertexCount\ =\ m\_order.size();}
+\DoxyCodeLine{00947\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ edgeList\ =\ edgesUnlocked();}
+\DoxyCodeLine{00948\ }
+\DoxyCodeLine{00949\ \ \ \ \ \ \ \ \ std::map<value\_type,\ TS,\ Compare>\ index(m\_comp);}
+\DoxyCodeLine{00950\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (TS\ i\ =\ 0;\ i\ <\ vertexCount;\ ++i)}
+\DoxyCodeLine{00951\ \ \ \ \ \ \ \ \ \ \ \ \ index.emplace(m\_order[i]-\/>getValue(),\ i);}
+\DoxyCodeLine{00952\ }
+\DoxyCodeLine{00953\ \ \ \ \ \ \ \ \ std::vector<TX>\ pointOnPath(vertexCount,\ 0);}
+\DoxyCodeLine{00954\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (path.found)\ \{}
+\DoxyCodeLine{00955\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ value\ :\ path.vertices)\ \{}
+\DoxyCodeLine{00956\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ it\ =\ index.find(value);}
+\DoxyCodeLine{00957\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (it\ !=\ index.end())\ pointOnPath[it-\/>second]\ =\ 1;}
+\DoxyCodeLine{00958\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00959\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00960\ }
+\DoxyCodeLine{00961\ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ isPathEdge\ =\ [\&](\textcolor{keyword}{const}\ Edge\&\ edge)\ \{}
+\DoxyCodeLine{00962\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!path.found)\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00963\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (TS\ i\ =\ 0;\ i\ +\ 1\ <\ path.vertices.size();\ ++i)\ \{}
+\DoxyCodeLine{00964\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ a\ =\ path.vertices[i];}
+\DoxyCodeLine{00965\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ b\ =\ path.vertices[i\ +\ 1];}
+\DoxyCodeLine{00966\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (edge.directed)\ \{}
+\DoxyCodeLine{00967\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (sameValue(edge.from,\ a)\ \&\&\ sameValue(edge.to,\ b))\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00968\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00969\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ ((sameValue(edge.from,\ a)\ \&\&\ sameValue(edge.to,\ b))\ ||}
+\DoxyCodeLine{00970\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ (sameValue(edge.from,\ b)\ \&\&\ sameValue(edge.to,\ a)))}
+\DoxyCodeLine{00971\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00972\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00973\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00974\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00975\ \ \ \ \ \ \ \ \ \};}
+\DoxyCodeLine{00976\ }
+\DoxyCodeLine{00977\ \ \ \ \ \ \ \ \ std::vector<std::pair<TS,\ TS>>\ lines;}
+\DoxyCodeLine{00978\ \ \ \ \ \ \ \ \ std::vector<TX>\ lineOnPath;}
+\DoxyCodeLine{00979\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ edge\ :\ edgeList)\ \{}
+\DoxyCodeLine{00980\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ from\ =\ index.find(edge.from);}
+\DoxyCodeLine{00981\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{auto}\ to\ \ \ =\ index.find(edge.to);}
+\DoxyCodeLine{00982\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (from\ ==\ index.end()\ ||\ to\ ==\ index.end())\ \textcolor{keywordflow}{continue};}
+\DoxyCodeLine{00983\ \ \ \ \ \ \ \ \ \ \ \ \ lines.emplace\_back(from-\/>second,\ to-\/>second);}
+\DoxyCodeLine{00984\ \ \ \ \ \ \ \ \ \ \ \ \ lineOnPath.push\_back(isPathEdge(edge)\ ?\ 1\ :\ 0);}
+\DoxyCodeLine{00985\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00986\ }
+\DoxyCodeLine{00987\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}\#\ vtk\ DataFile\ Version\ 3.0\(\backslash\)n"{}};}
+\DoxyCodeLine{00988\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}Graph\ visualization\(\backslash\)n"{}};}
+\DoxyCodeLine{00989\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}ASCII\(\backslash\)n"{}};}
+\DoxyCodeLine{00990\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}DATASET\ POLYDATA\(\backslash\)n"{}};}
+\DoxyCodeLine{00991\ \ \ \ \ \ \ \ \ out\ <<\ std::setprecision(17);}
+\DoxyCodeLine{00992\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}POINTS\ "{}}\ <<\ vertexCount\ <<\ \textcolor{stringliteral}{"{}\ double\(\backslash\)n"{}};}
+\DoxyCodeLine{00993\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ node\ :\ m\_order)}
+\DoxyCodeLine{00994\ \ \ \ \ \ \ \ \ \ \ \ \ out\ <<\ node-\/>x()\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ node-\/>y()\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ node-\/>z()\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{00995\ }
+\DoxyCodeLine{00996\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}VERTICES\ "{}}\ <<\ vertexCount\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ vertexCount\ *\ 2\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{00997\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (TS\ i\ =\ 0;\ i\ <\ vertexCount;\ ++i)}
+\DoxyCodeLine{00998\ \ \ \ \ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}1\ "{}}\ <<\ i\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{00999\ }
+\DoxyCodeLine{01000\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}LINES\ "{}}\ <<\ lines.size()\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ lines.size()\ *\ 3\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01001\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ line\ :\ lines)}
+\DoxyCodeLine{01002\ \ \ \ \ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}2\ "{}}\ <<\ line.first\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ line.second\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01003\ }
+\DoxyCodeLine{01004\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}POINT\_DATA\ "{}}\ <<\ vertexCount\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01005\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ \textcolor{keyword}{constexpr}\ (std::is\_arithmetic\_v<Ref>)\ \{}
+\DoxyCodeLine{01006\ \ \ \ \ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}SCALARS\ ref\ long\ 1\(\backslash\)n"{}};}
+\DoxyCodeLine{01007\ \ \ \ \ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}LOOKUP\_TABLE\ default\(\backslash\)n"{}};}
+\DoxyCodeLine{01008\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ node\ :\ m\_order)}
+\DoxyCodeLine{01009\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ out\ <<\ static\_cast<TL>(node-\/>getRef())\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01010\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01011\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}SCALARS\ on\_path\ int\ 1\(\backslash\)n"{}};}
+\DoxyCodeLine{01012\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}LOOKUP\_TABLE\ default\(\backslash\)n"{}};}
+\DoxyCodeLine{01013\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ value\ :\ pointOnPath)}
+\DoxyCodeLine{01014\ \ \ \ \ \ \ \ \ \ \ \ \ out\ <<\ value\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01015\ }
+\DoxyCodeLine{01016\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TS\ cellCount\ =\ vertexCount\ +\ lines.size();}
+\DoxyCodeLine{01017\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}CELL\_DATA\ "{}}\ <<\ cellCount\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01018\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}SCALARS\ cell\_kind\ int\ 1\(\backslash\)n"{}};}
+\DoxyCodeLine{01019\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}LOOKUP\_TABLE\ default\(\backslash\)n"{}};}
+\DoxyCodeLine{01020\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (TS\ i\ =\ 0;\ i\ <\ vertexCount;\ ++i)\ out\ <<\ \textcolor{stringliteral}{"{}0\(\backslash\)n"{}};}
+\DoxyCodeLine{01021\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (TS\ i\ =\ 0;\ i\ <\ lines.size();\ ++i)\ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}1\(\backslash\)n"{}};}
+\DoxyCodeLine{01022\ }
+\DoxyCodeLine{01023\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}SCALARS\ on\_path\ int\ 1\(\backslash\)n"{}};}
+\DoxyCodeLine{01024\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}LOOKUP\_TABLE\ default\(\backslash\)n"{}};}
+\DoxyCodeLine{01025\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ value\ :\ pointOnPath)\ out\ <<\ value\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01026\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ value\ :\ lineOnPath)\ \ out\ <<\ value\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01027\ \ \ \ \ \}}
+\DoxyCodeLine{01028\ }
+\DoxyCodeLine{01039\ \ \ \ \ \textcolor{keyword}{friend}\ std::ostream\&\ \mbox{\hyperlink{classBaseGraph_adc21afdddc82cb1015b2fbb6a78b751c}{operator<<}}(std::ostream\&\ os,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classBaseGraph}{MySelf}}\&\ graph)\ \{}
+\DoxyCodeLine{01040\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(graph.m\_mutex);}
+\DoxyCodeLine{01041\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ edgeList\ =\ graph.\mbox{\hyperlink{classBaseGraph_a3688b48b806a50e3e14df2f4283c65c8}{edgesUnlocked}}();}
+\DoxyCodeLine{01042\ }
+\DoxyCodeLine{01043\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ oldPrecision\ =\ os.precision();}
+\DoxyCodeLine{01044\ \ \ \ \ \ \ \ \ os\ <<\ std::setprecision(17);}
+\DoxyCodeLine{01045\ \ \ \ \ \ \ \ \ os\ <<\ \textcolor{stringliteral}{"{}Graph\ "{}}\ <<\ graph.\mbox{\hyperlink{classBaseGraph_af7783400572ddf35f079c7b13caeaf59}{m\_order}}.size()\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ edgeList.size()\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01046\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ node\ :\ graph.\mbox{\hyperlink{classBaseGraph_af7783400572ddf35f079c7b13caeaf59}{m\_order}})\ \{}
+\DoxyCodeLine{01047\ \ \ \ \ \ \ \ \ \ \ \ \ os\ <<\ \textcolor{stringliteral}{"{}V\ "{}}\ <<\ node-\/>getValue()\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ node-\/>getRef()\ <<\ \textcolor{stringliteral}{"{}\ "{}}}
+\DoxyCodeLine{01048\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ node-\/>x()\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ node-\/>y()\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ node-\/>z()\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01049\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01050\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ edge\ :\ edgeList)\ \{}
+\DoxyCodeLine{01051\ \ \ \ \ \ \ \ \ \ \ \ \ os\ <<\ (edge.directed\ ?\ \textcolor{stringliteral}{"{}D\ "{}}\ :\ \textcolor{stringliteral}{"{}U\ "{}})\ <<\ edge.from\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ edge.to}
+\DoxyCodeLine{01052\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ edge.weight\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01053\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01054\ \ \ \ \ \ \ \ \ os.precision(oldPrecision);}
+\DoxyCodeLine{01055\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ os;}
+\DoxyCodeLine{01056\ \ \ \ \ \}}
+\DoxyCodeLine{01057\ }
+\DoxyCodeLine{01068\ \ \ \ \ \textcolor{keyword}{friend}\ std::istream\&\ \mbox{\hyperlink{classBaseGraph_a705dafb0e21bdae8d2e7265b94f5c3f7}{operator>>}}(std::istream\&\ is,\ \mbox{\hyperlink{classBaseGraph}{MySelf}}\&\ graph)\ \{}
+\DoxyCodeLine{01069\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(graph.m\_mutex);}
+\DoxyCodeLine{01070\ \ \ \ \ \ \ \ \ graph.\mbox{\hyperlink{classBaseGraph_adb158b1391dd15d78edae831000a142e}{clearUnlocked}}();}
+\DoxyCodeLine{01071\ }
+\DoxyCodeLine{01072\ \ \ \ \ \ \ \ \ std::string\ tag;}
+\DoxyCodeLine{01073\ \ \ \ \ \ \ \ \ TS\ vertexCount\ =\ 0;}
+\DoxyCodeLine{01074\ \ \ \ \ \ \ \ \ TS\ edgeCount\ \ \ =\ 0;}
+\DoxyCodeLine{01075\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!(is\ >>\ tag\ >>\ vertexCount\ >>\ edgeCount)\ ||\ tag\ !=\ \textcolor{stringliteral}{"{}Graph"{}})\ \{}
+\DoxyCodeLine{01076\ \ \ \ \ \ \ \ \ \ \ \ \ is.setstate(std::ios::failbit);}
+\DoxyCodeLine{01077\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ is;}
+\DoxyCodeLine{01078\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01079\ }
+\DoxyCodeLine{01080\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (TS\ i\ =\ 0;\ i\ <\ vertexCount;\ ++i)\ \{}
+\DoxyCodeLine{01081\ \ \ \ \ \ \ \ \ \ \ \ \ std::string\ kind;}
+\DoxyCodeLine{01082\ \ \ \ \ \ \ \ \ \ \ \ \ value\_type\ value;}
+\DoxyCodeLine{01083\ \ \ \ \ \ \ \ \ \ \ \ \ Ref\ ref;}
+\DoxyCodeLine{01084\ \ \ \ \ \ \ \ \ \ \ \ \ TD\ x,\ y,\ z;}
+\DoxyCodeLine{01085\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!(is\ >>\ kind\ >>\ value\ >>\ ref\ >>\ x\ >>\ y\ >>\ z)\ ||}
+\DoxyCodeLine{01086\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ (kind\ !=\ \textcolor{stringliteral}{"{}V"{}}\ \&\&\ kind\ !=\ \textcolor{stringliteral}{"{}v"{}}))\ \{}
+\DoxyCodeLine{01087\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ is.setstate(std::ios::failbit);}
+\DoxyCodeLine{01088\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ is;}
+\DoxyCodeLine{01089\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01090\ \ \ \ \ \ \ \ \ \ \ \ \ graph.\mbox{\hyperlink{classBaseGraph_a3d3da58e42fcab0c037041fa44890adf}{addVertexUnlocked}}(value,\ ref,\ x,\ y,\ z);}
+\DoxyCodeLine{01091\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01092\ }
+\DoxyCodeLine{01093\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (TS\ i\ =\ 0;\ i\ <\ edgeCount;\ ++i)\ \{}
+\DoxyCodeLine{01094\ \ \ \ \ \ \ \ \ \ \ \ \ TC\ kind;}
+\DoxyCodeLine{01095\ \ \ \ \ \ \ \ \ \ \ \ \ value\_type\ from,\ to;}
+\DoxyCodeLine{01096\ \ \ \ \ \ \ \ \ \ \ \ \ TD\ weight;}
+\DoxyCodeLine{01097\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!(is\ >>\ kind\ >>\ from\ >>\ to\ >>\ weight))\ \{}
+\DoxyCodeLine{01098\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ is.setstate(std::ios::failbit);}
+\DoxyCodeLine{01099\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ is;}
+\DoxyCodeLine{01100\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01101\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (kind\ ==\ \textcolor{charliteral}{'U'}\ ||\ kind\ ==\ \textcolor{charliteral}{'u'})}
+\DoxyCodeLine{01102\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ graph.\mbox{\hyperlink{classBaseGraph_a331bc1fbe18663f4ff768cd0c95e9db8}{addEdgeUnlocked}}(from,\ to,\ weight);}
+\DoxyCodeLine{01103\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \textcolor{keywordflow}{if}\ (kind\ ==\ \textcolor{charliteral}{'D'}\ ||\ kind\ ==\ \textcolor{charliteral}{'d'})}
+\DoxyCodeLine{01104\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ graph.\mbox{\hyperlink{classBaseGraph_a088d82631415e2ece1c50735d13032dc}{addDirectedEdgeUnlocked}}(from,\ to,\ weight);}
+\DoxyCodeLine{01105\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{01106\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ is.setstate(std::ios::failbit);}
+\DoxyCodeLine{01107\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ is;}
+\DoxyCodeLine{01108\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01109\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01110\ }
+\DoxyCodeLine{01111\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ is;}
+\DoxyCodeLine{01112\ \ \ \ \ \}}
+\DoxyCodeLine{01113\ \};}
+\DoxyCodeLine{01114\ }
+\DoxyCodeLine{01115\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ \_\_GRAPH\_H\_\_}}
+
+\end{DoxyCode}

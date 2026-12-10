@@ -1,0 +1,124 @@
+\doxysection{BPlus\+Tree\+Iterator\texorpdfstring{$<$}{<} Page, Dir \texorpdfstring{$>$}{>} Class Template Reference}
+\hypertarget{classBPlusTreeIterator}{}\label{classBPlusTreeIterator}\index{BPlusTreeIterator$<$ Page, Dir $>$@{BPlusTreeIterator$<$ Page, Dir $>$}}
+
+
+Iterador de hojas del B+ Tree.  
+
+
+
+
+{\ttfamily \#include $<$bplus\+\_\+tree.\+h$>$}
+
+Inheritance diagram for BPlus\+Tree\+Iterator\texorpdfstring{$<$}{<} Page, Dir \texorpdfstring{$>$}{>}\+:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{classBPlusTreeIterator}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classBPlusTreeIterator_a2cda6b8d40328e573e851d5cbb37f909}\label{classBPlusTreeIterator_a2cda6b8d40328e573e851d5cbb37f909} 
+using {\bfseries Node} = typename Page\+::\+Node
+\begin{DoxyCompactList}\small\item\em Tipo de nodo hoja. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreeIterator_af213c1676ccc644ad201d29596e69902}\label{classBPlusTreeIterator_af213c1676ccc644ad201d29596e69902} 
+using {\bfseries My\+Self} = \mbox{\hyperlink{classBPlusTreeIterator}{BPlus\+Tree\+Iterator}}$<$ Page, Dir $>$
+\begin{DoxyCompactList}\small\item\em Tipo de este iterador. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreeIterator_a036ff224dd8737c4ffa284c115a4f565}\label{classBPlusTreeIterator_a036ff224dd8737c4ffa284c115a4f565} 
+using {\bfseries Parent} = General\+Iterator$<$ \mbox{\hyperlink{classBPlusTreeIterator_af213c1676ccc644ad201d29596e69902}{My\+Self}}, \mbox{\hyperlink{classBPlusTreeIterator_a2cda6b8d40328e573e851d5cbb37f909}{Node}} $>$
+\begin{DoxyCompactList}\small\item\em Clase base. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreeIterator_a97f3ba90dfa429931275af0b7f35d873}\label{classBPlusTreeIterator_a97f3ba90dfa429931275af0b7f35d873} 
+using {\bfseries Page\+Ptr} = Page \texorpdfstring{$\ast$}{*}
+\begin{DoxyCompactList}\small\item\em Puntero a página. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classBPlusTreeIterator_aa4e14994e038c6f01e648a4754a9bce3}\label{classBPlusTreeIterator_aa4e14994e038c6f01e648a4754a9bce3} 
+{\bfseries BPlus\+Tree\+Iterator} ()
+\begin{DoxyCompactList}\small\item\em Construye un iterador al final del recorrido. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBPlusTreeIterator_afe04450578c292c17e6700e96062620f}{BPlus\+Tree\+Iterator}} (\mbox{\hyperlink{classBPlusTreeIterator_a97f3ba90dfa429931275af0b7f35d873}{Page\+Ptr}} \mbox{\hyperlink{classBPlusTreeIterator_a55eeccaab4c35bc27d7d3e775e463ce9}{leaf}})
+\begin{DoxyCompactList}\small\item\em Construye un iterador sobre una hoja. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreeIterator_a6aa9621bc0d6cca074af144fa1901310}\label{classBPlusTreeIterator_a6aa9621bc0d6cca074af144fa1901310} 
+\mbox{\hyperlink{classBPlusTreeIterator_a2cda6b8d40328e573e851d5cbb37f909}{Node}} \texorpdfstring{$\ast$}{*} {\bfseries operator-\/$>$} () const
+\begin{DoxyCompactList}\small\item\em Devuelve un puntero al nodo actual. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBPlusTreeIterator_af213c1676ccc644ad201d29596e69902}{My\+Self}} \& \mbox{\hyperlink{classBPlusTreeIterator_a6fbb3fbd87de31fc0e061bbb4aca490e}{operator++}} ()
+\begin{DoxyCompactList}\small\item\em Avanza al siguiente nodo según la dirección del iterador. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBPlusTreeIterator_af213c1676ccc644ad201d29596e69902}{My\+Self}} \mbox{\hyperlink{classBPlusTreeIterator_ad029ca567cb823effe14d1944b38867f}{operator++}} (int)
+\begin{DoxyCompactList}\small\item\em Avanza conservando una copia del iterador anterior. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreeIterator_a55eeccaab4c35bc27d7d3e775e463ce9}\label{classBPlusTreeIterator_a55eeccaab4c35bc27d7d3e775e463ce9} 
+\mbox{\hyperlink{classBPlusTreeIterator_a97f3ba90dfa429931275af0b7f35d873}{Page\+Ptr}} {\bfseries leaf} () const
+\begin{DoxyCompactList}\small\item\em Devuelve la hoja actual. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreeIterator_a6783b41b1ca663f663d8fd2f250d6275}\label{classBPlusTreeIterator_a6783b41b1ca663f663d8fd2f250d6275} 
+TX {\bfseries index} () const
+\begin{DoxyCompactList}\small\item\em Devuelve el índice actual dentro de la hoja. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+\subsubsection*{template$<$typename Page, TX Dir$>$\newline
+class BPlus\+Tree\+Iterator$<$ Page, Dir $>$}
+Iterador de hojas del B+ Tree. 
+
+Aprovecha los enlaces {\ttfamily next}/{\ttfamily prev} de las hojas y no necesita pilas, vectores auxiliares ni recorrer los nodos internos.
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em Page} & Tipo de página del árbol. \\
+\hline
+{\em Dir} & {\ttfamily 0} para recorrido ascendente; {\ttfamily 1} para descendente. \\
+\hline
+\end{DoxyTemplParams}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{classBPlusTreeIterator_afe04450578c292c17e6700e96062620f}\label{classBPlusTreeIterator_afe04450578c292c17e6700e96062620f} 
+\index{BPlusTreeIterator$<$ Page, Dir $>$@{BPlusTreeIterator$<$ Page, Dir $>$}!BPlusTreeIterator@{BPlusTreeIterator}}
+\index{BPlusTreeIterator@{BPlusTreeIterator}!BPlusTreeIterator$<$ Page, Dir $>$@{BPlusTreeIterator$<$ Page, Dir $>$}}
+\doxysubsubsection{\texorpdfstring{BPlusTreeIterator()}{BPlusTreeIterator()}}
+{\footnotesize\ttfamily template$<$typename Page , TX Dir$>$ \\
+\mbox{\hyperlink{classBPlusTreeIterator}{BPlus\+Tree\+Iterator}}$<$ Page, Dir $>$\mbox{\hyperlink{classBPlusTreeIterator}{\+::\+BPlus\+Tree\+Iterator}} (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBPlusTreeIterator_a97f3ba90dfa429931275af0b7f35d873}{Page\+Ptr}}}]{leaf }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [explicit]}}
+
+
+
+Construye un iterador sobre una hoja. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em leaf} & Hoja inicial; el iterador apunta a su primera o última entrada según {\ttfamily Dir}. \\
+\hline
+\end{DoxyParams}
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{classBPlusTreeIterator_a6fbb3fbd87de31fc0e061bbb4aca490e}\label{classBPlusTreeIterator_a6fbb3fbd87de31fc0e061bbb4aca490e} 
+\index{BPlusTreeIterator$<$ Page, Dir $>$@{BPlusTreeIterator$<$ Page, Dir $>$}!operator++@{operator++}}
+\index{operator++@{operator++}!BPlusTreeIterator$<$ Page, Dir $>$@{BPlusTreeIterator$<$ Page, Dir $>$}}
+\doxysubsubsection{\texorpdfstring{operator++()}{operator++()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily template$<$typename Page , TX Dir$>$ \\
+\mbox{\hyperlink{classBPlusTreeIterator_af213c1676ccc644ad201d29596e69902}{My\+Self}} \& \mbox{\hyperlink{classBPlusTreeIterator}{BPlus\+Tree\+Iterator}}$<$ Page, Dir $>$\+::operator++ (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Avanza al siguiente nodo según la dirección del iterador. 
+
+\begin{DoxyReturn}{Returns}
+Referencia a este iterador. 
+\end{DoxyReturn}
+\Hypertarget{classBPlusTreeIterator_ad029ca567cb823effe14d1944b38867f}\label{classBPlusTreeIterator_ad029ca567cb823effe14d1944b38867f} 
+\index{BPlusTreeIterator$<$ Page, Dir $>$@{BPlusTreeIterator$<$ Page, Dir $>$}!operator++@{operator++}}
+\index{operator++@{operator++}!BPlusTreeIterator$<$ Page, Dir $>$@{BPlusTreeIterator$<$ Page, Dir $>$}}
+\doxysubsubsection{\texorpdfstring{operator++()}{operator++()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily template$<$typename Page , TX Dir$>$ \\
+\mbox{\hyperlink{classBPlusTreeIterator_af213c1676ccc644ad201d29596e69902}{My\+Self}} \mbox{\hyperlink{classBPlusTreeIterator}{BPlus\+Tree\+Iterator}}$<$ Page, Dir $>$\+::operator++ (\begin{DoxyParamCaption}\item[{int}]{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Avanza conservando una copia del iterador anterior. 
+
+\begin{DoxyReturn}{Returns}
+Copia del iterador antes del avance. 
+\end{DoxyReturn}
+
+
+The documentation for this class was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+containers/\mbox{\hyperlink{bplus__tree_8h}{bplus\+\_\+tree.\+h}}\end{DoxyCompactItemize}

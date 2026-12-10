@@ -1,0 +1,78 @@
+\doxysection{containers/graph.h File Reference}
+\hypertarget{graph_8h}{}\label{graph_8h}\index{containers/graph.h@{containers/graph.h}}
+
+
+Grafo genérico dirigido/no dirigido con lista de adyacencia.  
+
+
+{\ttfamily \#include $<$algorithm$>$}\newline
+{\ttfamily \#include $<$cmath$>$}\newline
+{\ttfamily \#include $<$cstddef$>$}\newline
+{\ttfamily \#include $<$fstream$>$}\newline
+{\ttfamily \#include $<$functional$>$}\newline
+{\ttfamily \#include $<$iomanip$>$}\newline
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$limits$>$}\newline
+{\ttfamily \#include $<$map$>$}\newline
+{\ttfamily \#include $<$mutex$>$}\newline
+{\ttfamily \#include $<$queue$>$}\newline
+{\ttfamily \#include $<$stdexcept$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$type\+\_\+traits$>$}\newline
+{\ttfamily \#include $<$utility$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include "{}../types.\+h"{}}\newline
+{\ttfamily \#include "{}General\+Container.\+h"{}}\newline
+{\ttfamily \#include "{}General\+Iterator.\+h"{}}\newline
+{\ttfamily \#include "{}General\+Node.\+h"{}}\newline
+{\ttfamily \#include "{}mixins.\+h"{}}\newline
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+struct \mbox{\hyperlink{structGraphEdge}{Graph\+Edge$<$ T $>$}}
+\begin{DoxyCompactList}\small\item\em Arista tal como se expone hacia afuera del grafo. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structGraphPath}{Graph\+Path$<$ T $>$}}
+\begin{DoxyCompactList}\small\item\em Resultado de una búsqueda A\texorpdfstring{$\ast$}{*} o Dijkstra. \end{DoxyCompactList}\item 
+class \mbox{\hyperlink{classGraphVertexNode}{Graph\+Vertex\+Node$<$ T, \+\_\+\+Ref $>$}}
+\begin{DoxyCompactList}\small\item\em Vértice del grafo. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structGraphVertexNode_1_1Adjacency}{Graph\+Vertex\+Node$<$ T, \+\_\+\+Ref $>$\+::\+Adjacency}}
+\begin{DoxyCompactList}\small\item\em Arista interna de la lista de adyacencia. \end{DoxyCompactList}\item 
+class \mbox{\hyperlink{classGraphForwardIterator}{Graph\+Forward\+Iterator$<$ T, \+\_\+\+Ref $>$}}
+\begin{DoxyCompactList}\small\item\em Iterador de solo avance sobre los vértices del grafo. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structGraphTraits}{Graph\+Traits$<$ T, \+\_\+\+Ref $>$}}
+\begin{DoxyCompactList}\small\item\em Tipos asociados a un grafo. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structGraphAscTraits}{Graph\+Asc\+Traits$<$ T, \+\_\+\+Ref $>$}}
+\begin{DoxyCompactList}\small\item\em Traits para un grafo con orden ascendente. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structGraphDescTraits}{Graph\+Desc\+Traits$<$ T, \+\_\+\+Ref $>$}}
+\begin{DoxyCompactList}\small\item\em Traits para un grafo con orden descendente. \end{DoxyCompactList}\item 
+class \mbox{\hyperlink{classBaseGraph}{Base\+Graph$<$ Traits, Mixins $>$}}
+\begin{DoxyCompactList}\small\item\em Grafo con lista de adyacencia. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Typedefs}
+\begin{DoxyCompactItemize}
+\item 
+{\footnotesize template$<$typename Traits $>$ }\\using \mbox{\hyperlink{graph_8h_ac2c81420b4fb92b69f04011ea61ca7a4}{Graph}} = \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Callable, Applicable, Searchable, Printable, Readable $>$
+\begin{DoxyCompactList}\small\item\em Grafo con lista de adyacencia y los mixins estándar del proyecto. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Grafo genérico dirigido/no dirigido con lista de adyacencia. 
+
+El contenedor asocia a cada vértice un valor, una referencia, una posición tridimensional y una lista de aristas ponderadas. Incluye recorrido por orden de inserción, búsqueda A\texorpdfstring{$\ast$}{*} y Dijkstra, persistencia en texto y exportación a VTK para su visualización. 
+
+\doxysubsection{Typedef Documentation}
+\Hypertarget{graph_8h_ac2c81420b4fb92b69f04011ea61ca7a4}\label{graph_8h_ac2c81420b4fb92b69f04011ea61ca7a4} 
+\index{graph.h@{graph.h}!Graph@{Graph}}
+\index{Graph@{Graph}!graph.h@{graph.h}}
+\doxysubsubsection{\texorpdfstring{Graph}{Graph}}
+{\footnotesize\ttfamily template$<$typename Traits $>$ \\
+using \mbox{\hyperlink{graph_8h_ac2c81420b4fb92b69f04011ea61ca7a4}{Graph}} =  \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$Traits, Callable, Applicable, Searchable, Printable, Readable$>$}
+
+
+
+Grafo con lista de adyacencia y los mixins estándar del proyecto. 
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em Traits} & Política de comparación y tipos asociados. \\
+\hline
+\end{DoxyTemplParams}

@@ -9,8 +9,12 @@ void DemoLinkedList();
 void DemoHeap();
 void DemoBinaryTree();
 void DemoAVLTree();
+void DemoBTree();
+void DemoBPlusTree();
 void DemoMerkleTree();
 void DemoHashTable();
+void DemoGraph();
+void DemoRTree();
 void DemoPointersToFunctions();
 
 #endif // __DEMOS_H__

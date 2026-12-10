@@ -1,0 +1,256 @@
+\doxysection{RTree\+Rect Struct Reference}
+\hypertarget{structRTreeRect}{}\label{structRTreeRect}\index{RTreeRect@{RTreeRect}}
+
+
+Rectángulo alineado a los ejes (MBR) usado por el R Tree.  
+
+
+
+
+{\ttfamily \#include $<$rtree.\+h$>$}
+
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{structRTreeRect_aa2a04b1920680dbf56b4a2ba72c1eaec}\label{structRTreeRect_aa2a04b1920680dbf56b4a2ba72c1eaec} 
+{\bfseries RTree\+Rect} ()=default
+\begin{DoxyCompactList}\small\item\em Construye un rectángulo vacío. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{structRTreeRect_a3b7b02df3acf5f63b9ac80a7acd2a5fd}{RTree\+Rect}} (TD x1, TD y1, TD x2, TD y2)
+\begin{DoxyCompactList}\small\item\em Construye un rectángulo a partir de dos esquinas. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{structRTreeRect_afac24333fc4b50db9ee8322a4e3c8b78}{set}} (TD x1, TD y1, TD x2, TD y2)
+\begin{DoxyCompactList}\small\item\em Asigna las esquinas del rectángulo, normalizando sus límites. \end{DoxyCompactList}\item 
+TB \mbox{\hyperlink{structRTreeRect_ae87f458c55e6c6a77f6562468644e138}{empty}} () const
+\begin{DoxyCompactList}\small\item\em Indica si el rectángulo está vacío. \end{DoxyCompactList}\item 
+\Hypertarget{structRTreeRect_a2392716c79f304953086a79a31843bcb}\label{structRTreeRect_a2392716c79f304953086a79a31843bcb} 
+TD {\bfseries width} () const
+\begin{DoxyCompactList}\small\item\em Devuelve el ancho; cero si el rectángulo está vacío. \end{DoxyCompactList}\item 
+\Hypertarget{structRTreeRect_a6558c71231161be21a69508b57685d23}\label{structRTreeRect_a6558c71231161be21a69508b57685d23} 
+TD {\bfseries height} () const
+\begin{DoxyCompactList}\small\item\em Devuelve la altura; cero si el rectángulo está vacío. \end{DoxyCompactList}\item 
+\Hypertarget{structRTreeRect_a1b057dc03ceecd6c84b28bb0a874faf5}\label{structRTreeRect_a1b057dc03ceecd6c84b28bb0a874faf5} 
+TD {\bfseries area} () const
+\begin{DoxyCompactList}\small\item\em Devuelve el área del rectángulo. \end{DoxyCompactList}\item 
+\Hypertarget{structRTreeRect_ae2a6a2b65001c917f58c7a3d2af5703b}\label{structRTreeRect_ae2a6a2b65001c917f58c7a3d2af5703b} 
+TD {\bfseries centerX} () const
+\begin{DoxyCompactList}\small\item\em Devuelve la coordenada X del centro. \end{DoxyCompactList}\item 
+\Hypertarget{structRTreeRect_ae6e11fd75ae9df84f85420e954da59c3}\label{structRTreeRect_ae6e11fd75ae9df84f85420e954da59c3} 
+TD {\bfseries centerY} () const
+\begin{DoxyCompactList}\small\item\em Devuelve la coordenada Y del centro. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{structRTreeRect_a352812de46dd11a5c338b1d93ce9a132}{expand}} (const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&other)
+\begin{DoxyCompactList}\small\item\em Expande este rectángulo para contener también a {\ttfamily other}. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \mbox{\hyperlink{structRTreeRect_ac72e35739dc346793bf3fcfcac795ffd}{united}} (const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&other) const
+\begin{DoxyCompactList}\small\item\em Calcula la unión de dos rectángulos. \end{DoxyCompactList}\item 
+TB \mbox{\hyperlink{structRTreeRect_ad3debdaecc9c7d83115385eafdc3e71c}{intersects}} (const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&other) const
+\begin{DoxyCompactList}\small\item\em Comprueba si dos rectángulos se intersectan. \end{DoxyCompactList}\item 
+TB \mbox{\hyperlink{structRTreeRect_a4011b2376a0edc24ab8e64afba4801fd}{contains}} (const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&other) const
+\begin{DoxyCompactList}\small\item\em Comprueba si este rectángulo contiene a {\ttfamily other}. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Static Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+static \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \mbox{\hyperlink{structRTreeRect_ab4ab0e21a43139628563e48b849a7871}{point}} (TD x, TD y)
+\begin{DoxyCompactList}\small\item\em Construye un rectángulo degenerado que representa un punto. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{structRTreeRect_a76181c90a336deb9996d505332bb030b}\label{structRTreeRect_a76181c90a336deb9996d505332bb030b} 
+TD {\bfseries xmin} = std\+::numeric\+\_\+limits$<$TD$>$\+::infinity()
+\begin{DoxyCompactList}\small\item\em Límite izquierdo. \end{DoxyCompactList}\item 
+\Hypertarget{structRTreeRect_a864619b475df229b1476b5b8987f05ce}\label{structRTreeRect_a864619b475df229b1476b5b8987f05ce} 
+TD {\bfseries ymin} = std\+::numeric\+\_\+limits$<$TD$>$\+::infinity()
+\begin{DoxyCompactList}\small\item\em Límite inferior. \end{DoxyCompactList}\item 
+\Hypertarget{structRTreeRect_a8a65510fc92b4cffd0c42215f0d19c6a}\label{structRTreeRect_a8a65510fc92b4cffd0c42215f0d19c6a} 
+TD {\bfseries xmax} = -\/std\+::numeric\+\_\+limits$<$TD$>$\+::infinity()
+\begin{DoxyCompactList}\small\item\em Límite derecho. \end{DoxyCompactList}\item 
+\Hypertarget{structRTreeRect_ae8d0b92ae0dd14a760423155b8234e71}\label{structRTreeRect_ae8d0b92ae0dd14a760423155b8234e71} 
+TD {\bfseries ymax} = -\/std\+::numeric\+\_\+limits$<$TD$>$\+::infinity()
+\begin{DoxyCompactList}\small\item\em Límite superior. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Friends}
+\begin{DoxyCompactItemize}
+\item 
+std\+::ostream \& \mbox{\hyperlink{structRTreeRect_ad20afac91f6cafcb82beaf2511936c95}{operator$<$$<$}} (std\+::ostream \&os, const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&rect)
+\begin{DoxyCompactList}\small\item\em Imprime el rectángulo como {\ttfamily \mbox{[}xmin,ymin,xmax,ymax\mbox{]}}. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Rectángulo alineado a los ejes (MBR) usado por el R Tree. 
+
+Un rectángulo vacío se representa con sus límites invertidos\+: {\ttfamily xmin \texorpdfstring{$>$}{>} xmax} o {\ttfamily ymin \texorpdfstring{$>$}{>} ymax}. 
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{structRTreeRect_a3b7b02df3acf5f63b9ac80a7acd2a5fd}\label{structRTreeRect_a3b7b02df3acf5f63b9ac80a7acd2a5fd} 
+\index{RTreeRect@{RTreeRect}!RTreeRect@{RTreeRect}}
+\index{RTreeRect@{RTreeRect}!RTreeRect@{RTreeRect}}
+\doxysubsubsection{\texorpdfstring{RTreeRect()}{RTreeRect()}}
+{\footnotesize\ttfamily RTree\+Rect\+::\+RTree\+Rect (\begin{DoxyParamCaption}\item[{TD}]{x1,  }\item[{TD}]{y1,  }\item[{TD}]{x2,  }\item[{TD}]{y2 }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Construye un rectángulo a partir de dos esquinas. 
+
+Las coordenadas se normalizan, de modo que no importa el orden en que se reciban las esquinas.
+
+
+\begin{DoxyParams}{Parameters}
+{\em x1} & Coordenada X de una esquina. \\
+\hline
+{\em y1} & Coordenada Y de una esquina. \\
+\hline
+{\em x2} & Coordenada X de la esquina opuesta. \\
+\hline
+{\em y2} & Coordenada Y de la esquina opuesta. \\
+\hline
+\end{DoxyParams}
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{structRTreeRect_a4011b2376a0edc24ab8e64afba4801fd}\label{structRTreeRect_a4011b2376a0edc24ab8e64afba4801fd} 
+\index{RTreeRect@{RTreeRect}!contains@{contains}}
+\index{contains@{contains}!RTreeRect@{RTreeRect}}
+\doxysubsubsection{\texorpdfstring{contains()}{contains()}}
+{\footnotesize\ttfamily TB RTree\+Rect\+::contains (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&}]{other }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Comprueba si este rectángulo contiene a {\ttfamily other}. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em other} & Rectángulo que se desea contener. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si {\ttfamily other} está completamente dentro de este. 
+\end{DoxyReturn}
+\Hypertarget{structRTreeRect_ae87f458c55e6c6a77f6562468644e138}\label{structRTreeRect_ae87f458c55e6c6a77f6562468644e138} 
+\index{RTreeRect@{RTreeRect}!empty@{empty}}
+\index{empty@{empty}!RTreeRect@{RTreeRect}}
+\doxysubsubsection{\texorpdfstring{empty()}{empty()}}
+{\footnotesize\ttfamily TB RTree\+Rect\+::empty (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Indica si el rectángulo está vacío. 
+
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si sus límites están invertidos. 
+\end{DoxyReturn}
+\Hypertarget{structRTreeRect_a352812de46dd11a5c338b1d93ce9a132}\label{structRTreeRect_a352812de46dd11a5c338b1d93ce9a132} 
+\index{RTreeRect@{RTreeRect}!expand@{expand}}
+\index{expand@{expand}!RTreeRect@{RTreeRect}}
+\doxysubsubsection{\texorpdfstring{expand()}{expand()}}
+{\footnotesize\ttfamily void RTree\+Rect\+::expand (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&}]{other }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Expande este rectángulo para contener también a {\ttfamily other}. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em other} & Rectángulo que se incorpora a la expansión. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{structRTreeRect_ad3debdaecc9c7d83115385eafdc3e71c}\label{structRTreeRect_ad3debdaecc9c7d83115385eafdc3e71c} 
+\index{RTreeRect@{RTreeRect}!intersects@{intersects}}
+\index{intersects@{intersects}!RTreeRect@{RTreeRect}}
+\doxysubsubsection{\texorpdfstring{intersects()}{intersects()}}
+{\footnotesize\ttfamily TB RTree\+Rect\+::intersects (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&}]{other }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Comprueba si dos rectángulos se intersectan. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em other} & Rectángulo que se compara. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si sus áreas se solapan, aunque sea en un borde. 
+\end{DoxyReturn}
+\Hypertarget{structRTreeRect_ab4ab0e21a43139628563e48b849a7871}\label{structRTreeRect_ab4ab0e21a43139628563e48b849a7871} 
+\index{RTreeRect@{RTreeRect}!point@{point}}
+\index{point@{point}!RTreeRect@{RTreeRect}}
+\doxysubsubsection{\texorpdfstring{point()}{point()}}
+{\footnotesize\ttfamily static \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} RTree\+Rect\+::point (\begin{DoxyParamCaption}\item[{TD}]{x,  }\item[{TD}]{y }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [static]}}
+
+
+
+Construye un rectángulo degenerado que representa un punto. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em x} & Coordenada X del punto. \\
+\hline
+{\em y} & Coordenada Y del punto. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Rectángulo de área cero centrado en {\ttfamily x}, {\ttfamily y}. 
+\end{DoxyReturn}
+\Hypertarget{structRTreeRect_afac24333fc4b50db9ee8322a4e3c8b78}\label{structRTreeRect_afac24333fc4b50db9ee8322a4e3c8b78} 
+\index{RTreeRect@{RTreeRect}!set@{set}}
+\index{set@{set}!RTreeRect@{RTreeRect}}
+\doxysubsubsection{\texorpdfstring{set()}{set()}}
+{\footnotesize\ttfamily void RTree\+Rect\+::set (\begin{DoxyParamCaption}\item[{TD}]{x1,  }\item[{TD}]{y1,  }\item[{TD}]{x2,  }\item[{TD}]{y2 }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Asigna las esquinas del rectángulo, normalizando sus límites. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em x1} & Coordenada X de una esquina. \\
+\hline
+{\em y1} & Coordenada Y de una esquina. \\
+\hline
+{\em x2} & Coordenada X de la esquina opuesta. \\
+\hline
+{\em y2} & Coordenada Y de la esquina opuesta. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{structRTreeRect_ac72e35739dc346793bf3fcfcac795ffd}\label{structRTreeRect_ac72e35739dc346793bf3fcfcac795ffd} 
+\index{RTreeRect@{RTreeRect}!united@{united}}
+\index{united@{united}!RTreeRect@{RTreeRect}}
+\doxysubsubsection{\texorpdfstring{united()}{united()}}
+{\footnotesize\ttfamily \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} RTree\+Rect\+::united (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&}]{other }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Calcula la unión de dos rectángulos. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em other} & Rectángulo que se une a este. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Menor rectángulo que contiene ambos. 
+\end{DoxyReturn}
+
+
+\doxysubsection{Friends And Related Symbol Documentation}
+\Hypertarget{structRTreeRect_ad20afac91f6cafcb82beaf2511936c95}\label{structRTreeRect_ad20afac91f6cafcb82beaf2511936c95} 
+\index{RTreeRect@{RTreeRect}!operator$<$$<$@{operator$<$$<$}}
+\index{operator$<$$<$@{operator$<$$<$}!RTreeRect@{RTreeRect}}
+\doxysubsubsection{\texorpdfstring{operator$<$$<$}{operator<<}}
+{\footnotesize\ttfamily std\+::ostream \& operator$<$$<$ (\begin{DoxyParamCaption}\item[{std\+::ostream \&}]{os,  }\item[{const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&}]{rect }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [friend]}}
+
+
+
+Imprime el rectángulo como {\ttfamily \mbox{[}xmin,ymin,xmax,ymax\mbox{]}}. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em os} & Flujo de salida. \\
+\hline
+{\em rect} & Rectángulo que se imprime. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+El flujo de salida actualizado. 
+\end{DoxyReturn}
+
+
+The documentation for this struct was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+containers/\mbox{\hyperlink{rtree_8h}{rtree.\+h}}\end{DoxyCompactItemize}

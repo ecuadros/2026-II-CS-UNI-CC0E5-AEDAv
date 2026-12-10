@@ -1,0 +1,113 @@
+\doxysection{RTree\+Branch\texorpdfstring{$<$}{<} T, \+\_\+\+Ref \texorpdfstring{$>$}{>} Class Template Reference}
+\hypertarget{classRTreeBranch}{}\label{classRTreeBranch}\index{RTreeBranch$<$ T, \_Ref $>$@{RTreeBranch$<$ T, \_Ref $>$}}
+
+
+Nodo del R Tree.  
+
+
+
+
+{\ttfamily \#include $<$rtree.\+h$>$}
+
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classRTreeBranch_a26524c5c8e806c4aa92d1dfdd08889f5}\label{classRTreeBranch_a26524c5c8e806c4aa92d1dfdd08889f5} 
+using {\bfseries Entry} = \mbox{\hyperlink{classRTreeEntryNode}{RTree\+Entry\+Node}}$<$ T, \+\_\+\+Ref $>$
+\begin{DoxyCompactList}\small\item\em Tipo de entrada. \end{DoxyCompactList}\item 
+\Hypertarget{classRTreeBranch_aebd1540f30e11c59d40151d141623c99}\label{classRTreeBranch_aebd1540f30e11c59d40151d141623c99} 
+using {\bfseries Entry\+Ptr} = \mbox{\hyperlink{classRTreeBranch_a26524c5c8e806c4aa92d1dfdd08889f5}{Entry}} \texorpdfstring{$\ast$}{*}
+\begin{DoxyCompactList}\small\item\em Puntero a entrada. \end{DoxyCompactList}\item 
+\Hypertarget{classRTreeBranch_a0c2690a8817836b302dc3d65d901102e}\label{classRTreeBranch_a0c2690a8817836b302dc3d65d901102e} 
+using {\bfseries Branch} = \mbox{\hyperlink{classRTreeBranch}{RTree\+Branch}}$<$ T, \+\_\+\+Ref $>$
+\begin{DoxyCompactList}\small\item\em Tipo de este nodo. \end{DoxyCompactList}\item 
+\Hypertarget{classRTreeBranch_ae2d629cf9d7eec4d54ac5eb3b8a2542b}\label{classRTreeBranch_ae2d629cf9d7eec4d54ac5eb3b8a2542b} 
+using {\bfseries Branch\+Ptr} = \mbox{\hyperlink{classRTreeBranch_a0c2690a8817836b302dc3d65d901102e}{Branch}} \texorpdfstring{$\ast$}{*}
+\begin{DoxyCompactList}\small\item\em Puntero a nodo. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{classRTreeBranch_a6e9ae26be461912e13412d4646beadf6}{RTree\+Branch}} (TB leaf, TX level)
+\begin{DoxyCompactList}\small\item\em Construye un nodo hoja o interno. \end{DoxyCompactList}\item 
+TB \mbox{\hyperlink{classRTreeBranch_afdfecf42c9bbaa35fbc9a1d1dd95bb72}{is\+Leaf}} () const
+\begin{DoxyCompactList}\small\item\em Indica si el nodo es una hoja. \end{DoxyCompactList}\item 
+\Hypertarget{classRTreeBranch_a32413ddf8b11e82a7f002789aa999162}\label{classRTreeBranch_a32413ddf8b11e82a7f002789aa999162} 
+void {\bfseries recompute\+Box} ()
+\begin{DoxyCompactList}\small\item\em Recalcula el MBR que cubre todas las entradas o hijos del nodo. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classRTreeBranch_a078da14fcfa3d368c7dd335e66c09da6}\label{classRTreeBranch_a078da14fcfa3d368c7dd335e66c09da6} 
+TB {\bfseries m\+\_\+leaf}
+\begin{DoxyCompactList}\small\item\em {\ttfamily true} si el nodo es hoja. \end{DoxyCompactList}\item 
+\Hypertarget{classRTreeBranch_a2f67ad71b1cb45e7e9c1f08dd2af6627}\label{classRTreeBranch_a2f67ad71b1cb45e7e9c1f08dd2af6627} 
+TX {\bfseries m\+\_\+level}
+\begin{DoxyCompactList}\small\item\em Nivel; 0 en las hojas. \end{DoxyCompactList}\item 
+\Hypertarget{classRTreeBranch_a09c8f24734cc406d356c5d47bb960f7f}\label{classRTreeBranch_a09c8f24734cc406d356c5d47bb960f7f} 
+\mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} {\bfseries m\+\_\+box}
+\begin{DoxyCompactList}\small\item\em MBR de todo el contenido del nodo. \end{DoxyCompactList}\item 
+\Hypertarget{classRTreeBranch_acb197fbd9883f94b4318566120dacaff}\label{classRTreeBranch_acb197fbd9883f94b4318566120dacaff} 
+std\+::vector$<$ \mbox{\hyperlink{classRTreeBranch_aebd1540f30e11c59d40151d141623c99}{Entry\+Ptr}} $>$ {\bfseries m\+\_\+entries}
+\begin{DoxyCompactList}\small\item\em Entradas de una hoja. \end{DoxyCompactList}\item 
+\Hypertarget{classRTreeBranch_a2dd655d97eede4149533200b4d3338df}\label{classRTreeBranch_a2dd655d97eede4149533200b4d3338df} 
+std\+::vector$<$ \mbox{\hyperlink{classRTreeBranch_ae2d629cf9d7eec4d54ac5eb3b8a2542b}{Branch\+Ptr}} $>$ {\bfseries m\+\_\+children}
+\begin{DoxyCompactList}\small\item\em Hijos de un nodo interno. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+\subsubsection*{template$<$typename T, typename \+\_\+\+Ref$>$\newline
+class RTree\+Branch$<$ T, \+\_\+\+Ref $>$}
+Nodo del R Tree. 
+
+Las hojas guardan entradas y los nodos internos guardan hijos. En ambos casos se mantiene el MBR que cubre todo el contenido del nodo.
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em T} & Tipo del valor almacenado. \\
+\hline
+{\em \+\_\+\+Ref} & Tipo de la referencia asociada. \\
+\hline
+\end{DoxyTemplParams}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{classRTreeBranch_a6e9ae26be461912e13412d4646beadf6}\label{classRTreeBranch_a6e9ae26be461912e13412d4646beadf6} 
+\index{RTreeBranch$<$ T, \_Ref $>$@{RTreeBranch$<$ T, \_Ref $>$}!RTreeBranch@{RTreeBranch}}
+\index{RTreeBranch@{RTreeBranch}!RTreeBranch$<$ T, \_Ref $>$@{RTreeBranch$<$ T, \_Ref $>$}}
+\doxysubsubsection{\texorpdfstring{RTreeBranch()}{RTreeBranch()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref $>$ \\
+\mbox{\hyperlink{classRTreeBranch}{RTree\+Branch}}$<$ T, \+\_\+\+Ref $>$\mbox{\hyperlink{classRTreeBranch}{\+::\+RTree\+Branch}} (\begin{DoxyParamCaption}\item[{TB}]{leaf,  }\item[{TX}]{level }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Construye un nodo hoja o interno. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em leaf} & {\ttfamily true} para una hoja. \\
+\hline
+{\em level} & Nivel del nodo; 0 para hojas. \\
+\hline
+\end{DoxyParams}
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{classRTreeBranch_afdfecf42c9bbaa35fbc9a1d1dd95bb72}\label{classRTreeBranch_afdfecf42c9bbaa35fbc9a1d1dd95bb72} 
+\index{RTreeBranch$<$ T, \_Ref $>$@{RTreeBranch$<$ T, \_Ref $>$}!isLeaf@{isLeaf}}
+\index{isLeaf@{isLeaf}!RTreeBranch$<$ T, \_Ref $>$@{RTreeBranch$<$ T, \_Ref $>$}}
+\doxysubsubsection{\texorpdfstring{isLeaf()}{isLeaf()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref $>$ \\
+TB \mbox{\hyperlink{classRTreeBranch}{RTree\+Branch}}$<$ T, \+\_\+\+Ref $>$\+::is\+Leaf (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Indica si el nodo es una hoja. 
+
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si almacena entradas en lugar de hijos. 
+\end{DoxyReturn}
+
+
+The documentation for this class was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+containers/\mbox{\hyperlink{rtree_8h}{rtree.\+h}}\end{DoxyCompactItemize}

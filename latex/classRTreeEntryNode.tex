@@ -1,0 +1,146 @@
+\doxysection{RTree\+Entry\+Node\texorpdfstring{$<$}{<} T, \+\_\+\+Ref \texorpdfstring{$>$}{>} Class Template Reference}
+\hypertarget{classRTreeEntryNode}{}\label{classRTreeEntryNode}\index{RTreeEntryNode$<$ T, \_Ref $>$@{RTreeEntryNode$<$ T, \_Ref $>$}}
+
+
+Entrada del R Tree.  
+
+
+
+
+{\ttfamily \#include $<$rtree.\+h$>$}
+
+Inheritance diagram for RTree\+Entry\+Node\texorpdfstring{$<$}{<} T, \+\_\+\+Ref \texorpdfstring{$>$}{>}\+:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{classRTreeEntryNode}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classRTreeEntryNode_a41bfcccd78d2138b873aa613e8dcc57a}\label{classRTreeEntryNode_a41bfcccd78d2138b873aa613e8dcc57a} 
+using {\bfseries My\+Self} = \mbox{\hyperlink{classRTreeEntryNode}{RTree\+Entry\+Node}}$<$ T, \+\_\+\+Ref $>$
+\begin{DoxyCompactList}\small\item\em Tipo de esta clase. \end{DoxyCompactList}\item 
+\Hypertarget{classRTreeEntryNode_a638340100ede6eb169dde6915de206ef}\label{classRTreeEntryNode_a638340100ede6eb169dde6915de206ef} 
+using {\bfseries Parent} = General\+Node$<$ T, \+\_\+\+Ref $>$
+\begin{DoxyCompactList}\small\item\em Clase base. \end{DoxyCompactList}\item 
+\Hypertarget{classRTreeEntryNode_aaca3edd565b0e8e63d067f7bb6f7d48a}\label{classRTreeEntryNode_aaca3edd565b0e8e63d067f7bb6f7d48a} 
+using {\bfseries Node} = \mbox{\hyperlink{classRTreeEntryNode_a41bfcccd78d2138b873aa613e8dcc57a}{My\+Self}}
+\begin{DoxyCompactList}\small\item\em Alias del tipo de nodo. \end{DoxyCompactList}\item 
+\Hypertarget{classRTreeEntryNode_a3ff185ad37f1390ae6d8332afcf7e45b}\label{classRTreeEntryNode_a3ff185ad37f1390ae6d8332afcf7e45b} 
+using {\bfseries Node\+Ptr} = \mbox{\hyperlink{classRTreeEntryNode_aaca3edd565b0e8e63d067f7bb6f7d48a}{Node}} \texorpdfstring{$\ast$}{*}
+\begin{DoxyCompactList}\small\item\em Puntero a una entrada. \end{DoxyCompactList}\item 
+\Hypertarget{classRTreeEntryNode_a7fa64e6d69979de07dd6628fa52b3e55}\label{classRTreeEntryNode_a7fa64e6d69979de07dd6628fa52b3e55} 
+using {\bfseries value\+\_\+type} = T
+\begin{DoxyCompactList}\small\item\em Tipo del valor. \end{DoxyCompactList}\item 
+\Hypertarget{classRTreeEntryNode_aa7805d9591991fdd05c80b7761a60ffc}\label{classRTreeEntryNode_aa7805d9591991fdd05c80b7761a60ffc} 
+using {\bfseries Ref} = \+\_\+\+Ref
+\begin{DoxyCompactList}\small\item\em Tipo de la referencia. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classRTreeEntryNode_af38b89cf977667a67700db1b1037ee9a}\label{classRTreeEntryNode_af38b89cf977667a67700db1b1037ee9a} 
+{\bfseries RTree\+Entry\+Node} ()
+\begin{DoxyCompactList}\small\item\em Construye una entrada vacía con MBR vacío. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classRTreeEntryNode_a1326f93f66a6347e2f3502d0da9bd418}{RTree\+Entry\+Node}} (const T \&value, \mbox{\hyperlink{classRTreeEntryNode_aa7805d9591991fdd05c80b7761a60ffc}{Ref}} ref, const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&\mbox{\hyperlink{classRTreeEntryNode_a0aacf3cd37fed7d80aedd11f4190f257}{rect}})
+\begin{DoxyCompactList}\small\item\em Construye una entrada con valor, referencia y MBR. \end{DoxyCompactList}\item 
+\Hypertarget{classRTreeEntryNode_aaef54753fa0ee2aa43b17e3504566d32}\label{classRTreeEntryNode_aaef54753fa0ee2aa43b17e3504566d32} 
+const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \& {\bfseries get\+Rect} () const
+\begin{DoxyCompactList}\small\item\em Devuelve una referencia constante al MBR de la entrada. \end{DoxyCompactList}\item 
+\Hypertarget{classRTreeEntryNode_a0aacf3cd37fed7d80aedd11f4190f257}\label{classRTreeEntryNode_a0aacf3cd37fed7d80aedd11f4190f257} 
+\mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \& {\bfseries rect} ()
+\begin{DoxyCompactList}\small\item\em Devuelve una referencia mutable al MBR de la entrada. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classRTreeEntryNode_af7865c5c31437a4a61261c02e89bc9d1}{set\+Rect}} (const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&\mbox{\hyperlink{classRTreeEntryNode_a0aacf3cd37fed7d80aedd11f4190f257}{rect}})
+\begin{DoxyCompactList}\small\item\em Actualiza el MBR de la entrada. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Friends}
+\begin{DoxyCompactItemize}
+\item 
+std\+::ostream \& \mbox{\hyperlink{classRTreeEntryNode_a2c1bbca210a45bedee87e9a0362bf677}{operator$<$$<$}} (std\+::ostream \&os, const \mbox{\hyperlink{classRTreeEntryNode}{RTree\+Entry\+Node}} \&node)
+\begin{DoxyCompactList}\small\item\em Imprime la entrada como {\ttfamily (valor,referencia,MBR)}. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+\subsubsection*{template$<$typename T, typename \+\_\+\+Ref$>$\newline
+class RTree\+Entry\+Node$<$ T, \+\_\+\+Ref $>$}
+Entrada del R Tree. 
+
+Hereda el valor y la referencia de General\+Node y agrega el rectángulo MBR que describe la posición o la extensión espacial de la entrada.
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em T} & Tipo del valor almacenado. \\
+\hline
+{\em \+\_\+\+Ref} & Tipo de la referencia asociada. \\
+\hline
+\end{DoxyTemplParams}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{classRTreeEntryNode_a1326f93f66a6347e2f3502d0da9bd418}\label{classRTreeEntryNode_a1326f93f66a6347e2f3502d0da9bd418} 
+\index{RTreeEntryNode$<$ T, \_Ref $>$@{RTreeEntryNode$<$ T, \_Ref $>$}!RTreeEntryNode@{RTreeEntryNode}}
+\index{RTreeEntryNode@{RTreeEntryNode}!RTreeEntryNode$<$ T, \_Ref $>$@{RTreeEntryNode$<$ T, \_Ref $>$}}
+\doxysubsubsection{\texorpdfstring{RTreeEntryNode()}{RTreeEntryNode()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref $>$ \\
+\mbox{\hyperlink{classRTreeEntryNode}{RTree\+Entry\+Node}}$<$ T, \+\_\+\+Ref $>$\mbox{\hyperlink{classRTreeEntryNode}{\+::\+RTree\+Entry\+Node}} (\begin{DoxyParamCaption}\item[{const T \&}]{value,  }\item[{\mbox{\hyperlink{classRTreeEntryNode_aa7805d9591991fdd05c80b7761a60ffc}{Ref}}}]{ref,  }\item[{const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&}]{rect }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Construye una entrada con valor, referencia y MBR. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Valor almacenado. \\
+\hline
+{\em ref} & Referencia asociada. \\
+\hline
+{\em rect} & Rectángulo MBR de la entrada. \\
+\hline
+\end{DoxyParams}
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{classRTreeEntryNode_af7865c5c31437a4a61261c02e89bc9d1}\label{classRTreeEntryNode_af7865c5c31437a4a61261c02e89bc9d1} 
+\index{RTreeEntryNode$<$ T, \_Ref $>$@{RTreeEntryNode$<$ T, \_Ref $>$}!setRect@{setRect}}
+\index{setRect@{setRect}!RTreeEntryNode$<$ T, \_Ref $>$@{RTreeEntryNode$<$ T, \_Ref $>$}}
+\doxysubsubsection{\texorpdfstring{setRect()}{setRect()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref $>$ \\
+void \mbox{\hyperlink{classRTreeEntryNode}{RTree\+Entry\+Node}}$<$ T, \+\_\+\+Ref $>$\+::set\+Rect (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{structRTreeRect}{RTree\+Rect}} \&}]{rect }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Actualiza el MBR de la entrada. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em rect} & Nuevo rectángulo. \\
+\hline
+\end{DoxyParams}
+
+
+\doxysubsection{Friends And Related Symbol Documentation}
+\Hypertarget{classRTreeEntryNode_a2c1bbca210a45bedee87e9a0362bf677}\label{classRTreeEntryNode_a2c1bbca210a45bedee87e9a0362bf677} 
+\index{RTreeEntryNode$<$ T, \_Ref $>$@{RTreeEntryNode$<$ T, \_Ref $>$}!operator$<$$<$@{operator$<$$<$}}
+\index{operator$<$$<$@{operator$<$$<$}!RTreeEntryNode$<$ T, \_Ref $>$@{RTreeEntryNode$<$ T, \_Ref $>$}}
+\doxysubsubsection{\texorpdfstring{operator$<$$<$}{operator<<}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref $>$ \\
+std\+::ostream \& operator$<$$<$ (\begin{DoxyParamCaption}\item[{std\+::ostream \&}]{os,  }\item[{const \mbox{\hyperlink{classRTreeEntryNode}{RTree\+Entry\+Node}}$<$ T, \+\_\+\+Ref $>$ \&}]{node }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [friend]}}
+
+
+
+Imprime la entrada como {\ttfamily (valor,referencia,MBR)}. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em os} & Flujo de salida. \\
+\hline
+{\em node} & Entrada que se imprime. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+El flujo de salida actualizado. 
+\end{DoxyReturn}
+
+
+The documentation for this class was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+containers/\mbox{\hyperlink{rtree_8h}{rtree.\+h}}\end{DoxyCompactItemize}

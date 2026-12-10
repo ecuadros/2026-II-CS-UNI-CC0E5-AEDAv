@@ -1,0 +1,1243 @@
+\doxysection{Base\+BPlus\+Tree\texorpdfstring{$<$}{<} Traits, Mixins \texorpdfstring{$>$}{>} Class Template Reference}
+\hypertarget{classBaseBPlusTree}{}\label{classBaseBPlusTree}\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+
+
+Implementación base de un B+ Tree.  
+
+
+
+
+{\ttfamily \#include $<$bplus\+\_\+tree.\+h$>$}
+
+Inheritance diagram for Base\+BPlus\+Tree\texorpdfstring{$<$}{<} Traits, Mixins \texorpdfstring{$>$}{>}\+:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{classBaseBPlusTree}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classBaseBPlusTree_a91527e73fc287af1f68cb6f3e775c94b}\label{classBaseBPlusTree_a91527e73fc287af1f68cb6f3e775c94b} 
+using {\bfseries My\+Self} = \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}
+\begin{DoxyCompactList}\small\item\em Tipo de esta clase. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseBPlusTree_a754e22a92e02cb90e16bfa5048e01a66}\label{classBaseBPlusTree_a754e22a92e02cb90e16bfa5048e01a66} 
+using {\bfseries Parent} = General\+Container$<$ Traits, Mixins... $>$
+\begin{DoxyCompactList}\small\item\em Clase base. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseBPlusTree_a708485753bab11be2cd8d9f27c36673e}\label{classBaseBPlusTree_a708485753bab11be2cd8d9f27c36673e} 
+using {\bfseries Node\+Ptr} = Node \texorpdfstring{$\ast$}{*}
+\begin{DoxyCompactList}\small\item\em Puntero a nodo hoja. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseBPlusTree_a25e961ed280f0954f642c65ef2346aa7}\label{classBaseBPlusTree_a25e961ed280f0954f642c65ef2346aa7} 
+using {\bfseries Page} = typename Traits\+::\+Page
+\begin{DoxyCompactList}\small\item\em Tipo de página. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}\label{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab} 
+using {\bfseries Page\+Ptr} = \mbox{\hyperlink{classBaseBPlusTree_a25e961ed280f0954f642c65ef2346aa7}{Page}} \texorpdfstring{$\ast$}{*}
+\begin{DoxyCompactList}\small\item\em Puntero a página. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseBPlusTree_a2a00c26e32a33824e8c3517ebd7706a9}\label{classBaseBPlusTree_a2a00c26e32a33824e8c3517ebd7706a9} 
+using {\bfseries Forward\+Iterator} = typename Traits\+::\+Forward\+Iterator
+\begin{DoxyCompactList}\small\item\em Iterador ascendente. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseBPlusTree_a4dd279e92a09f34ec2fadd5269a9d945}\label{classBaseBPlusTree_a4dd279e92a09f34ec2fadd5269a9d945} 
+using {\bfseries Backward\+Iterator} = typename Traits\+::\+Backward\+Iterator
+\begin{DoxyCompactList}\small\item\em Iterador descendente. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseBPlusTree_a9e97316c8fda3032d9ac984052df92a6}\label{classBaseBPlusTree_a9e97316c8fda3032d9ac984052df92a6} 
+using {\bfseries Compare} = typename Traits\+::\+Compare
+\begin{DoxyCompactList}\small\item\em Comparador de claves. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{classBaseBPlusTree_a2d7cbf8ebeac3f721ab4850e2fd8527b}{Base\+BPlus\+Tree}} (int \mbox{\hyperlink{classBaseBPlusTree_a91a8847d3126714ed95d79b3a14f1723}{order}}=\mbox{\hyperlink{bplus__tree_8h_aeab5ba8b87139041bd9817776fe5cee9}{DEFAULT\+\_\+\+BPLUS\+\_\+\+TREE\+\_\+\+ORDER}}, bool \mbox{\hyperlink{classBaseBPlusTree_a9836732ce736a1d20d1445f6d4ba4e74}{unique}}=true)
+\begin{DoxyCompactList}\small\item\em Construye un B+ Tree vacío. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseBPlusTree_a25d635095601c02d906da43b2c565d1b}{Base\+BPlus\+Tree}} (const \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}} \&another)
+\begin{DoxyCompactList}\small\item\em Construye una copia profunda de otro B+ Tree. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseBPlusTree_aa47c8c0805d25ece53242c6f92ac6d46}{Base\+BPlus\+Tree}} (\mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}} \&\&another) noexcept
+\begin{DoxyCompactList}\small\item\em Transfiere el contenido de otro B+ Tree. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}} \& \mbox{\hyperlink{classBaseBPlusTree_a8b34d5061aa8204db8abc8c377d90af5}{operator=}} (const \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}} \&another)
+\begin{DoxyCompactList}\small\item\em Asigna una copia profunda de otro B+ Tree. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}} \& \mbox{\hyperlink{classBaseBPlusTree_af10e3c470034841ae3d0f97d34634ac0}{operator=}} (\mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}} \&\&another) noexcept
+\begin{DoxyCompactList}\small\item\em Transfiere el contenido de otro B+ Tree a este. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseBPlusTree_a99ae8cb31e39eec94cf0be0019d5323c}\label{classBaseBPlusTree_a99ae8cb31e39eec94cf0be0019d5323c} 
+virtual {\bfseries \texorpdfstring{$\sim$}{\string~}\+Base\+BPlus\+Tree} ()
+\begin{DoxyCompactList}\small\item\em Libera todas las páginas del árbol. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseBPlusTree_af5c845a32b200b18552de75dc0555c37}\label{classBaseBPlusTree_af5c845a32b200b18552de75dc0555c37} 
+void {\bfseries clear} () override
+\begin{DoxyCompactList}\small\item\em Elimina todas las claves y deja el árbol vacío. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseBPlusTree_aef68c9f5731a90e442022d1cc3117acb}{push\+\_\+back}} (const value\+\_\+type \&value, Ref ref) override
+\begin{DoxyCompactList}\small\item\em Inserta una clave mediante la interfaz de Container\+Core. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{classBaseBPlusTree_a1acbf1c930d7417d26c3e82565d2bf77}{empty}} () const override
+\begin{DoxyCompactList}\small\item\em Comprueba si el árbol está vacío. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{classBaseBPlusTree_a0d1815cff3989d51ec2cadf55c560e25}{insert}} (const value\+\_\+type \&value, Ref ref=Ref\{\})
+\begin{DoxyCompactList}\small\item\em Inserta una clave con su referencia. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{classBaseBPlusTree_a4cc9df5a959657d5a76f6b6a46bec813}{Insert}} (const value\+\_\+type \&key, Ref ref)
+\begin{DoxyCompactList}\small\item\em Alias de compatibilidad de \doxylink{classBaseBPlusTree_a0d1815cff3989d51ec2cadf55c560e25}{insert()}. \end{DoxyCompactList}\item 
+Node \mbox{\hyperlink{classBaseBPlusTree_a7e89b9df8711f420066d5f9ccca76fa9}{remove}} (const value\+\_\+type \&value)
+\begin{DoxyCompactList}\small\item\em Elimina una clave y devuelve una copia del nodo eliminado. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{classBaseBPlusTree_a394af6fbb92d343339f9e84096239455}{remove}} (const value\+\_\+type \&value, Ref ref)
+\begin{DoxyCompactList}\small\item\em Elimina una clave usando la firma de compatibilidad. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{classBaseBPlusTree_ae6b5ceec0300a2cecb1922262ed35916}{Remove}} (const value\+\_\+type \&key, Ref ref=Ref\{\})
+\begin{DoxyCompactList}\small\item\em Alias de compatibilidad de \doxylink{classBaseBPlusTree_a7e89b9df8711f420066d5f9ccca76fa9}{remove()}. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{classBaseBPlusTree_a8e04a0360708ba6e5a002f71cff98d77}{erase}} (const value\+\_\+type \&value)
+\begin{DoxyCompactList}\small\item\em Elimina una clave sin devolver el nodo. \end{DoxyCompactList}\item 
+Node \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{classBaseBPlusTree_a40b15898b159fbc85bea8755cfb3dfb5}{find\+Node\+Ptr}} (const value\+\_\+type \&value)
+\begin{DoxyCompactList}\small\item\em Busca una clave y devuelve el puntero a su nodo. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{classBaseBPlusTree_afe9743beb8fcb533b726b06067770a40}{contains}} (const value\+\_\+type \&value)
+\begin{DoxyCompactList}\small\item\em Comprueba si una clave está almacenada. \end{DoxyCompactList}\item 
+Node \& \mbox{\hyperlink{classBaseBPlusTree_a403ae3061bd0393cbf040ccd2c050612}{search}} (const value\+\_\+type \&value)
+\begin{DoxyCompactList}\small\item\em Devuelve una referencia al nodo de una clave. \end{DoxyCompactList}\item 
+Ref \mbox{\hyperlink{classBaseBPlusTree_a161980c5ff81cbf8183810f6cf4a7426}{Search}} (const value\+\_\+type \&value)
+\begin{DoxyCompactList}\small\item\em Busca una clave y devuelve su referencia. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{classBaseBPlusTree_ac38d2bf3e22bf0977b172d91780f76fb}{Search}} (const value\+\_\+type \&value, Ref \&ref)
+\begin{DoxyCompactList}\small\item\em Busca una clave y escribe su referencia en un parámetro. \end{DoxyCompactList}\item 
+TS \mbox{\hyperlink{classBaseBPlusTree_af56dbc6c659b309beb62c88d8f728f51}{size}} () const
+\begin{DoxyCompactList}\small\item\em Devuelve la cantidad de claves almacenadas. \end{DoxyCompactList}\item 
+int \mbox{\hyperlink{classBaseBPlusTree_a691b8f81218b4558474bb794eb3f93b6}{height}} () const
+\begin{DoxyCompactList}\small\item\em Devuelve la altura del árbol. \end{DoxyCompactList}\item 
+int \mbox{\hyperlink{classBaseBPlusTree_a91a8847d3126714ed95d79b3a14f1723}{order}} () const
+\begin{DoxyCompactList}\small\item\em Devuelve el orden máximo del árbol. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseBPlusTree_a20c70e0155446236d793d95b220eea44}\label{classBaseBPlusTree_a20c70e0155446236d793d95b220eea44} 
+long {\bfseries Get\+Order} () const
+\begin{DoxyCompactList}\small\item\em Alias de compatibilidad de \doxylink{classBaseBPlusTree_a91a8847d3126714ed95d79b3a14f1723}{order()}. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{classBaseBPlusTree_a9836732ce736a1d20d1445f6d4ba4e74}{unique}} () const
+\begin{DoxyCompactList}\small\item\em Indica si el árbol rechaza claves duplicadas. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseBPlusTree_a2a00c26e32a33824e8c3517ebd7706a9}{Forward\+Iterator}} \mbox{\hyperlink{classBaseBPlusTree_aeff357ddb0bc681e8a67a7754d6048e2}{begin}} () const
+\begin{DoxyCompactList}\small\item\em Devuelve un iterador a la primera clave en orden ascendente. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseBPlusTree_a2a00c26e32a33824e8c3517ebd7706a9}{Forward\+Iterator}} \mbox{\hyperlink{classBaseBPlusTree_a1127a5d375a94334b74bafb30807aba9}{end}} () const
+\begin{DoxyCompactList}\small\item\em Devuelve el iterador final del recorrido ascendente. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseBPlusTree_a4dd279e92a09f34ec2fadd5269a9d945}{Backward\+Iterator}} \mbox{\hyperlink{classBaseBPlusTree_a0b5946263e337e3da827585e3132d604}{rbegin}} () const
+\begin{DoxyCompactList}\small\item\em Devuelve un iterador a la última clave en orden descendente. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseBPlusTree_a4dd279e92a09f34ec2fadd5269a9d945}{Backward\+Iterator}} \mbox{\hyperlink{classBaseBPlusTree_a821f845bd827e3684d23df772b8d5664}{rend}} () const
+\begin{DoxyCompactList}\small\item\em Devuelve el iterador final del recorrido descendente. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseBPlusTree_ab4d320929d1df0f596c4b1aedc8f98de}{Print}} (std\+::ostream \&os) const
+\begin{DoxyCompactList}\small\item\em Imprime la estructura del árbol por niveles. \end{DoxyCompactList}\item 
+{\footnotesize template$<$typename Func , typename... Args$>$ }\\void \mbox{\hyperlink{classBaseBPlusTree_a868e61778ad671023f47e59a5080d6f9}{Apply\+Function}} (Func func, Args \&\&... args)
+\begin{DoxyCompactList}\small\item\em Aplica una función a todos los nodos y reconstruye el árbol. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Protected Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+void \mbox{\hyperlink{classBaseBPlusTree_ae3d9d15b16191948d0c9ef5285c72124}{propagate\+Unlocked}} (\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} left, \mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} right, const value\+\_\+type \&separator)
+\begin{DoxyCompactList}\small\item\em Propaga una división desde un nodo hacia sus ancestros. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseBPlusTree_a954a6245424c05abefde890fffb4e422}{split\+Leaf\+Unlocked}} (\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} left, \mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} \&right, value\+\_\+type \&separator)
+\begin{DoxyCompactList}\small\item\em Divide una hoja y enlaza el nuevo nodo a la lista de hojas. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseBPlusTree_ada85a41b8a2e6b6df3fbaa99f3941b04}{split\+Internal\+Unlocked}} (\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} left, \mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} \&right, value\+\_\+type \&separator)
+\begin{DoxyCompactList}\small\item\em Divide un nodo interno y promueve la clave mediana. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseBPlusTree_a2e6750675b4821a6cbad401306283f37}{refresh\+Separators\+Unlocked}} (\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} page)
+\begin{DoxyCompactList}\small\item\em Recalcula los separadores de los ancestros de una página. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseBPlusTree_ad115842f6e421af24c94323697cf188c}{borrow\+Leaf\+Left\+Unlocked}} (\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} page, \mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} left, \mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} parent, int idx)
+\begin{DoxyCompactList}\small\item\em Toma la última entrada de la hoja izquierda. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseBPlusTree_ab162d240bf3a6786274e0fffefb1c622}{borrow\+Leaf\+Right\+Unlocked}} (\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} page, \mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} right, \mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} parent, int idx)
+\begin{DoxyCompactList}\small\item\em Toma la primera entrada de la hoja derecha. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseBPlusTree_a0d3279945f60e7d205a8619bd086cccb}{borrow\+Internal\+Left\+Unlocked}} (\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} page, \mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} left, \mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} parent, int idx)
+\begin{DoxyCompactList}\small\item\em Toma una clave y un hijo del nodo interno izquierdo. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseBPlusTree_ae7dfe4ddb54d015194526199fda746d5}{borrow\+Internal\+Right\+Unlocked}} (\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} page, \mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} right, \mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} parent, int idx)
+\begin{DoxyCompactList}\small\item\em Toma una clave y un hijo del nodo interno derecho. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseBPlusTree_ab3fc8c1fc7b451cb27ec393de342a84c}{merge\+Leaf\+Left\+Unlocked}} (\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} page, \mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} left, \mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} parent, int idx)
+\begin{DoxyCompactList}\small\item\em Fusiona una hoja con su hermana izquierda. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseBPlusTree_aa52ee13b9b829fffcb867f5add6496f5}{merge\+Leaf\+Right\+Unlocked}} (\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} page, \mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} right, \mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} parent, int idx)
+\begin{DoxyCompactList}\small\item\em Fusiona una hoja con su hermana derecha. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseBPlusTree_a939de094cbf087b566e3d59422f0436a}{merge\+Internal\+Left\+Unlocked}} (\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} page, \mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} left, \mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} parent, int idx)
+\begin{DoxyCompactList}\small\item\em Fusiona un nodo interno con su hermano izquierdo. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseBPlusTree_a3a40c909b30e8e11a80d9a84bff7b7cc}{merge\+Internal\+Right\+Unlocked}} (\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} page, \mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} right, \mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} parent, int idx)
+\begin{DoxyCompactList}\small\item\em Fusiona un nodo interno con su hermano derecho. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} \mbox{\hyperlink{classBaseBPlusTree_aea76aee9526c1a41a10e78a5dd6cd150}{fix\+Underflow\+Unlocked}} (\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} page)
+\begin{DoxyCompactList}\small\item\em Repara una página con underflow mediante préstamo o fusión. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseBPlusTree_adbcf8d7d6a6bdd91d6c86a3847d47434}{collapse\+Root\+Unlocked}} ()
+\begin{DoxyCompactList}\small\item\em Reduce la altura cuando la raíz queda sin claves. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseBPlusTree_ac803033379b23e07bde8306936c2ea71}{clear\+Unlocked}} ()
+\begin{DoxyCompactList}\small\item\em Elimina todo el árbol sin tomar el mutex. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseBPlusTree_ab42417a894b9f62eb10416d5cdb4e5ad}{rebuild\+Unlocked}} ()
+\begin{DoxyCompactList}\small\item\em Reconstruye el árbol a partir de sus elementos actuales. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} \mbox{\hyperlink{classBaseBPlusTree_a63e0d5c07f50c29ef1e4f1c0829bda5e}{clone\+Page\+Unlocked}} (\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} source, \mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} parent)
+\begin{DoxyCompactList}\small\item\em Clona recursivamente una página y su subárbol. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseBPlusTree_aa243d7b25aa07367beec88b591c3d631}{link\+Leaves\+Unlocked}} (\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} page, \mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} \&previous)
+\begin{DoxyCompactList}\small\item\em Enlaza en orden las hojas de un subárbol clonado. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{classBaseBPlusTree_aab3dde79bb60e224dfe4b43182b43ea1}{insert\+Unlocked}} (const value\+\_\+type \&key, Ref ref)
+\begin{DoxyCompactList}\small\item\em Inserta una clave sin tomar el mutex. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{classBaseBPlusTree_a70af1c886fc363b798d82be0950914a5}{remove\+Unlocked}} (const value\+\_\+type \&key, Node \texorpdfstring{$\ast$}{*}removed=nullptr)
+\begin{DoxyCompactList}\small\item\em Elimina una clave sin tomar el mutex. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Protected Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classBaseBPlusTree_a2a8e5b31c5d8d1816ff4174beec440f9}\label{classBaseBPlusTree_a2a8e5b31c5d8d1816ff4174beec440f9} 
+\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} {\bfseries m\+\_\+root} = nullptr
+\begin{DoxyCompactList}\small\item\em Raíz del árbol; {\ttfamily nullptr} si está vacío. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseBPlusTree_a0e48811fcc04749f60a5db3754025f06}\label{classBaseBPlusTree_a0e48811fcc04749f60a5db3754025f06} 
+\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} {\bfseries m\+\_\+leaf\+Head} = nullptr
+\begin{DoxyCompactList}\small\item\em Primera hoja enlazada. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseBPlusTree_a316d1ecf5e70f2d0317e5679e2e3b30e}\label{classBaseBPlusTree_a316d1ecf5e70f2d0317e5679e2e3b30e} 
+\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} {\bfseries m\+\_\+leaf\+Tail} = nullptr
+\begin{DoxyCompactList}\small\item\em Última hoja enlazada. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseBPlusTree_adb4880292b3ef23b4dfd51e428f84627}\label{classBaseBPlusTree_adb4880292b3ef23b4dfd51e428f84627} 
+int {\bfseries m\+\_\+order}
+\begin{DoxyCompactList}\small\item\em Máximo de claves por página. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseBPlusTree_aed5c69e89dd6db2838060120d1a51100}\label{classBaseBPlusTree_aed5c69e89dd6db2838060120d1a51100} 
+bool {\bfseries m\+\_\+unique}
+\begin{DoxyCompactList}\small\item\em {\ttfamily true} si no se admiten duplicados. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseBPlusTree_a9b53c383d68ad7a4da27abd4c928a806}\label{classBaseBPlusTree_a9b53c383d68ad7a4da27abd4c928a806} 
+TS {\bfseries m\+\_\+num\+Keys} = 0
+\begin{DoxyCompactList}\small\item\em Número total de claves. \end{DoxyCompactList}\item 
+\Hypertarget{classBaseBPlusTree_abb21449c2ef033ba8398bd677a0db1a2}\label{classBaseBPlusTree_abb21449c2ef033ba8398bd677a0db1a2} 
+int {\bfseries m\+\_\+height} = 0
+\begin{DoxyCompactList}\small\item\em Altura del árbol en niveles. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Friends}
+\begin{DoxyCompactItemize}
+\item 
+{\footnotesize template$<$typename Traits2 , template$<$ typename $>$ typename... Mixins2$>$ }\\void \mbox{\hyperlink{classBaseBPlusTree_a63adefe8e993ab1dd9fe0bda361b896c}{print\+\_\+bplus\+\_\+tree}} (const \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits2, Mixins2... $>$ \&tree)
+\begin{DoxyCompactList}\small\item\em Declara el acceso amistoso de \doxylink{classBaseBPlusTree_a63adefe8e993ab1dd9fe0bda361b896c}{print\+\_\+bplus\+\_\+tree()}. \end{DoxyCompactList}\item 
+std\+::ostream \& \mbox{\hyperlink{classBaseBPlusTree_a882898d59ebd675b9e09fa366c717124}{operator$<$$<$}} (std\+::ostream \&os, const \mbox{\hyperlink{classBaseBPlusTree_a91527e73fc287af1f68cb6f3e775c94b}{My\+Self}} \&tree)
+\begin{DoxyCompactList}\small\item\em Serializa el árbol en texto. \end{DoxyCompactList}\item 
+std\+::istream \& \mbox{\hyperlink{classBaseBPlusTree_a0db51a64818430ee9f258f5578c2a6f3}{operator$>$$>$}} (std\+::istream \&is, \mbox{\hyperlink{classBaseBPlusTree_a91527e73fc287af1f68cb6f3e775c94b}{My\+Self}} \&tree)
+\begin{DoxyCompactList}\small\item\em Carga un B+ Tree serializado en texto. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+\subsubsection*{template$<$typename Traits, template$<$ typename $>$ typename... Mixins$>$\newline
+class Base\+BPlus\+Tree$<$ Traits, Mixins $>$}
+Implementación base de un B+ Tree. 
+
+Almacena los datos solo en las hojas y mantiene los separadores de los nodos internos sincronizados con la clave mínima del hijo derecho. Las hojas están enlazadas para permitir iteración bidireccional en tiempo constante por elemento.
+
+El orden {\ttfamily order} es la cantidad máxima de claves por página. Los métodos públicos toman el mutex recursivo heredado de Container\+Core, de modo que una misma instancia puede utilizarse desde varios hilos.
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em Traits} & Política de comparación y tipos asociados. \\
+\hline
+{\em Mixins} & Mixins adicionales heredados de General\+Container. \\
+\hline
+\end{DoxyTemplParams}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{classBaseBPlusTree_a2d7cbf8ebeac3f721ab4850e2fd8527b}\label{classBaseBPlusTree_a2d7cbf8ebeac3f721ab4850e2fd8527b} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!BaseBPlusTree@{BaseBPlusTree}}
+\index{BaseBPlusTree@{BaseBPlusTree}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{BaseBPlusTree()}{BaseBPlusTree()}\hspace{0.1cm}{\footnotesize\ttfamily [1/3]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\mbox{\hyperlink{classBaseBPlusTree}{\+::\+Base\+BPlus\+Tree}} (\begin{DoxyParamCaption}\item[{int}]{order = {\ttfamily \mbox{\hyperlink{bplus__tree_8h_aeab5ba8b87139041bd9817776fe5cee9}{DEFAULT\+\_\+\+BPLUS\+\_\+\+TREE\+\_\+\+ORDER}}},  }\item[{bool}]{unique = {\ttfamily true} }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [explicit]}}
+
+
+
+Construye un B+ Tree vacío. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em order} & Máximo de claves por página; se normaliza a \texorpdfstring{$>$}{>}= 2. \\
+\hline
+{\em unique} & {\ttfamily true} para rechazar claves duplicadas. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classBaseBPlusTree_a25d635095601c02d906da43b2c565d1b}\label{classBaseBPlusTree_a25d635095601c02d906da43b2c565d1b} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!BaseBPlusTree@{BaseBPlusTree}}
+\index{BaseBPlusTree@{BaseBPlusTree}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{BaseBPlusTree()}{BaseBPlusTree()}\hspace{0.1cm}{\footnotesize\ttfamily [2/3]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\mbox{\hyperlink{classBaseBPlusTree}{\+::\+Base\+BPlus\+Tree}} (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$ \&}]{another }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Construye una copia profunda de otro B+ Tree. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em another} & Árbol que se desea copiar. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classBaseBPlusTree_aa47c8c0805d25ece53242c6f92ac6d46}\label{classBaseBPlusTree_aa47c8c0805d25ece53242c6f92ac6d46} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!BaseBPlusTree@{BaseBPlusTree}}
+\index{BaseBPlusTree@{BaseBPlusTree}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{BaseBPlusTree()}{BaseBPlusTree()}\hspace{0.1cm}{\footnotesize\ttfamily [3/3]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\mbox{\hyperlink{classBaseBPlusTree}{\+::\+Base\+BPlus\+Tree}} (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$ \&\&}]{another }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [noexcept]}}
+
+
+
+Transfiere el contenido de otro B+ Tree. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em another} & Árbol de origen; queda vacío tras la operación. \\
+\hline
+\end{DoxyParams}
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{classBaseBPlusTree_a868e61778ad671023f47e59a5080d6f9}\label{classBaseBPlusTree_a868e61778ad671023f47e59a5080d6f9} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!ApplyFunction@{ApplyFunction}}
+\index{ApplyFunction@{ApplyFunction}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{ApplyFunction()}{ApplyFunction()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+template$<$typename Func , typename... Args$>$ \\
+void \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::\+Apply\+Function (\begin{DoxyParamCaption}\item[{Func}]{func,  }\item[{Args \&\&...}]{args }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Aplica una función a todos los nodos y reconstruye el árbol. 
+
+La reconstrucción es necesaria porque la función puede modificar las claves en sitio y dejar obsoletos los separadores.
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em Func} & Tipo de la función aplicada. \\
+\hline
+{\em Args} & Tipos de los argumentos adicionales. \\
+\hline
+\end{DoxyTemplParams}
+
+\begin{DoxyParams}{Parameters}
+{\em func} & Función que recibe cada nodo. \\
+\hline
+{\em args} & Argumentos adicionales reenviados a {\ttfamily func}. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classBaseBPlusTree_aeff357ddb0bc681e8a67a7754d6048e2}\label{classBaseBPlusTree_aeff357ddb0bc681e8a67a7754d6048e2} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!begin@{begin}}
+\index{begin@{begin}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{begin()}{begin()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseBPlusTree_a2a00c26e32a33824e8c3517ebd7706a9}{Forward\+Iterator}} \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::begin (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve un iterador a la primera clave en orden ascendente. 
+
+\begin{DoxyReturn}{Returns}
+Iterador sobre la primera hoja y su primer elemento. 
+\end{DoxyReturn}
+\Hypertarget{classBaseBPlusTree_a0d3279945f60e7d205a8619bd086cccb}\label{classBaseBPlusTree_a0d3279945f60e7d205a8619bd086cccb} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!borrowInternalLeftUnlocked@{borrowInternalLeftUnlocked}}
+\index{borrowInternalLeftUnlocked@{borrowInternalLeftUnlocked}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{borrowInternalLeftUnlocked()}{borrowInternalLeftUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::borrow\+Internal\+Left\+Unlocked (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{page,  }\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{left,  }\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{parent,  }\item[{int}]{idx }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Toma una clave y un hijo del nodo interno izquierdo. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em page} & Nodo que recibe la clave y el hijo. \\
+\hline
+{\em left} & Nodo donante. \\
+\hline
+{\em parent} & Padre común. \\
+\hline
+{\em idx} & Índice de {\ttfamily page} dentro del padre. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseBPlusTree_ae7dfe4ddb54d015194526199fda746d5}\label{classBaseBPlusTree_ae7dfe4ddb54d015194526199fda746d5} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!borrowInternalRightUnlocked@{borrowInternalRightUnlocked}}
+\index{borrowInternalRightUnlocked@{borrowInternalRightUnlocked}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{borrowInternalRightUnlocked()}{borrowInternalRightUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::borrow\+Internal\+Right\+Unlocked (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{page,  }\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{right,  }\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{parent,  }\item[{int}]{idx }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Toma una clave y un hijo del nodo interno derecho. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em page} & Nodo que recibe la clave y el hijo. \\
+\hline
+{\em right} & Nodo donante. \\
+\hline
+{\em parent} & Padre común. \\
+\hline
+{\em idx} & Índice de {\ttfamily page} dentro del padre. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseBPlusTree_ad115842f6e421af24c94323697cf188c}\label{classBaseBPlusTree_ad115842f6e421af24c94323697cf188c} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!borrowLeafLeftUnlocked@{borrowLeafLeftUnlocked}}
+\index{borrowLeafLeftUnlocked@{borrowLeafLeftUnlocked}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{borrowLeafLeftUnlocked()}{borrowLeafLeftUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::borrow\+Leaf\+Left\+Unlocked (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{page,  }\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{left,  }\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{parent,  }\item[{int}]{idx }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Toma la última entrada de la hoja izquierda. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em page} & Hoja que recibe la entrada. \\
+\hline
+{\em left} & Hoja donante. \\
+\hline
+{\em parent} & Padre común. \\
+\hline
+{\em idx} & Índice de {\ttfamily page} dentro del padre. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseBPlusTree_ab162d240bf3a6786274e0fffefb1c622}\label{classBaseBPlusTree_ab162d240bf3a6786274e0fffefb1c622} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!borrowLeafRightUnlocked@{borrowLeafRightUnlocked}}
+\index{borrowLeafRightUnlocked@{borrowLeafRightUnlocked}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{borrowLeafRightUnlocked()}{borrowLeafRightUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::borrow\+Leaf\+Right\+Unlocked (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{page,  }\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{right,  }\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{parent,  }\item[{int}]{idx }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Toma la primera entrada de la hoja derecha. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em page} & Hoja que recibe la entrada. \\
+\hline
+{\em right} & Hoja donante. \\
+\hline
+{\em parent} & Padre común. \\
+\hline
+{\em idx} & Índice de {\ttfamily page} dentro del padre. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseBPlusTree_ac803033379b23e07bde8306936c2ea71}\label{classBaseBPlusTree_ac803033379b23e07bde8306936c2ea71} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!clearUnlocked@{clearUnlocked}}
+\index{clearUnlocked@{clearUnlocked}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{clearUnlocked()}{clearUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::clear\+Unlocked (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Elimina todo el árbol sin tomar el mutex. 
+
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseBPlusTree_a63e0d5c07f50c29ef1e4f1c0829bda5e}\label{classBaseBPlusTree_a63e0d5c07f50c29ef1e4f1c0829bda5e} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!clonePageUnlocked@{clonePageUnlocked}}
+\index{clonePageUnlocked@{clonePageUnlocked}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{clonePageUnlocked()}{clonePageUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::clone\+Page\+Unlocked (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{source,  }\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{parent }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Clona recursivamente una página y su subárbol. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em source} & Página de origen. \\
+\hline
+{\em parent} & Padre del clon. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Raíz del subárbol clonado. 
+\end{DoxyReturn}
+\begin{DoxyNote}{Note}
+Debe llamarse con los mutex de ambos árboles bloqueados. 
+\end{DoxyNote}
+\Hypertarget{classBaseBPlusTree_adbcf8d7d6a6bdd91d6c86a3847d47434}\label{classBaseBPlusTree_adbcf8d7d6a6bdd91d6c86a3847d47434} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!collapseRootUnlocked@{collapseRootUnlocked}}
+\index{collapseRootUnlocked@{collapseRootUnlocked}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{collapseRootUnlocked()}{collapseRootUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::collapse\+Root\+Unlocked (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Reduce la altura cuando la raíz queda sin claves. 
+
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseBPlusTree_afe9743beb8fcb533b726b06067770a40}\label{classBaseBPlusTree_afe9743beb8fcb533b726b06067770a40} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!contains@{contains}}
+\index{contains@{contains}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{contains()}{contains()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+bool \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::contains (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{value }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Comprueba si una clave está almacenada. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Clave que se busca. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si la clave existe. 
+\end{DoxyReturn}
+\Hypertarget{classBaseBPlusTree_a1acbf1c930d7417d26c3e82565d2bf77}\label{classBaseBPlusTree_a1acbf1c930d7417d26c3e82565d2bf77} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!empty@{empty}}
+\index{empty@{empty}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{empty()}{empty()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+bool \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::empty (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}}
+
+
+
+Comprueba si el árbol está vacío. 
+
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si no contiene claves. 
+\end{DoxyReturn}
+\Hypertarget{classBaseBPlusTree_a1127a5d375a94334b74bafb30807aba9}\label{classBaseBPlusTree_a1127a5d375a94334b74bafb30807aba9} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!end@{end}}
+\index{end@{end}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{end()}{end()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseBPlusTree_a2a00c26e32a33824e8c3517ebd7706a9}{Forward\+Iterator}} \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::end (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve el iterador final del recorrido ascendente. 
+
+\begin{DoxyReturn}{Returns}
+Iterador pasado el último elemento. 
+\end{DoxyReturn}
+\Hypertarget{classBaseBPlusTree_a8e04a0360708ba6e5a002f71cff98d77}\label{classBaseBPlusTree_a8e04a0360708ba6e5a002f71cff98d77} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!erase@{erase}}
+\index{erase@{erase}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{erase()}{erase()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+bool \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::erase (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{value }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Elimina una clave sin devolver el nodo. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Clave que se elimina. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si la clave existía y fue eliminada. 
+\end{DoxyReturn}
+\Hypertarget{classBaseBPlusTree_a40b15898b159fbc85bea8755cfb3dfb5}\label{classBaseBPlusTree_a40b15898b159fbc85bea8755cfb3dfb5} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!findNodePtr@{findNodePtr}}
+\index{findNodePtr@{findNodePtr}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{findNodePtr()}{findNodePtr()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+Node \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::find\+Node\+Ptr (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{value }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Busca una clave y devuelve el puntero a su nodo. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Clave que se busca. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Puntero al nodo, o {\ttfamily nullptr} si no existe. 
+\end{DoxyReturn}
+\begin{DoxyWarning}{Warning}
+El puntero queda invalidado por inserciones o eliminaciones. 
+\end{DoxyWarning}
+\Hypertarget{classBaseBPlusTree_aea76aee9526c1a41a10e78a5dd6cd150}\label{classBaseBPlusTree_aea76aee9526c1a41a10e78a5dd6cd150} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!fixUnderflowUnlocked@{fixUnderflowUnlocked}}
+\index{fixUnderflowUnlocked@{fixUnderflowUnlocked}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{fixUnderflowUnlocked()}{fixUnderflowUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::fix\+Underflow\+Unlocked (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{page }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Repara una página con underflow mediante préstamo o fusión. 
+
+El rebalanceo puede ascender hasta la raíz. Devuelve una página que sigue en el árbol y desde la cual se pueden refrescar los separadores.
+
+
+\begin{DoxyParams}{Parameters}
+{\em page} & Página que quedó por debajo de su mínimo. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Página superviviente para actualizar separadores. 
+\end{DoxyReturn}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseBPlusTree_a691b8f81218b4558474bb794eb3f93b6}\label{classBaseBPlusTree_a691b8f81218b4558474bb794eb3f93b6} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!height@{height}}
+\index{height@{height}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{height()}{height()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+int \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::height (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve la altura del árbol. 
+
+\begin{DoxyReturn}{Returns}
+Número de niveles; 0 si está vacío. 
+\end{DoxyReturn}
+\Hypertarget{classBaseBPlusTree_a4cc9df5a959657d5a76f6b6a46bec813}\label{classBaseBPlusTree_a4cc9df5a959657d5a76f6b6a46bec813} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!Insert@{Insert}}
+\index{Insert@{Insert}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{Insert()}{Insert()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+bool \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::\+Insert (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{key,  }\item[{Ref}]{ref }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Alias de compatibilidad de \doxylink{classBaseBPlusTree_a0d1815cff3989d51ec2cadf55c560e25}{insert()}. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em key} & Clave que se inserta. \\
+\hline
+{\em ref} & Referencia asociada. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily false} si la clave ya existía y el árbol es único. 
+\end{DoxyReturn}
+\Hypertarget{classBaseBPlusTree_a0d1815cff3989d51ec2cadf55c560e25}\label{classBaseBPlusTree_a0d1815cff3989d51ec2cadf55c560e25} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!insert@{insert}}
+\index{insert@{insert}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{insert()}{insert()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+bool \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::insert (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{value,  }\item[{Ref}]{ref = {\ttfamily Ref\{\}} }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Inserta una clave con su referencia. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Clave que se inserta. \\
+\hline
+{\em ref} & Referencia asociada. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily false} si la clave ya existía y el árbol es único. 
+\end{DoxyReturn}
+\Hypertarget{classBaseBPlusTree_aab3dde79bb60e224dfe4b43182b43ea1}\label{classBaseBPlusTree_aab3dde79bb60e224dfe4b43182b43ea1} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!insertUnlocked@{insertUnlocked}}
+\index{insertUnlocked@{insertUnlocked}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{insertUnlocked()}{insertUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+bool \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::insert\+Unlocked (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{key,  }\item[{Ref}]{ref }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Inserta una clave sin tomar el mutex. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em key} & Clave que se inserta. \\
+\hline
+{\em ref} & Referencia asociada. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily false} si la clave ya existía y el árbol es único. 
+\end{DoxyReturn}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseBPlusTree_aa243d7b25aa07367beec88b591c3d631}\label{classBaseBPlusTree_aa243d7b25aa07367beec88b591c3d631} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!linkLeavesUnlocked@{linkLeavesUnlocked}}
+\index{linkLeavesUnlocked@{linkLeavesUnlocked}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{linkLeavesUnlocked()}{linkLeavesUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::link\+Leaves\+Unlocked (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{page,  }\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} \&}]{previous }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Enlaza en orden las hojas de un subárbol clonado. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em page} & Raíz del subárbol. \\
+\hline
+{\em previous} & Última hoja enlazada antes de {\ttfamily page}. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseBPlusTree_a939de094cbf087b566e3d59422f0436a}\label{classBaseBPlusTree_a939de094cbf087b566e3d59422f0436a} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!mergeInternalLeftUnlocked@{mergeInternalLeftUnlocked}}
+\index{mergeInternalLeftUnlocked@{mergeInternalLeftUnlocked}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{mergeInternalLeftUnlocked()}{mergeInternalLeftUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::merge\+Internal\+Left\+Unlocked (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{page,  }\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{left,  }\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{parent,  }\item[{int}]{idx }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Fusiona un nodo interno con su hermano izquierdo. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em page} & Nodo que desaparece. \\
+\hline
+{\em left} & Nodo que absorbe el contenido. \\
+\hline
+{\em parent} & Padre común. \\
+\hline
+{\em idx} & Índice de {\ttfamily page} dentro del padre. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseBPlusTree_a3a40c909b30e8e11a80d9a84bff7b7cc}\label{classBaseBPlusTree_a3a40c909b30e8e11a80d9a84bff7b7cc} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!mergeInternalRightUnlocked@{mergeInternalRightUnlocked}}
+\index{mergeInternalRightUnlocked@{mergeInternalRightUnlocked}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{mergeInternalRightUnlocked()}{mergeInternalRightUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::merge\+Internal\+Right\+Unlocked (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{page,  }\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{right,  }\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{parent,  }\item[{int}]{idx }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Fusiona un nodo interno con su hermano derecho. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em page} & Nodo que absorbe el contenido. \\
+\hline
+{\em right} & Nodo que desaparece. \\
+\hline
+{\em parent} & Padre común. \\
+\hline
+{\em idx} & Índice de {\ttfamily page} dentro del padre. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseBPlusTree_ab3fc8c1fc7b451cb27ec393de342a84c}\label{classBaseBPlusTree_ab3fc8c1fc7b451cb27ec393de342a84c} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!mergeLeafLeftUnlocked@{mergeLeafLeftUnlocked}}
+\index{mergeLeafLeftUnlocked@{mergeLeafLeftUnlocked}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{mergeLeafLeftUnlocked()}{mergeLeafLeftUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::merge\+Leaf\+Left\+Unlocked (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{page,  }\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{left,  }\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{parent,  }\item[{int}]{idx }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Fusiona una hoja con su hermana izquierda. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em page} & Hoja que desaparece. \\
+\hline
+{\em left} & Hoja que absorbe el contenido. \\
+\hline
+{\em parent} & Padre común. \\
+\hline
+{\em idx} & Índice de {\ttfamily page} dentro del padre. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseBPlusTree_aa52ee13b9b829fffcb867f5add6496f5}\label{classBaseBPlusTree_aa52ee13b9b829fffcb867f5add6496f5} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!mergeLeafRightUnlocked@{mergeLeafRightUnlocked}}
+\index{mergeLeafRightUnlocked@{mergeLeafRightUnlocked}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{mergeLeafRightUnlocked()}{mergeLeafRightUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::merge\+Leaf\+Right\+Unlocked (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{page,  }\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{right,  }\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{parent,  }\item[{int}]{idx }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Fusiona una hoja con su hermana derecha. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em page} & Hoja que absorbe el contenido. \\
+\hline
+{\em right} & Hoja que desaparece. \\
+\hline
+{\em parent} & Padre común. \\
+\hline
+{\em idx} & Índice de {\ttfamily page} dentro del padre. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseBPlusTree_af10e3c470034841ae3d0f97d34634ac0}\label{classBaseBPlusTree_af10e3c470034841ae3d0f97d34634ac0} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!operator=@{operator=}}
+\index{operator=@{operator=}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{operator=()}{operator=()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}} \& \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::operator= (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$ \&\&}]{another }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [noexcept]}}
+
+
+
+Transfiere el contenido de otro B+ Tree a este. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em another} & Árbol de origen; queda vacío tras la operación. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Referencia a este árbol. 
+\end{DoxyReturn}
+\Hypertarget{classBaseBPlusTree_a8b34d5061aa8204db8abc8c377d90af5}\label{classBaseBPlusTree_a8b34d5061aa8204db8abc8c377d90af5} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!operator=@{operator=}}
+\index{operator=@{operator=}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{operator=()}{operator=()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}} \& \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::operator= (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$ \&}]{another }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Asigna una copia profunda de otro B+ Tree. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em another} & Árbol de origen. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Referencia a este árbol. 
+\end{DoxyReturn}
+\Hypertarget{classBaseBPlusTree_a91a8847d3126714ed95d79b3a14f1723}\label{classBaseBPlusTree_a91a8847d3126714ed95d79b3a14f1723} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!order@{order}}
+\index{order@{order}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{order()}{order()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+int \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::order (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve el orden máximo del árbol. 
+
+\begin{DoxyReturn}{Returns}
+Máximo de claves por página. 
+\end{DoxyReturn}
+\Hypertarget{classBaseBPlusTree_ab4d320929d1df0f596c4b1aedc8f98de}\label{classBaseBPlusTree_ab4d320929d1df0f596c4b1aedc8f98de} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!Print@{Print}}
+\index{Print@{Print}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{Print()}{Print()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::\+Print (\begin{DoxyParamCaption}\item[{std\+::ostream \&}]{os }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Imprime la estructura del árbol por niveles. 
+
+Muestra las hojas enlazadas y las claves separadoras de los nodos internos.
+
+
+\begin{DoxyParams}{Parameters}
+{\em os} & Flujo de salida. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classBaseBPlusTree_ae3d9d15b16191948d0c9ef5285c72124}\label{classBaseBPlusTree_ae3d9d15b16191948d0c9ef5285c72124} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!propagateUnlocked@{propagateUnlocked}}
+\index{propagateUnlocked@{propagateUnlocked}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{propagateUnlocked()}{propagateUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::propagate\+Unlocked (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{left,  }\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{right,  }\item[{const value\+\_\+type \&}]{separator }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Propaga una división desde un nodo hacia sus ancestros. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em left} & Nodo que se dividió. \\
+\hline
+{\em right} & Nuevo hermano derecho. \\
+\hline
+{\em separator} & Clave separadora entre {\ttfamily left} y {\ttfamily right}. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseBPlusTree_aef68c9f5731a90e442022d1cc3117acb}\label{classBaseBPlusTree_aef68c9f5731a90e442022d1cc3117acb} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!push\_back@{push\_back}}
+\index{push\_back@{push\_back}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{push\_back()}{push\_back()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::push\+\_\+back (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{value,  }\item[{Ref}]{ref }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [override]}}
+
+
+
+Inserta una clave mediante la interfaz de Container\+Core. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Clave que se inserta. \\
+\hline
+{\em ref} & Referencia asociada. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classBaseBPlusTree_a0b5946263e337e3da827585e3132d604}\label{classBaseBPlusTree_a0b5946263e337e3da827585e3132d604} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!rbegin@{rbegin}}
+\index{rbegin@{rbegin}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{rbegin()}{rbegin()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseBPlusTree_a4dd279e92a09f34ec2fadd5269a9d945}{Backward\+Iterator}} \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::rbegin (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve un iterador a la última clave en orden descendente. 
+
+\begin{DoxyReturn}{Returns}
+Iterador sobre la última hoja y su último elemento. 
+\end{DoxyReturn}
+\Hypertarget{classBaseBPlusTree_ab42417a894b9f62eb10416d5cdb4e5ad}\label{classBaseBPlusTree_ab42417a894b9f62eb10416d5cdb4e5ad} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!rebuildUnlocked@{rebuildUnlocked}}
+\index{rebuildUnlocked@{rebuildUnlocked}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{rebuildUnlocked()}{rebuildUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::rebuild\+Unlocked (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Reconstruye el árbol a partir de sus elementos actuales. 
+
+Se usa después de Apply\+Function para reparar separadores y estructura cuando los valores se modificaron en sitio.
+
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseBPlusTree_a2e6750675b4821a6cbad401306283f37}\label{classBaseBPlusTree_a2e6750675b4821a6cbad401306283f37} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!refreshSeparatorsUnlocked@{refreshSeparatorsUnlocked}}
+\index{refreshSeparatorsUnlocked@{refreshSeparatorsUnlocked}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{refreshSeparatorsUnlocked()}{refreshSeparatorsUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::refresh\+Separators\+Unlocked (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{page }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Recalcula los separadores de los ancestros de una página. 
+
+El separador {\ttfamily i} de un nodo interno es la clave mínima de su hijo {\ttfamily i+1}.
+
+
+\begin{DoxyParams}{Parameters}
+{\em page} & Página desde la que comienza la actualización ascendente. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseBPlusTree_ae6b5ceec0300a2cecb1922262ed35916}\label{classBaseBPlusTree_ae6b5ceec0300a2cecb1922262ed35916} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!Remove@{Remove}}
+\index{Remove@{Remove}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{Remove()}{Remove()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+bool \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::\+Remove (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{key,  }\item[{Ref}]{ref = {\ttfamily Ref\{\}} }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Alias de compatibilidad de \doxylink{classBaseBPlusTree_a7e89b9df8711f420066d5f9ccca76fa9}{remove()}. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em key} & Clave que se elimina. \\
+\hline
+{\em ref} & Referencia no utilizada. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si la clave existía y fue eliminada. 
+\end{DoxyReturn}
+\Hypertarget{classBaseBPlusTree_a7e89b9df8711f420066d5f9ccca76fa9}\label{classBaseBPlusTree_a7e89b9df8711f420066d5f9ccca76fa9} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!remove@{remove}}
+\index{remove@{remove}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{remove()}{remove()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+Node \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::remove (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{value }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Elimina una clave y devuelve una copia del nodo eliminado. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Clave que se elimina. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Copia del nodo eliminado; si no existía, un nodo por defecto. 
+\end{DoxyReturn}
+\Hypertarget{classBaseBPlusTree_a394af6fbb92d343339f9e84096239455}\label{classBaseBPlusTree_a394af6fbb92d343339f9e84096239455} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!remove@{remove}}
+\index{remove@{remove}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{remove()}{remove()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+bool \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::remove (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{value,  }\item[{Ref}]{ref }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Elimina una clave usando la firma de compatibilidad. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Clave que se elimina. \\
+\hline
+{\em ref} & Referencia no utilizada; se conserva por compatibilidad. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si la clave existía y fue eliminada. 
+\end{DoxyReturn}
+\Hypertarget{classBaseBPlusTree_a70af1c886fc363b798d82be0950914a5}\label{classBaseBPlusTree_a70af1c886fc363b798d82be0950914a5} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!removeUnlocked@{removeUnlocked}}
+\index{removeUnlocked@{removeUnlocked}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{removeUnlocked()}{removeUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+bool \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::remove\+Unlocked (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{key,  }\item[{Node \texorpdfstring{$\ast$}{*}}]{removed = {\ttfamily nullptr} }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Elimina una clave sin tomar el mutex. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em key} & Clave que se elimina. \\
+\hline
+{\em removed} & Si no es nulo, recibe una copia del nodo eliminado. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si la clave existía y fue eliminada. 
+\end{DoxyReturn}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseBPlusTree_a821f845bd827e3684d23df772b8d5664}\label{classBaseBPlusTree_a821f845bd827e3684d23df772b8d5664} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!rend@{rend}}
+\index{rend@{rend}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{rend()}{rend()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+\mbox{\hyperlink{classBaseBPlusTree_a4dd279e92a09f34ec2fadd5269a9d945}{Backward\+Iterator}} \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::rend (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve el iterador final del recorrido descendente. 
+
+\begin{DoxyReturn}{Returns}
+Iterador pasado el último elemento en sentido inverso. 
+\end{DoxyReturn}
+\Hypertarget{classBaseBPlusTree_a403ae3061bd0393cbf040ccd2c050612}\label{classBaseBPlusTree_a403ae3061bd0393cbf040ccd2c050612} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!search@{search}}
+\index{search@{search}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{search()}{search()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+Node \& \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::search (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{value }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve una referencia al nodo de una clave. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Clave que se busca. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Referencia al nodo encontrado. 
+\end{DoxyReturn}
+
+\begin{DoxyExceptions}{Exceptions}
+{\em std\+::out\+\_\+of\+\_\+range} & Si la clave no existe. \\
+\hline
+\end{DoxyExceptions}
+\Hypertarget{classBaseBPlusTree_a161980c5ff81cbf8183810f6cf4a7426}\label{classBaseBPlusTree_a161980c5ff81cbf8183810f6cf4a7426} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!Search@{Search}}
+\index{Search@{Search}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{Search()}{Search()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+Ref \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::\+Search (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{value }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Busca una clave y devuelve su referencia. 
+
+Cada búsqueda exitosa incrementa el contador de usos del nodo.
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Clave que se busca. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Referencia asociada; si la clave no existe, {\ttfamily -\/1} para tipos integrales o un valor construido por defecto en otro caso. 
+\end{DoxyReturn}
+\Hypertarget{classBaseBPlusTree_ac38d2bf3e22bf0977b172d91780f76fb}\label{classBaseBPlusTree_ac38d2bf3e22bf0977b172d91780f76fb} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!Search@{Search}}
+\index{Search@{Search}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{Search()}{Search()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+bool \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::\+Search (\begin{DoxyParamCaption}\item[{const value\+\_\+type \&}]{value,  }\item[{Ref \&}]{ref }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Busca una clave y escribe su referencia en un parámetro. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em value} & Clave que se busca. \\
+\hline
+{\em ref} & Recibe la referencia asociada si la clave existe. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si la clave fue encontrada. 
+\end{DoxyReturn}
+\Hypertarget{classBaseBPlusTree_af56dbc6c659b309beb62c88d8f728f51}\label{classBaseBPlusTree_af56dbc6c659b309beb62c88d8f728f51} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!size@{size}}
+\index{size@{size}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{size()}{size()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+TS \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::size (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve la cantidad de claves almacenadas. 
+
+\begin{DoxyReturn}{Returns}
+Número total de claves. 
+\end{DoxyReturn}
+\Hypertarget{classBaseBPlusTree_ada85a41b8a2e6b6df3fbaa99f3941b04}\label{classBaseBPlusTree_ada85a41b8a2e6b6df3fbaa99f3941b04} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!splitInternalUnlocked@{splitInternalUnlocked}}
+\index{splitInternalUnlocked@{splitInternalUnlocked}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{splitInternalUnlocked()}{splitInternalUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::split\+Internal\+Unlocked (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{left,  }\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} \&}]{right,  }\item[{value\+\_\+type \&}]{separator }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Divide un nodo interno y promueve la clave mediana. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em left} & Nodo que se divide. \\
+\hline
+{\em right} & Recibe el nuevo hermano derecho. \\
+\hline
+{\em separator} & Recibe la clave mediana promovida al padre. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseBPlusTree_a954a6245424c05abefde890fffb4e422}\label{classBaseBPlusTree_a954a6245424c05abefde890fffb4e422} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!splitLeafUnlocked@{splitLeafUnlocked}}
+\index{splitLeafUnlocked@{splitLeafUnlocked}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{splitLeafUnlocked()}{splitLeafUnlocked()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::split\+Leaf\+Unlocked (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}}}]{left,  }\item[{\mbox{\hyperlink{classBaseBPlusTree_aaba04d77f7c3995af65baaefdf09d9ab}{Page\+Ptr}} \&}]{right,  }\item[{value\+\_\+type \&}]{separator }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [protected]}}
+
+
+
+Divide una hoja y enlaza el nuevo nodo a la lista de hojas. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em left} & Hoja que se divide. \\
+\hline
+{\em right} & Recibe el nuevo hermano derecho. \\
+\hline
+{\em separator} & Recibe la clave mínima de {\ttfamily right}. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyNote}{Note}
+Debe llamarse con el mutex del árbol bloqueado. 
+\end{DoxyNote}
+\Hypertarget{classBaseBPlusTree_a9836732ce736a1d20d1445f6d4ba4e74}\label{classBaseBPlusTree_a9836732ce736a1d20d1445f6d4ba4e74} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!unique@{unique}}
+\index{unique@{unique}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{unique()}{unique()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+bool \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits, Mixins $>$\+::unique (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Indica si el árbol rechaza claves duplicadas. 
+
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si las claves son únicas. 
+\end{DoxyReturn}
+
+
+\doxysubsection{Friends And Related Symbol Documentation}
+\Hypertarget{classBaseBPlusTree_a882898d59ebd675b9e09fa366c717124}\label{classBaseBPlusTree_a882898d59ebd675b9e09fa366c717124} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!operator$<$$<$@{operator$<$$<$}}
+\index{operator$<$$<$@{operator$<$$<$}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{operator$<$$<$}{operator<<}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+std\+::ostream \& operator$<$$<$ (\begin{DoxyParamCaption}\item[{std\+::ostream \&}]{os,  }\item[{const \mbox{\hyperlink{classBaseBPlusTree_a91527e73fc287af1f68cb6f3e775c94b}{My\+Self}} \&}]{tree }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [friend]}}
+
+
+
+Serializa el árbol en texto. 
+
+Guarda el orden, la política de unicidad y las claves con sus referencias en orden ascendente.
+
+
+\begin{DoxyParams}{Parameters}
+{\em os} & Flujo de salida. \\
+\hline
+{\em tree} & Árbol que se serializa. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+El flujo de salida actualizado. 
+\end{DoxyReturn}
+\Hypertarget{classBaseBPlusTree_a0db51a64818430ee9f258f5578c2a6f3}\label{classBaseBPlusTree_a0db51a64818430ee9f258f5578c2a6f3} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!operator$>$$>$@{operator$>$$>$}}
+\index{operator$>$$>$@{operator$>$$>$}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{operator$>$$>$}{operator>>}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+std\+::istream \& operator$>$$>$ (\begin{DoxyParamCaption}\item[{std\+::istream \&}]{is,  }\item[{\mbox{\hyperlink{classBaseBPlusTree_a91527e73fc287af1f68cb6f3e775c94b}{My\+Self}} \&}]{tree }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [friend]}}
+
+
+
+Carga un B+ Tree serializado en texto. 
+
+El árbol destino se vacía antes de leer. Si el formato no es válido, se activa {\ttfamily failbit} y el contenido puede quedar parcialmente cargado.
+
+
+\begin{DoxyParams}{Parameters}
+{\em is} & Flujo de entrada. \\
+\hline
+{\em tree} & Árbol que se carga. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+El flujo de entrada actualizado. 
+\end{DoxyReturn}
+\Hypertarget{classBaseBPlusTree_a63adefe8e993ab1dd9fe0bda361b896c}\label{classBaseBPlusTree_a63adefe8e993ab1dd9fe0bda361b896c} 
+\index{BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}!print\_bplus\_tree@{print\_bplus\_tree}}
+\index{print\_bplus\_tree@{print\_bplus\_tree}!BaseBPlusTree$<$ Traits, Mixins $>$@{BaseBPlusTree$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{print\_bplus\_tree}{print\_bplus\_tree}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+template$<$typename Traits2 , template$<$ typename $>$ typename... Mixins2$>$ \\
+void print\+\_\+bplus\+\_\+tree (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classBaseBPlusTree}{Base\+BPlus\+Tree}}$<$ Traits2, Mixins2... $>$ \&}]{tree }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [friend]}}
+
+
+
+Declara el acceso amistoso de \doxylink{classBaseBPlusTree_a63adefe8e993ab1dd9fe0bda361b896c}{print\+\_\+bplus\+\_\+tree()}. 
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em Traits2} & Traits del árbol que se imprime. \\
+\hline
+{\em Mixins2} & Mixins del árbol que se imprime. \\
+\hline
+\end{DoxyTemplParams}
+
+
+The documentation for this class was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+containers/\mbox{\hyperlink{bplus__tree_8h}{bplus\+\_\+tree.\+h}}\end{DoxyCompactItemize}

@@ -1,0 +1,374 @@
+\doxysection{BPlus\+Tree\+Page\texorpdfstring{$<$}{<} T, \+\_\+\+Ref, \+\_\+\+Compare \texorpdfstring{$>$}{>} Class Template Reference}
+\hypertarget{classBPlusTreePage}{}\label{classBPlusTreePage}\index{BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}}
+
+
+Página (nodo) del B+ Tree.  
+
+
+
+
+{\ttfamily \#include $<$bplus\+\_\+tree.\+h$>$}
+
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classBPlusTreePage_a41e0f103634c5946634a4f7038d6da80}\label{classBPlusTreePage_a41e0f103634c5946634a4f7038d6da80} 
+using {\bfseries My\+Self} = \mbox{\hyperlink{classBPlusTreePage}{BPlus\+Tree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$
+\begin{DoxyCompactList}\small\item\em Tipo de esta clase. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_a321d7200b8ae8ba1a1b14e2c7d75c657}\label{classBPlusTreePage_a321d7200b8ae8ba1a1b14e2c7d75c657} 
+using {\bfseries Page} = \mbox{\hyperlink{classBPlusTreePage_a41e0f103634c5946634a4f7038d6da80}{My\+Self}}
+\begin{DoxyCompactList}\small\item\em Alias del tipo de página. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_a73bdcd042b983a827e3c8f69207e09df}\label{classBPlusTreePage_a73bdcd042b983a827e3c8f69207e09df} 
+using {\bfseries Page\+Ptr} = \mbox{\hyperlink{classBPlusTreePage_a321d7200b8ae8ba1a1b14e2c7d75c657}{Page}} \texorpdfstring{$\ast$}{*}
+\begin{DoxyCompactList}\small\item\em Puntero a página. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_aebd5e8fe69f834e5bb0fae7385db75ab}\label{classBPlusTreePage_aebd5e8fe69f834e5bb0fae7385db75ab} 
+using {\bfseries Node} = \mbox{\hyperlink{classBPlusTreeNode}{BPlus\+Tree\+Node}}$<$ T, \+\_\+\+Ref $>$
+\begin{DoxyCompactList}\small\item\em Tipo de nodo hoja. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_a7f50c6de8e503778ed01eb1c047308be}\label{classBPlusTreePage_a7f50c6de8e503778ed01eb1c047308be} 
+using {\bfseries Object\+Info} = \mbox{\hyperlink{classBPlusTreePage_aebd5e8fe69f834e5bb0fae7385db75ab}{Node}}
+\begin{DoxyCompactList}\small\item\em Alias de compatibilidad. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_a1f2b2e41a8dbcb6960171c340e4ca5a1}\label{classBPlusTreePage_a1f2b2e41a8dbcb6960171c340e4ca5a1} 
+using {\bfseries value\+\_\+type} = T
+\begin{DoxyCompactList}\small\item\em Tipo de la clave. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_a6b3b22500b639506f51c50d3fbd40e99}\label{classBPlusTreePage_a6b3b22500b639506f51c50d3fbd40e99} 
+using {\bfseries Ref} = \+\_\+\+Ref
+\begin{DoxyCompactList}\small\item\em Tipo de la referencia. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_a9b197e0f03ae16776bb98b02992aa283}\label{classBPlusTreePage_a9b197e0f03ae16776bb98b02992aa283} 
+using {\bfseries Compare} = \+\_\+\+Compare
+\begin{DoxyCompactList}\small\item\em Comparador de claves. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_ac33b4b46d4280d807d79db62c2485043}\label{classBPlusTreePage_ac33b4b46d4280d807d79db62c2485043} 
+using {\bfseries key\+\_\+type} = T
+\begin{DoxyCompactList}\small\item\em Alias del tipo de clave. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{classBPlusTreePage_a0c1245a1139849910e5290d8b84af4de}{BPlus\+Tree\+Page}} (int \mbox{\hyperlink{classBPlusTreePage_af40c661f717667a4b9cd244e57cf8079}{max\+Keys}}, bool \mbox{\hyperlink{classBPlusTreePage_a416dd141ae027597dccb43973afe2326}{unique}}, bool leaf)
+\begin{DoxyCompactList}\small\item\em Construye una página hoja o interna. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_abdf9a124af103fabf3b5dad6dacdb70d}\label{classBPlusTreePage_abdf9a124af103fabf3b5dad6dacdb70d} 
+{\bfseries BPlus\+Tree\+Page} (const \mbox{\hyperlink{classBPlusTreePage}{BPlus\+Tree\+Page}} \&)=delete
+\begin{DoxyCompactList}\small\item\em Una página no se copia\+: su contenido se clona mediante el árbol. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_aba9e5f81b71049a062c7d85831fb091c}\label{classBPlusTreePage_aba9e5f81b71049a062c7d85831fb091c} 
+\mbox{\hyperlink{classBPlusTreePage}{BPlus\+Tree\+Page}} \& {\bfseries operator=} (const \mbox{\hyperlink{classBPlusTreePage}{BPlus\+Tree\+Page}} \&)=delete
+\begin{DoxyCompactList}\small\item\em Una página no se asigna\+: su contenido se clona mediante el árbol. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_ac1ec788e7b124fc7190b384f50117b28}\label{classBPlusTreePage_ac1ec788e7b124fc7190b384f50117b28} 
+virtual {\bfseries \texorpdfstring{$\sim$}{\string~}\+BPlus\+Tree\+Page} ()
+\begin{DoxyCompactList}\small\item\em Libera recursivamente esta página y sus descendientes. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_af40c661f717667a4b9cd244e57cf8079}\label{classBPlusTreePage_af40c661f717667a4b9cd244e57cf8079} 
+int {\bfseries max\+Keys} () const
+\begin{DoxyCompactList}\small\item\em Devuelve el máximo de claves de la página. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_a28bd1bee70e5d1d52373cc57336756e5}\label{classBPlusTreePage_a28bd1bee70e5d1d52373cc57336756e5} 
+int {\bfseries min\+Keys} () const
+\begin{DoxyCompactList}\small\item\em Devuelve el mínimo de claves de la página. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_a558b08a4125489ba7755eaaa131a38e0}\label{classBPlusTreePage_a558b08a4125489ba7755eaaa131a38e0} 
+int {\bfseries key\+Count} () const
+\begin{DoxyCompactList}\small\item\em Devuelve el número actual de claves. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_a4062de9f669a5945665b5e35ea9e4e18}\label{classBPlusTreePage_a4062de9f669a5945665b5e35ea9e4e18} 
+bool {\bfseries is\+Leaf} () const
+\begin{DoxyCompactList}\small\item\em Indica si la página es una hoja. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_a8aa71bf272cb42342e6ff8838a7635ba}\label{classBPlusTreePage_a8aa71bf272cb42342e6ff8838a7635ba} 
+bool {\bfseries is\+Root} () const
+\begin{DoxyCompactList}\small\item\em Indica si la página es la raíz. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_a416dd141ae027597dccb43973afe2326}\label{classBPlusTreePage_a416dd141ae027597dccb43973afe2326} 
+bool {\bfseries unique} () const
+\begin{DoxyCompactList}\small\item\em Indica si el árbol no admite claves duplicadas. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_a73b0e5f1eb56172c74830381b58ba4a3}\label{classBPlusTreePage_a73b0e5f1eb56172c74830381b58ba4a3} 
+bool {\bfseries overflow} () const
+\begin{DoxyCompactList}\small\item\em Indica si la página superó su capacidad máxima. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_ad3d14daa286edaf11d6ced0df9a300d4}\label{classBPlusTreePage_ad3d14daa286edaf11d6ced0df9a300d4} 
+bool {\bfseries underflow} () const
+\begin{DoxyCompactList}\small\item\em Indica si la página está por debajo de su mínimo de claves. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_ae7e735aaef4231dc516211e646b59125}\label{classBPlusTreePage_ae7e735aaef4231dc516211e646b59125} 
+\mbox{\hyperlink{classBPlusTreePage_a73bdcd042b983a827e3c8f69207e09df}{Page\+Ptr}} {\bfseries parent} () const
+\begin{DoxyCompactList}\small\item\em Devuelve la página padre, o {\ttfamily nullptr} si es la raíz. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_a6e525a16deaca38db705fd6c831eba27}\label{classBPlusTreePage_a6e525a16deaca38db705fd6c831eba27} 
+\mbox{\hyperlink{classBPlusTreePage_a73bdcd042b983a827e3c8f69207e09df}{Page\+Ptr}} {\bfseries next} () const
+\begin{DoxyCompactList}\small\item\em Devuelve la hoja siguiente, o {\ttfamily nullptr} si es la última. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_ac4525842f1fe587feebac676e65dab09}\label{classBPlusTreePage_ac4525842f1fe587feebac676e65dab09} 
+\mbox{\hyperlink{classBPlusTreePage_a73bdcd042b983a827e3c8f69207e09df}{Page\+Ptr}} {\bfseries prev} () const
+\begin{DoxyCompactList}\small\item\em Devuelve la hoja anterior, o {\ttfamily nullptr} si es la primera. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_af2fa516c0ee6dd6edba8b3066d2f6fb4}\label{classBPlusTreePage_af2fa516c0ee6dd6edba8b3066d2f6fb4} 
+\mbox{\hyperlink{classBPlusTreePage_a73bdcd042b983a827e3c8f69207e09df}{Page\+Ptr}} {\bfseries child\+At} (int pos) const
+\begin{DoxyCompactList}\small\item\em Devuelve el hijo en la posición {\ttfamily pos}. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_aa819415b27395e59c57b82c77d5cddcc}\label{classBPlusTreePage_aa819415b27395e59c57b82c77d5cddcc} 
+const \mbox{\hyperlink{classBPlusTreePage_a1f2b2e41a8dbcb6960171c340e4ca5a1}{value\+\_\+type}} \& {\bfseries key\+At} (int pos) const
+\begin{DoxyCompactList}\small\item\em Devuelve la clave en la posición {\ttfamily pos}. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_ab86dad2edf0651f59164c23a6a781b4c}\label{classBPlusTreePage_ab86dad2edf0651f59164c23a6a781b4c} 
+const \mbox{\hyperlink{classBPlusTreePage_aebd5e8fe69f834e5bb0fae7385db75ab}{Node}} \& {\bfseries record\+At} (int pos) const
+\begin{DoxyCompactList}\small\item\em Devuelve el registro de hoja en la posición {\ttfamily pos}. \end{DoxyCompactList}\item 
+int \mbox{\hyperlink{classBPlusTreePage_a9269990d399774f9678b0a3049f935bd}{index\+Of\+Child}} (\mbox{\hyperlink{classBPlusTreePage_a73bdcd042b983a827e3c8f69207e09df}{Page\+Ptr}} child) const
+\begin{DoxyCompactList}\small\item\em Devuelve la posición de un hijo dentro de la página. \end{DoxyCompactList}\item 
+const \mbox{\hyperlink{classBPlusTreePage_a1f2b2e41a8dbcb6960171c340e4ca5a1}{value\+\_\+type}} \& \mbox{\hyperlink{classBPlusTreePage_a684b8031910fdc874f7fb9ce45ff6c77}{minimum\+Key}} () const
+\begin{DoxyCompactList}\small\item\em Devuelve la clave mínima del subárbol de esta página. \end{DoxyCompactList}\item 
+const \mbox{\hyperlink{classBPlusTreePage_aebd5e8fe69f834e5bb0fae7385db75ab}{Node}} \& \mbox{\hyperlink{classBPlusTreePage_aaeff4ea2d8bf7857d8f82c63cece8587}{minimum\+Record}} () const
+\begin{DoxyCompactList}\small\item\em Devuelve el registro con la clave mínima del subárbol. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBPlusTreePage_a73bdcd042b983a827e3c8f69207e09df}{Page\+Ptr}} \mbox{\hyperlink{classBPlusTreePage_a4d73e1ab88752e9cf8e23f66e52ff272}{minimum\+Leaf}} ()
+\begin{DoxyCompactList}\small\item\em Devuelve la hoja más a la izquierda del subárbol. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBPlusTreePage_a73bdcd042b983a827e3c8f69207e09df}{Page\+Ptr}} \mbox{\hyperlink{classBPlusTreePage_a1e38b1b7b5f09ac5bdeecf35d1595da5}{maximum\+Leaf}} ()
+\begin{DoxyCompactList}\small\item\em Devuelve la hoja más a la derecha del subárbol. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBPlusTreePage_a73bdcd042b983a827e3c8f69207e09df}{Page\+Ptr}} \mbox{\hyperlink{classBPlusTreePage_ac9d27e7c0240083005bc8756e98b7814}{find\+Leaf}} (const \mbox{\hyperlink{classBPlusTreePage_a1f2b2e41a8dbcb6960171c340e4ca5a1}{value\+\_\+type}} \&key)
+\begin{DoxyCompactList}\small\item\em Desciende hasta la hoja donde corresponde buscar {\ttfamily key}. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBPlusTreePage_a73bdcd042b983a827e3c8f69207e09df}{Page\+Ptr}} \mbox{\hyperlink{classBPlusTreePage_af4b6ee3043747bf48695e816abe25023}{find\+Leaf\+For\+Key}} (const \mbox{\hyperlink{classBPlusTreePage_a1f2b2e41a8dbcb6960171c340e4ca5a1}{value\+\_\+type}} \&key)
+\begin{DoxyCompactList}\small\item\em Devuelve la hoja que contiene {\ttfamily key}, si existe. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBPlusTreePage_a73bdcd042b983a827e3c8f69207e09df}{Page\+Ptr}} \mbox{\hyperlink{classBPlusTreePage_a314393775537bed84804c795e3fa8b24}{find\+Leaf\+For\+Insert}} (const \mbox{\hyperlink{classBPlusTreePage_a1f2b2e41a8dbcb6960171c340e4ca5a1}{value\+\_\+type}} \&key)
+\begin{DoxyCompactList}\small\item\em Devuelve la hoja donde debe insertarse {\ttfamily key}. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBPlusTreePage_aebd5e8fe69f834e5bb0fae7385db75ab}{Node}} \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{classBPlusTreePage_ad3f6f16d40ad12c419cebc4d7607978e}{find\+Record}} (const \mbox{\hyperlink{classBPlusTreePage_a1f2b2e41a8dbcb6960171c340e4ca5a1}{value\+\_\+type}} \&key, \mbox{\hyperlink{classBPlusTreePage_a6b3b22500b639506f51c50d3fbd40e99}{Ref}} \texorpdfstring{$\ast$}{*}ref=nullptr)
+\begin{DoxyCompactList}\small\item\em Busca el registro asociado a {\ttfamily key}. \end{DoxyCompactList}\item 
+const \mbox{\hyperlink{classBPlusTreePage_aebd5e8fe69f834e5bb0fae7385db75ab}{Node}} \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{classBPlusTreePage_a022d62dcdbcbdc206d86755144b69111}{find\+Record}} (const \mbox{\hyperlink{classBPlusTreePage_a1f2b2e41a8dbcb6960171c340e4ca5a1}{value\+\_\+type}} \&key, \mbox{\hyperlink{classBPlusTreePage_a6b3b22500b639506f51c50d3fbd40e99}{Ref}} \texorpdfstring{$\ast$}{*}ref=nullptr) const
+\begin{DoxyCompactList}\small\item\em Busca el registro asociado a {\ttfamily key} en un árbol constante. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBPlusTreePage_a73d3f69421fa32fbced99e0dfb024515}{print\+Structure}} (std\+::ostream \&os, int level=0) const
+\begin{DoxyCompactList}\small\item\em Imprime la estructura del subárbol por niveles. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_a22d8fb9aaf070d46f796c3a6e0475dfe}\label{classBPlusTreePage_a22d8fb9aaf070d46f796c3a6e0475dfe} 
+void {\bfseries reset} ()
+\begin{DoxyCompactList}\small\item\em Elimina recursivamente el subárbol de esta página. \end{DoxyCompactList}\item 
+\Hypertarget{classBPlusTreePage_a1c5ecc9dd4a2766b39192a523e57be9d}\label{classBPlusTreePage_a1c5ecc9dd4a2766b39192a523e57be9d} 
+void {\bfseries clear} ()
+\begin{DoxyCompactList}\small\item\em Libera el contenido de esta página. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Friends}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classBPlusTreePage_a704c6a5029437f627d013aabdb2cf94d}\label{classBPlusTreePage_a704c6a5029437f627d013aabdb2cf94d} 
+{\footnotesize template$<$typename Traits2 , template$<$ typename $>$ typename... Mixins2$>$ }\\class {\bfseries Base\+BPlus\+Tree}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+\subsubsection*{template$<$typename T, typename \+\_\+\+Ref, typename \+\_\+\+Compare$>$\newline
+class BPlus\+Tree\+Page$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$}
+Página (nodo) del B+ Tree. 
+
+Las hojas guardan {\ttfamily m\+\_\+\+Keys\mbox{[}i\mbox{]}} y {\ttfamily m\+\_\+\+Records\mbox{[}i\mbox{]}} y están enlazadas entre sí para que los iteradores recorran el árbol sin estructuras auxiliares. Los nodos internos guardan separadores en {\ttfamily m\+\_\+\+Keys} y punteros a sus hijos en {\ttfamily m\+\_\+\+Children}.
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em T} & Tipo de la clave. \\
+\hline
+{\em \+\_\+\+Ref} & Tipo de la referencia asociada. \\
+\hline
+{\em \+\_\+\+Compare} & Comparador de claves. \\
+\hline
+\end{DoxyTemplParams}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{classBPlusTreePage_a0c1245a1139849910e5290d8b84af4de}\label{classBPlusTreePage_a0c1245a1139849910e5290d8b84af4de} 
+\index{BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}!BPlusTreePage@{BPlusTreePage}}
+\index{BPlusTreePage@{BPlusTreePage}!BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{BPlusTreePage()}{BPlusTreePage()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+\mbox{\hyperlink{classBPlusTreePage}{BPlus\+Tree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\mbox{\hyperlink{classBPlusTreePage}{\+::\+BPlus\+Tree\+Page}} (\begin{DoxyParamCaption}\item[{int}]{max\+Keys,  }\item[{bool}]{unique,  }\item[{bool}]{leaf }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Construye una página hoja o interna. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em max\+Keys} & Máximo de claves; se normaliza a \texorpdfstring{$>$}{>}= 2. \\
+\hline
+{\em unique} & {\ttfamily true} si el árbol no admite claves duplicadas. \\
+\hline
+{\em leaf} & {\ttfamily true} para construir una hoja. \\
+\hline
+\end{DoxyParams}
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{classBPlusTreePage_ac9d27e7c0240083005bc8756e98b7814}\label{classBPlusTreePage_ac9d27e7c0240083005bc8756e98b7814} 
+\index{BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}!findLeaf@{findLeaf}}
+\index{findLeaf@{findLeaf}!BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{findLeaf()}{findLeaf()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+\mbox{\hyperlink{classBPlusTreePage_a73bdcd042b983a827e3c8f69207e09df}{Page\+Ptr}} \mbox{\hyperlink{classBPlusTreePage}{BPlus\+Tree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::find\+Leaf (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classBPlusTreePage_a1f2b2e41a8dbcb6960171c340e4ca5a1}{value\+\_\+type}} \&}]{key }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Desciende hasta la hoja donde corresponde buscar {\ttfamily key}. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em key} & Clave que se busca. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Hoja de destino del enrutamiento. 
+\end{DoxyReturn}
+\Hypertarget{classBPlusTreePage_a314393775537bed84804c795e3fa8b24}\label{classBPlusTreePage_a314393775537bed84804c795e3fa8b24} 
+\index{BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}!findLeafForInsert@{findLeafForInsert}}
+\index{findLeafForInsert@{findLeafForInsert}!BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{findLeafForInsert()}{findLeafForInsert()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+\mbox{\hyperlink{classBPlusTreePage_a73bdcd042b983a827e3c8f69207e09df}{Page\+Ptr}} \mbox{\hyperlink{classBPlusTreePage}{BPlus\+Tree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::find\+Leaf\+For\+Insert (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classBPlusTreePage_a1f2b2e41a8dbcb6960171c340e4ca5a1}{value\+\_\+type}} \&}]{key }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve la hoja donde debe insertarse {\ttfamily key}. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em key} & Clave que se insertará. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Hoja de inserción. 
+\end{DoxyReturn}
+\Hypertarget{classBPlusTreePage_af4b6ee3043747bf48695e816abe25023}\label{classBPlusTreePage_af4b6ee3043747bf48695e816abe25023} 
+\index{BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}!findLeafForKey@{findLeafForKey}}
+\index{findLeafForKey@{findLeafForKey}!BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{findLeafForKey()}{findLeafForKey()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+\mbox{\hyperlink{classBPlusTreePage_a73bdcd042b983a827e3c8f69207e09df}{Page\+Ptr}} \mbox{\hyperlink{classBPlusTreePage}{BPlus\+Tree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::find\+Leaf\+For\+Key (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classBPlusTreePage_a1f2b2e41a8dbcb6960171c340e4ca5a1}{value\+\_\+type}} \&}]{key }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve la hoja que contiene {\ttfamily key}, si existe. 
+
+Con los separadores correctos, el enrutamiento llega directamente a una hoja que contiene la clave, incluso si hay duplicados.
+
+
+\begin{DoxyParams}{Parameters}
+{\em key} & Clave que se busca. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Hoja que contiene la clave, o {\ttfamily nullptr} si no existe. 
+\end{DoxyReturn}
+\Hypertarget{classBPlusTreePage_ad3f6f16d40ad12c419cebc4d7607978e}\label{classBPlusTreePage_ad3f6f16d40ad12c419cebc4d7607978e} 
+\index{BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}!findRecord@{findRecord}}
+\index{findRecord@{findRecord}!BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{findRecord()}{findRecord()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+\mbox{\hyperlink{classBPlusTreePage_aebd5e8fe69f834e5bb0fae7385db75ab}{Node}} \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{classBPlusTreePage}{BPlus\+Tree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::find\+Record (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classBPlusTreePage_a1f2b2e41a8dbcb6960171c340e4ca5a1}{value\+\_\+type}} \&}]{key,  }\item[{\mbox{\hyperlink{classBPlusTreePage_a6b3b22500b639506f51c50d3fbd40e99}{Ref}} \texorpdfstring{$\ast$}{*}}]{ref = {\ttfamily nullptr} }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Busca el registro asociado a {\ttfamily key}. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em key} & Clave que se busca. \\
+\hline
+{\em ref} & Si no es nulo, recibe la referencia del registro encontrado. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Puntero al registro, o {\ttfamily nullptr} si la clave no existe. 
+\end{DoxyReturn}
+\Hypertarget{classBPlusTreePage_a022d62dcdbcbdc206d86755144b69111}\label{classBPlusTreePage_a022d62dcdbcbdc206d86755144b69111} 
+\index{BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}!findRecord@{findRecord}}
+\index{findRecord@{findRecord}!BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{findRecord()}{findRecord()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+const \mbox{\hyperlink{classBPlusTreePage_aebd5e8fe69f834e5bb0fae7385db75ab}{Node}} \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{classBPlusTreePage}{BPlus\+Tree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::find\+Record (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classBPlusTreePage_a1f2b2e41a8dbcb6960171c340e4ca5a1}{value\+\_\+type}} \&}]{key,  }\item[{\mbox{\hyperlink{classBPlusTreePage_a6b3b22500b639506f51c50d3fbd40e99}{Ref}} \texorpdfstring{$\ast$}{*}}]{ref = {\ttfamily nullptr} }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Busca el registro asociado a {\ttfamily key} en un árbol constante. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em key} & Clave que se busca. \\
+\hline
+{\em ref} & Si no es nulo, recibe la referencia del registro encontrado. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Puntero constante al registro, o {\ttfamily nullptr} si no existe. 
+\end{DoxyReturn}
+\Hypertarget{classBPlusTreePage_a9269990d399774f9678b0a3049f935bd}\label{classBPlusTreePage_a9269990d399774f9678b0a3049f935bd} 
+\index{BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}!indexOfChild@{indexOfChild}}
+\index{indexOfChild@{indexOfChild}!BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{indexOfChild()}{indexOfChild()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+int \mbox{\hyperlink{classBPlusTreePage}{BPlus\+Tree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::index\+Of\+Child (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBPlusTreePage_a73bdcd042b983a827e3c8f69207e09df}{Page\+Ptr}}}]{child }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve la posición de un hijo dentro de la página. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em child} & Hijo que se busca. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Índice del hijo, o -\/1 si no pertenece a esta página. 
+\end{DoxyReturn}
+\Hypertarget{classBPlusTreePage_a1e38b1b7b5f09ac5bdeecf35d1595da5}\label{classBPlusTreePage_a1e38b1b7b5f09ac5bdeecf35d1595da5} 
+\index{BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}!maximumLeaf@{maximumLeaf}}
+\index{maximumLeaf@{maximumLeaf}!BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{maximumLeaf()}{maximumLeaf()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+\mbox{\hyperlink{classBPlusTreePage_a73bdcd042b983a827e3c8f69207e09df}{Page\+Ptr}} \mbox{\hyperlink{classBPlusTreePage}{BPlus\+Tree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::maximum\+Leaf (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve la hoja más a la derecha del subárbol. 
+
+\begin{DoxyReturn}{Returns}
+Puntero a la última hoja. 
+\end{DoxyReturn}
+\Hypertarget{classBPlusTreePage_a684b8031910fdc874f7fb9ce45ff6c77}\label{classBPlusTreePage_a684b8031910fdc874f7fb9ce45ff6c77} 
+\index{BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}!minimumKey@{minimumKey}}
+\index{minimumKey@{minimumKey}!BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{minimumKey()}{minimumKey()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+const \mbox{\hyperlink{classBPlusTreePage_a1f2b2e41a8dbcb6960171c340e4ca5a1}{value\+\_\+type}} \& \mbox{\hyperlink{classBPlusTreePage}{BPlus\+Tree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::minimum\+Key (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve la clave mínima del subárbol de esta página. 
+
+\begin{DoxyReturn}{Returns}
+Referencia a la clave mínima. 
+\end{DoxyReturn}
+\Hypertarget{classBPlusTreePage_a4d73e1ab88752e9cf8e23f66e52ff272}\label{classBPlusTreePage_a4d73e1ab88752e9cf8e23f66e52ff272} 
+\index{BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}!minimumLeaf@{minimumLeaf}}
+\index{minimumLeaf@{minimumLeaf}!BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{minimumLeaf()}{minimumLeaf()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+\mbox{\hyperlink{classBPlusTreePage_a73bdcd042b983a827e3c8f69207e09df}{Page\+Ptr}} \mbox{\hyperlink{classBPlusTreePage}{BPlus\+Tree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::minimum\+Leaf (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve la hoja más a la izquierda del subárbol. 
+
+\begin{DoxyReturn}{Returns}
+Puntero a la primera hoja. 
+\end{DoxyReturn}
+\Hypertarget{classBPlusTreePage_aaeff4ea2d8bf7857d8f82c63cece8587}\label{classBPlusTreePage_aaeff4ea2d8bf7857d8f82c63cece8587} 
+\index{BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}!minimumRecord@{minimumRecord}}
+\index{minimumRecord@{minimumRecord}!BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{minimumRecord()}{minimumRecord()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+const \mbox{\hyperlink{classBPlusTreePage_aebd5e8fe69f834e5bb0fae7385db75ab}{Node}} \& \mbox{\hyperlink{classBPlusTreePage}{BPlus\+Tree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::minimum\+Record (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve el registro con la clave mínima del subárbol. 
+
+\begin{DoxyReturn}{Returns}
+Referencia al registro mínimo. 
+\end{DoxyReturn}
+\Hypertarget{classBPlusTreePage_a73d3f69421fa32fbced99e0dfb024515}\label{classBPlusTreePage_a73d3f69421fa32fbced99e0dfb024515} 
+\index{BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}!printStructure@{printStructure}}
+\index{printStructure@{printStructure}!BPlusTreePage$<$ T, \_Ref, \_Compare $>$@{BPlusTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{printStructure()}{printStructure()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+void \mbox{\hyperlink{classBPlusTreePage}{BPlus\+Tree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::print\+Structure (\begin{DoxyParamCaption}\item[{std\+::ostream \&}]{os,  }\item[{int}]{level = {\ttfamily 0} }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Imprime la estructura del subárbol por niveles. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em os} & Flujo de salida. \\
+\hline
+{\em level} & Nivel de indentación inicial. \\
+\hline
+\end{DoxyParams}
+
+
+The documentation for this class was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+containers/\mbox{\hyperlink{bplus__tree_8h}{bplus\+\_\+tree.\+h}}\end{DoxyCompactItemize}

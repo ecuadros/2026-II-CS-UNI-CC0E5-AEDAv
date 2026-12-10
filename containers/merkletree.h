@@ -11,21 +11,21 @@
 // Traits del MerkleTree: reutiliza los nodos, iteradores y recorridos del
 // BinaryTree, y agrega la funcion de dispersion con la que se calculan los
 // hashes.
-template <typename T, typename _Hash = std::hash<T>>
-struct MerkleTreeTraits : public BinaryTreeTraits<T> {
+template <typename T, typename _Ref, typename _Hash = std::hash<T>>
+struct MerkleTreeTraits : public BinaryTreeTraits<T, _Ref> {
     using Hash = _Hash;
 };
 
-template <typename T, typename _Hash = std::hash<T>>
-struct MerkleTreeAscTraits : public AscendingTraits<T>, public MerkleTreeTraits<T, _Hash> {};
+template <typename T, typename _Ref, typename _Hash = std::hash<T>>
+struct MerkleTreeAscTraits : public AscendingTraits<T, _Ref>, public MerkleTreeTraits<T, _Ref, _Hash> {};
 
-template <typename T, typename _Hash = std::hash<T>>
-struct MerkleTreeDescTraits : public DescendingTraits<T>, public MerkleTreeTraits<T, _Hash> {};
+template <typename T, typename _Ref, typename _Hash = std::hash<T>>
+struct MerkleTreeDescTraits : public DescendingTraits<T, _Ref>, public MerkleTreeTraits<T, _Ref, _Hash> {};
 
 // Un paso de la prueba de Merkle: el hash del hermano en ese nivel y el
 // valor/referencia del padre, necesario porque cada nodo tambien aporta
 // su propio valor al hash.
-template <typename T>
+template <typename T, typename Ref>
 struct MerkleProofStep {
     T           parentValue;
     Ref         parentRef;
@@ -35,13 +35,13 @@ struct MerkleProofStep {
 
 // Prueba de inclusion de un nodo. Incluye los hashes de sus hijos para el
 // caso en que el nodo probado no sea una hoja, y el camino hacia la raiz.
-template <typename T>
+template <typename T, typename Ref>
 struct MerkleProof {
     T           value;
     Ref         ref;
     std::size_t leftHash;
     std::size_t rightHash;
-    std::vector<MerkleProofStep<T>> path;
+    std::vector<MerkleProofStep<T, Ref>> path;
 };
 
 template <typename Traits>
@@ -50,6 +50,7 @@ public:
     using MySelf = MerkleTree;
     using Parent = BinaryTree<Traits>;
     using typename Parent::value_type;
+    using typename Parent::Ref;
     using typename Parent::Node;
     using typename Parent::NodePtr;
     using ForwardIterator   = typename Traits::ForwardIterator;
@@ -57,7 +58,7 @@ public:
     using Compare           = typename Traits::Compare;
     using Order             = typename Traits::Order;
     using Hash              = typename Traits::Hash;
-    using Proof             = MerkleProof<value_type>;
+    using Proof             = MerkleProof<value_type, Ref>;
 
 protected:
     using Parent::m_mutex;

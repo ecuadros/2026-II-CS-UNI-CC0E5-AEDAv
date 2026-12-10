@@ -179,16 +179,19 @@ hace rehash a la siguiente capacidad prima.
 ```mermaid
 classDiagram
     class HashTableTraits {
-        +T value_type
-        +Compare Compare
         +Hash Hash
-        +Node Node
-        +Bucket Bucket
+    }
+    class HashTableAscTraits {
+        +ForwardIterator ForwardIterator
+        +BackwardIterator BackwardIterator
+    }
+    class HashTableDescTraits {
         +ForwardIterator ForwardIterator
         +BackwardIterator BackwardIterator
     }
     class HashTableBucketTraits {
         +T value_type
+        +Ref Ref
         +Compare Compare
     }
     class BaseHashTable {
@@ -214,7 +217,11 @@ classDiagram
         +rotate(NodePtr nodeptr, TX dir)
         +balance(NodePtr nodeptr) TX
     }
-    DefaultTraits <|-- HashTableTraits
+    BinaryTreeTraits <|-- HashTableTraits
+    AscendingTraits <|-- HashTableAscTraits
+    DescendingTraits <|-- HashTableDescTraits
+    HashTableTraits <|-- HashTableAscTraits
+    HashTableTraits <|-- HashTableDescTraits
     BinaryTreeTraits <|-- HashTableBucketTraits
     GeneralContainer <|-- BaseHashTable
     BaseHashTable *-- AVL_Tree : buckets

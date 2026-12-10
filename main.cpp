@@ -13,8 +13,12 @@ int main() {
     // DemoHeap();
     DemoBinaryTree();
     DemoAVLTree();
-    /*DemoMerkleTree();
-        DemoHashTable();*/
+    DemoBTree();
+    DemoBPlusTree();
+    DemoHashTable();
+    DemoMerkleTree();
+    DemoGraph();
+    DemoRTree();
     // DemoBinaryTree();
     //DemoPointersToFunctions();
     return 0;
