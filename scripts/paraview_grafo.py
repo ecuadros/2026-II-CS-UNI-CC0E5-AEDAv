@@ -1,7 +1,7 @@
 """Abre el grafo con A* en ParaView: vista de arriba, ciudades, nombres, km y halo en inicio y fin.
 
-Sin nada abre el resultado final (carpeta/graph_string.vtk). Con GRAFO_VTK="carpeta/astar_*.vtk" abre la
-búsqueda paso a paso: un archivo por ciudad cerrada; ▶ (Play) la reproduce y arriba se lee qué pasó en cada paso.
+Sin nada abre el resultado final (carpeta/graph_string.vtk). Con GRAFO_VTK="carpeta/astar_*.vtk" (o bfs_*, dfs_*)
+abre la búsqueda paso a paso: un archivo por ciudad; ▶ (Play) la reproduce y arriba se lee qué pasó en cada paso.
 
 Ventana:   paraview --no-mpi --script=scripts/paraview_grafo.py
 Imagen:    pvpython --no-mpi --force-offscreen-rendering scripts/paraview_grafo.py salida.png
@@ -63,7 +63,8 @@ for c in range(mesh.GetNumberOfCells()):
     text.AmbientColor = text.DiffuseColor = [0.75, 0.1, 0.1]
 
 # leyenda de colores (los del archivo)
-legend = Show(Text(Text="verde: camino · rojo: actual · azul: cerrada · amarillo: frontera\n"
+legend = Show(Text(Text="verde: camino (A*) o arbol (BFS, DFS) · rojo: actual · azul: cerrada\n"
+                        "amarillo: frontera · "
                         "gris: sin ver · naranja: carretera revisada\n"
                         "halo gris: inicio y fin"), view)
 legend.WindowLocation = "Lower Left Corner"

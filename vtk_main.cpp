@@ -34,7 +34,8 @@ TX Identidad(const TX& edge) { return edge; }
 TX SinHeuristica(const string&, const string&) { return 0; }
 
 /**
- * @brief Grafo de ciudades en una malla (1 cuadro = 100 km): A* de Lima a Puno con h = línea recta.
+ * @brief Grafo de ciudades en una malla (1 cuadro = 100 km): A* de Lima a Puno con h = línea recta, y BFS y DFS
+ *        desde Lima. En ventana, cada búsqueda se reproduce paso a paso.
  * @param mode `--png`, `--vtk` o vacío (ventana).
  * @param folder Carpeta de salida (con `/` al final) para `--png` y `--vtk`.
  */
@@ -71,6 +72,33 @@ void VtkGraphs(const string& mode, const string& folder) {
     }
     else DrawGraphVtk(peru, "A* Lima -> Puno", folder.empty() ? "" : folder + "graph_string.png",
                       camino, cerrados, nota, 900);   // en ventana: paso a paso, una ciudad cada 0.9 s
+
+    // BFS y DFS desde Lima: el orden en que visitan las ciudades es el guion de la animación
+    Vector<VectorAscTraits<string>> ordenBfs, ordenDfs, sinCamino;
+    auto anota = [](const string& ciudad, Vector<VectorAscTraits<string>>& orden) { orden.push_back(ciudad, orden.size()); };
+    peru.bfs("Lima", anota, ordenBfs);
+    peru.dfs("Lima", anota, ordenDfs);
+    struct Recorrido {
+        const char* name;                              ///< Nombre del archivo y del dibujo.
+        string title;                                  ///< Título de la ventana.
+        string note;                                   ///< Qué hace el recorrido.
+        Vector<VectorAscTraits<string>>& order;        ///< Ciudades en el orden de visita.
+        VtkTree tree;                                  ///< Cómo se halla su árbol.
+    };
+    Recorrido recorridos[] = {
+        {"bfs", "BFS desde Lima", "Por niveles con una Queue: primero los vecinos, luego los vecinos de los vecinos", ordenBfs, kBfsTree},
+        {"dfs", "DFS desde Lima", "En profundidad (recursivo): baja hasta no poder y recien ahi retrocede", ordenDfs, kDfsTree}};
+    for (const Recorrido& r : recorridos) {
+        string orden;
+        for (size_t i = 0; i < r.order.size(); ++i) orden += (i ? " " : "") + r.order[i].getValue();
+        cout << r.title << ": " << orden << "\n";
+        if (mode == "--vtk") {
+            size_t pasos = SaveSearchStepsVtk(peru, folder + r.name, sinCamino, r.order, r.tree);
+            cout << r.title << " paso a paso: " << pasos << " archivos " << folder << r.name << "_000.vtk ...\n";
+        }
+        else DrawGraphVtk(peru, r.title, folder.empty() ? "" : folder + "graph_" + r.name + ".png",
+                          sinCamino, r.order, r.note, 700, r.tree);   // en ventana: una ciudad cada 0.7 s
+    }
 }
 
 /**

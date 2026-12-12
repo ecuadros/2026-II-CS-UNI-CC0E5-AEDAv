@@ -83,9 +83,12 @@ inline const unsigned char kVtkState[kVtkStates][3] = {
     {240, 140, 30},    // arista revisada desde un cerrado
     {229, 57, 53}};    // actual: el que se está expandiendo en este paso
 /** @brief Nombre de cada `VtkState` para la leyenda. */
-inline const char* kVtkStateName[kVtkStates] = {"sin visitar", "frontera", "cerrado", "camino", "arista revisada", "actual"};
+inline const char* kVtkStateName[kVtkStates] = {"sin visitar", "frontera", "cerrado", "camino (A*) / arbol (BFS, DFS)",
+                                                 "arista revisada", "actual"};
 /** @brief Valor de `current` cuando ningún vértice se está expandiendo. */
 inline constexpr size_t kVtkNone = static_cast<size_t>(-1);
+/** @brief Qué recorrido se dibuja: define el texto de cada paso y cómo se halla el árbol (de quién se llegó a cada vértice). */
+enum VtkTree { kNoTree, kBfsTree, kDfsTree };
 
 /** @brief `true` si `i` está en `list`. */
 inline bool InVtkList(const VtkPath& list, size_t i) {
@@ -106,10 +109,13 @@ inline bool InVtkList(const VtkPath& list, size_t i) {
  * @param closed Vértices ya expandidos (azul).
  * @param marks Inicio y fin; el inicio cuenta como frontera.
  * @param current Vértice que se expande en este paso (rojo), o `kVtkNone`.
+ * @param parents En BFS y DFS, `parents[k]` = de qué vértice se llegó a `closed[k]`: esas aristas forman el
+ *                árbol del recorrido (verde). Vacío en A*.
  */
 template <typename Graph>
 void PaintVtkGraph(const Graph& graph, vtkUnsignedCharArray* vertexColors, vtkUnsignedCharArray* edgeColors,
-                   const VtkPath& path, const VtkPath& closed, const VtkPath& marks, size_t current = kVtkNone) {
+                   const VtkPath& path, const VtkPath& closed, const VtkPath& marks, size_t current = kVtkNone,
+                   const VtkPath& parents = {}) {
     Vector<VectorAscTraits<bool>> frontier;
     for (size_t i = 0; i < graph.size(); ++i) frontier.push_back(false, i);
     for (size_t k = 0; k < closed.size(); ++k)
@@ -126,7 +132,12 @@ void PaintVtkGraph(const Graph& graph, vtkUnsignedCharArray* vertexColors, vtkUn
         for (const auto& edge : graph.edgesOf(i)) {
             size_t to = (size_t)edge.getRef();
             if (!graph.directed() && to < i) continue;  // no dirigido: una sola vez (igual que FillVtkGraph)
-            VtkState st = OnVtkPath(path, i, to, graph.directed()) ? kOnPath
+            bool tree = false;   // ¿es la arista por la que se llegó a un vértice ya visitado?
+            for (size_t k = 0; k < closed.size() && k < parents.size(); ++k) {
+                size_t child = closed[k].getValue(), parent = parents[k].getValue();
+                if ((parent == i && child == to) || (!graph.directed() && parent == to && child == i)) tree = true;
+            }
+            VtkState st = OnVtkPath(path, i, to, graph.directed()) || tree ? kOnPath
                         : InVtkList(closed, i) || InVtkList(closed, to) ? kExplored : kUnseen;
             edgeColors->InsertTypedTuple(e++, kVtkState[st]);
         }
@@ -143,12 +154,13 @@ void PaintVtkGraph(const Graph& graph, vtkUnsignedCharArray* vertexColors, vtkUn
  * @param limits Inicio y fin de la búsqueda (halo); vacío = los extremos de `path`. El inicio cuenta
  *             como frontera mientras no se cierre (así se ve en el primer paso, antes de expandir nada).
  * @param current Vértice que se expande en este paso (rojo), o `kVtkNone`.
+ * @param parents Árbol del recorrido (BFS, DFS), alineado con `closed`; vacío en A*.
  * @return `true` si todos los vértices tienen posición (`place`): se dibujan ahí, escalados a un ancho de 2.
  *         Si falta alguna, se dibujan en círculo.
  */
 template <typename Graph, typename VtkGraph>
 bool FillVtkGraph(const Graph& graph, VtkGraph* out, const VtkPath& path, const VtkPath& closed,
-                  const VtkPath& limits = {}, size_t current = kVtkNone) {
+                  const VtkPath& limits = {}, size_t current = kVtkNone, const VtkPath& parents = {}) {
     const VtkPath& marks = limits.size() > 0 ? limits : path;
     vtkNew<vtkUnsignedCharArray> vertexColors;
     vertexColors->SetName("color");
@@ -176,7 +188,7 @@ bool FillVtkGraph(const Graph& graph, VtkGraph* out, const VtkPath& path, const 
             out->AddEdge(i, to);
             edgeLabels->InsertNextValue(VtkLabel(edge.getValue()));
         }
-    PaintVtkGraph(graph, vertexColors, edgeColors, path, closed, marks, current);
+    PaintVtkGraph(graph, vertexColors, edgeColors, path, closed, marks, current, parents);
     out->GetVertexData()->AddArray(vertexLabels);
     out->GetVertexData()->AddArray(ends);
     out->GetEdgeData()->AddArray(edgeLabels);
@@ -433,21 +445,55 @@ inline VtkPath VtkFirst(const VtkPath& list, size_t k) {
 }
 
 /**
+ * @brief Árbol de un recorrido: de qué vértice se llegó a cada uno de `order` (`kVtkNone` para el inicio).
+ *
+ * Se deduce del orden de visita: en BFS, el padre es el **primer** visitado con arista hacia el vértice (el
+ * que lo sacó de la cola lo descubrió); en DFS es el **último** visitado con arista hacia él (la recursión
+ * llega a un vértice desde el más profundo que sigue abierto).
+ * @param graph Grafo del repo.
+ * @param order Vértices en el orden en que el recorrido los visitó.
+ * @param tree `kBfsTree` o `kDfsTree`; con `kNoTree` devuelve una lista vacía.
+ */
+template <typename Graph>
+VtkPath VtkParents(const Graph& graph, const VtkPath& order, VtkTree tree) {
+    VtkPath parents;
+    if (tree == kNoTree) return parents;
+    for (size_t k = 0; k < order.size(); ++k) {
+        size_t child = order[k].getValue(), parent = kVtkNone;
+        for (size_t j = 0; j < k; ++j) {
+            if (tree == kBfsTree && parent != kVtkNone) break;   // BFS: basta el primero
+            for (const auto& edge : graph.edgesOf(order[j].getValue()))
+                if ((size_t)edge.getRef() == child) parent = order[j].getValue();
+        }
+        parents.push_back(parent, k);
+    }
+    return parents;
+}
+
+/**
  * @brief Qué pasa en el paso `k` de la búsqueda, por ejemplo `Paso 2 de 6: cierra Ica`.
  * @param graph Grafo del repo (para los nombres).
  * @param closed Vértices cerrados en orden; el paso `k` cierra `closed[k - 1]` (el paso 0 solo parte).
  * @param ends Inicio y fin (de `VtkEnds`).
  * @param k Paso, de 0 a `closed.size()`.
  * @param found `true` si la búsqueda encontró camino.
+ * @param parents En BFS y DFS, el árbol del recorrido: el texto dice `visita X (desde P)`; vacío en A* (`cierra X`).
  */
 template <typename Graph>
-std::string VtkStepNote(const Graph& graph, const VtkPath& closed, const VtkPath& ends, size_t k, bool found) {
+std::string VtkStepNote(const Graph& graph, const VtkPath& closed, const VtkPath& ends, size_t k, bool found,
+                        const VtkPath& parents = {}) {
     size_t total = closed.size();
+    bool traversal = parents.size() > 0;
     std::string note = "Paso " + std::to_string(k) + " de " + std::to_string(total) + ": ";
-    if (k > 0) note += "cierra " + VtkLabel(graph.vertex(closed[k - 1].getValue()));
+    if (k > 0) {
+        note += (traversal ? "visita " : "cierra ") + VtkLabel(graph.vertex(closed[k - 1].getValue()));
+        if (traversal && parents[k - 1].getValue() != kVtkNone)
+            note += " (desde " + VtkLabel(graph.vertex(parents[k - 1].getValue())) + ")";
+    }
     else if (ends.size() > 0) note += "empieza en " + VtkLabel(graph.vertex(ends[0].getValue()));
     else note += "todavia no se expande nada";
-    if (k == total && total > 0) note += found ? " (camino en verde)" : " (no hay camino)";
+    if (k == total && total > 0)
+        note += traversal ? ", recorrido completo (arbol en verde)" : found ? " (camino en verde)" : " (no hay camino)";
     return note;
 }
 
@@ -460,17 +506,18 @@ std::string VtkStepNote(const Graph& graph, const VtkPath& closed, const VtkPath
  * @param ends Inicio y fin (halo gris).
  * @param current Vértice que se expande en este paso (rojo), o `kVtkNone`.
  * @param note Texto del dibujo (`nota`); vacío = ninguno.
+ * @param parents Árbol del recorrido (BFS, DFS), alineado con `closed`; vacío en A*.
  */
 template <typename Graph>
 void SaveVtkState(const Graph& graph, const std::string& file, const VtkPath& path, const VtkPath& closed,
-                  const VtkPath& ends, size_t current, const std::string& note) {
+                  const VtkPath& ends, size_t current, const std::string& note, const VtkPath& parents = {}) {
     if (graph.directed()) {
         vtkNew<vtkMutableDirectedGraph> g;
-        bool placed = FillVtkGraph(graph, g.GetPointer(), path, closed, ends, current);
+        bool placed = FillVtkGraph(graph, g.GetPointer(), path, closed, ends, current, parents);
         WriteVtkGraph(g, file, true, placed, note);
     } else {
         vtkNew<vtkMutableUndirectedGraph> g;
-        bool placed = FillVtkGraph(graph, g.GetPointer(), path, closed, ends, current);
+        bool placed = FillVtkGraph(graph, g.GetPointer(), path, closed, ends, current, parents);
         WriteVtkGraph(g, file, false, placed, note);
     }
 }
@@ -501,22 +548,24 @@ void SaveGraphVtk(const Graph& graph, const std::string& file,
  * @param graph Grafo del repo.
  * @param prefix Ruta y nombre sin número, por ejemplo `carpeta/astar`.
  * @param path Camino final (se pinta solo en el último paso); su primer y último vértice llevan halo.
- * @param closed Vértices cerrados en el orden en que se expandieron (el `closed` de `aStar`).
+ * @param closed Vértices cerrados en el orden en que se expandieron (el `closed` de `aStar`, o el orden de
+ *               visita de `bfs`/`dfs`).
+ * @param tree `kBfsTree` o `kDfsTree` para un recorrido: se pinta su árbol y el texto dice `visita X (desde P)`.
  * @return Cantidad de archivos escritos (`closed.size() + 1`).
  */
 template <typename Graph>
 size_t SaveSearchStepsVtk(const Graph& graph, const std::string& prefix,
                           const Vector<VectorAscTraits<typename Graph::Vertex>>& path,
-                          const Vector<VectorAscTraits<typename Graph::Vertex>>& closed) {
+                          const Vector<VectorAscTraits<typename Graph::Vertex>>& closed, VtkTree tree = kNoTree) {
     VtkPath indexes = VtkPathIndexes(graph, path), done = VtkPathIndexes(graph, closed), none;
-    VtkPath ends = VtkEnds(indexes, done);
+    VtkPath ends = VtkEnds(indexes, done), parents = VtkParents(graph, done, tree);
     size_t total = done.size();
     for (size_t k = 0; k <= total; ++k) {
         std::string number = std::to_string(k);
         number = std::string(number.size() < 3 ? 3 - number.size() : 0, '0') + number;   // 000, 001, …
         size_t current = k > 0 ? done[k - 1].getValue() : kVtkNone;
         SaveVtkState(graph, prefix + "_" + number + ".vtk", k == total ? indexes : none, VtkFirst(done, k),
-                     ends, current, VtkStepNote(graph, done, ends, k, indexes.size() > 0));
+                     ends, current, VtkStepNote(graph, done, ends, k, indexes.size() > 0, parents), parents);
     }
     return total + 1;
 }
@@ -542,14 +591,15 @@ struct VtkTicker : public vtkCommand {
  * @param closed Vértices que cerró la búsqueda, en orden (azul); sus vecinos sin cerrar son la frontera (amarillo).
  * @param note Texto bajo el título.
  * @param stepMs Milisegundos entre pasos de la animación; 0 = sin animación.
+ * @param tree `kBfsTree` o `kDfsTree` si `closed` es el orden de un recorrido: se pinta su árbol en verde.
  */
 template <typename Graph>
 void DrawGraphVtk(const Graph& graph, const std::string& title, const std::string& png = "",
                   const Vector<VectorAscTraits<typename Graph::Vertex>>& path = {},
                   const Vector<VectorAscTraits<typename Graph::Vertex>>& closed = {}, const std::string& note = "",
-                  size_t stepMs = 0) {
+                  size_t stepMs = 0, VtkTree tree = kNoTree) {
     VtkPath indexes = VtkPathIndexes(graph, path), done = VtkPathIndexes(graph, closed), none;
-    VtkPath ends = VtkEnds(indexes, done);
+    VtkPath ends = VtkEnds(indexes, done), parents = VtkParents(graph, done, tree);
     bool animate = png.empty() && stepMs > 0 && done.size() > 0;
     vtkNew<vtkRenderer> renderer;
     renderer->SetBackground(1.0, 1.0, 1.0);
@@ -557,13 +607,13 @@ void DrawGraphVtk(const Graph& graph, const std::string& title, const std::strin
     if (graph.directed()) {
         vtkNew<vtkMutableDirectedGraph> g;
         bool placed = animate ? FillVtkGraph(graph, g.GetPointer(), none, none, ends)   // paso 0
-                              : FillVtkGraph(graph, g.GetPointer(), indexes, done, ends);
+                              : FillVtkGraph(graph, g.GetPointer(), indexes, done, ends, kVtkNone, parents);
         BuildVtkScene(renderer, g, true, placed);
         shown = g.GetPointer();
     } else {
         vtkNew<vtkMutableUndirectedGraph> g;
         bool placed = animate ? FillVtkGraph(graph, g.GetPointer(), none, none, ends)
-                              : FillVtkGraph(graph, g.GetPointer(), indexes, done, ends);
+                              : FillVtkGraph(graph, g.GetPointer(), indexes, done, ends, kVtkNone, parents);
         BuildVtkScene(renderer, g, false, placed);
         shown = g.GetPointer();
     }
@@ -571,7 +621,7 @@ void DrawGraphVtk(const Graph& graph, const std::string& title, const std::strin
     renderer->GetActiveCamera()->Zoom(0.9);
     AddVtkNote(renderer, title, 14, 670, 20);
     AddVtkNote(renderer, note, 14, 645, 14);
-    vtkTextActor* stepText = animate ? AddVtkNote(renderer, VtkStepNote(graph, done, ends, 0, indexes.size() > 0),
+    vtkTextActor* stepText = animate ? AddVtkNote(renderer, VtkStepNote(graph, done, ends, 0, indexes.size() > 0, parents),
                                                   14, 618, 16, kVtkState[kCurrent]) : nullptr;
     for (size_t k = 0; k < kVtkStates; ++k)   // leyenda: un renglón por estado, con su color
         AddVtkNote(renderer, kVtkStateName[k], 14, 14 + 20 * (int)(kVtkStates - k), 14, kVtkState[k]);
@@ -615,9 +665,10 @@ void DrawGraphVtk(const Graph& graph, const std::string& title, const std::strin
                 ++k;
             }
             size_t current = k > 0 ? done[k - 1].getValue() : kVtkNone;
-            PaintVtkGraph(graph, vertexColors, edgeColors, k == total ? indexes : none, VtkFirst(done, k), ends, current);
+            PaintVtkGraph(graph, vertexColors, edgeColors, k == total ? indexes : none, VtkFirst(done, k), ends,
+                          current, parents);
             shown->Modified();
-            stepText->SetInput(VtkStepNote(graph, done, ends, k, indexes.size() > 0).c_str());
+            stepText->SetInput(VtkStepNote(graph, done, ends, k, indexes.size() > 0, parents).c_str());
             window->Render();
         };
         interactor->AddObserver(vtkCommand::TimerEvent, ticker);

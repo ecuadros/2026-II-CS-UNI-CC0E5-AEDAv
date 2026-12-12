@@ -17,7 +17,7 @@ VTK_LIBS   := $(foreach m,$(VTK_MODS),$(if $(filter vtksys,$(m)),-lvtksys-$(VTK_
 VTK_TARGET := vtk_main
 VTK_SRCS   := vtk_main.cpp
 
-.PHONY: all run explorar pr docs clean vtk vtk-run paraview paraview-cubos paraview-grafo paraview-astar
+.PHONY: all run explorar pr docs clean vtk vtk-run paraview paraview-cubos paraview-grafo paraview-astar paraview-bfs paraview-dfs
 
 all: clean $(TARGET) run
 
@@ -48,10 +48,10 @@ paraview-grafo: $(VTK_TARGET)
 	./$(VTK_TARGET) --vtk carpeta > /dev/null
 	QT_QPA_PLATFORM=xcb paraview --no-mpi --script=scripts/paraview_grafo.py
 
-# A* paso a paso en ParaView: un archivo por ciudad cerrada; ▶ (Play) reproduce la búsqueda
-paraview-astar: $(VTK_TARGET)
+# A*, BFS o DFS paso a paso en ParaView: un archivo por ciudad; ▶ (Play) reproduce el recorrido
+paraview-astar paraview-bfs paraview-dfs: $(VTK_TARGET)
 	./$(VTK_TARGET) --vtk carpeta > /dev/null
-	GRAFO_VTK="carpeta/astar_*.vtk" QT_QPA_PLATFORM=xcb paraview --no-mpi --script=scripts/paraview_grafo.py
+	GRAFO_VTK="carpeta/$(subst paraview-,,$@)_*.vtk" QT_QPA_PLATFORM=xcb paraview --no-mpi --script=scripts/paraview_grafo.py
 
 # R-Tree 3D de verdad (cubos con x, y, z) en ParaView
 paraview-cubos: $(VTK_TARGET)
