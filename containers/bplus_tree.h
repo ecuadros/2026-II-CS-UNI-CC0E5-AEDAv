@@ -179,11 +179,11 @@ public:
     using key_type   = T;                                ///< Alias del tipo de clave.
 
 private:
-    int     m_MaxKeys;           ///< Máximo de claves de la página.
-    int     m_MinKeys;           ///< Mínimo de claves de la página.
+    TX     m_MaxKeys;           ///< Máximo de claves de la página.
+    TX     m_MinKeys;           ///< Mínimo de claves de la página.
     bool    m_Unique;            ///< `true` si el árbol no admite duplicados.
     bool    m_Leaf;              ///< `true` si la página es una hoja.
-    int     m_Count = 0;         ///< Número actual de claves.
+    TX     m_Count = 0;         ///< Número actual de claves.
     PagePtr m_Parent = nullptr;  ///< Página padre.
     PagePtr m_Next   = nullptr;  ///< Hoja siguiente.
     PagePtr m_Prev   = nullptr;  ///< Hoja anterior.
@@ -192,7 +192,7 @@ private:
     std::vector<Node>       m_Records;   ///< Registros de hoja; max + 1.
     std::vector<PagePtr>    m_Children;  ///< Hijos; capacidad max + 2.
 
-    static int normalizeMaxKeys(int maxKeys) {
+    static TX normalizeMaxKeys(TX maxKeys) {
         return std::max(2, maxKeys);
     }
 
@@ -202,12 +202,12 @@ private:
     }
 
     // Primera posicion donde !(key[i] < key): lower_bound del contenedor.
-    int lowerBound(const value_type& key) const {
-        int first = 0;
-        int last  = m_Count;
+    TX lowerBound(const value_type& key) const {
+        TX first = 0;
+        TX last  = m_Count;
         Compare compare;
         while (first < last) {
-            int mid = (first + last) / 2;
+            TX mid = (first + last) / 2;
             if (compare(m_Keys[mid], key))
                 first = mid + 1;
             else
@@ -219,12 +219,12 @@ private:
     // Primera posicion donde key < key[i]: hijo correcto bajo la convencion
     // separador[i] = minima clave del hijo i+1. Si key es igual al separador
     // se elige el hijo derecho, que por definicion contiene esa clave.
-    int childIndex(const value_type& key) const {
-        int first = 0;
-        int last  = m_Count;
+    TX childIndex(const value_type& key) const {
+        TX first = 0;
+        TX last  = m_Count;
         Compare compare;
         while (first < last) {
-            int mid = (first + last) / 2;
+            TX mid = (first + last) / 2;
             if (compare(key, m_Keys[mid]))
                 last = mid;
             else
@@ -233,8 +233,8 @@ private:
         return first;
     }
 
-    void insertLeafAt(int pos, const value_type& key, Ref ref) {
-        for (int i = m_Count; i > pos; --i) {
+    void insertLeafAt(TX pos, const value_type& key, Ref ref) {
+        for (TX i = m_Count; i > pos; --i) {
             m_Keys[i]    = m_Keys[i - 1];
             m_Records[i] = m_Records[i - 1];
         }
@@ -243,8 +243,8 @@ private:
         ++m_Count;
     }
 
-    void eraseLeafAt(int pos) {
-        for (int i = pos; i < m_Count - 1; ++i) {
+    void eraseLeafAt(TX pos) {
+        for (TX i = pos; i < m_Count - 1; ++i) {
             m_Keys[i]    = m_Keys[i + 1];
             m_Records[i] = m_Records[i + 1];
         }
@@ -252,7 +252,7 @@ private:
     }
 
     void prependLeaf(const value_type& key, const Node& record) {
-        for (int i = m_Count; i > 0; --i) {
+        for (TX i = m_Count; i > 0; --i) {
             m_Keys[i]    = m_Keys[i - 1];
             m_Records[i] = m_Records[i - 1];
         }
@@ -267,35 +267,35 @@ private:
         ++m_Count;
     }
 
-    void insertKeyAt(int pos, const value_type& key) {
-        for (int i = m_Count; i > pos; --i)
+    void insertKeyAt(TX pos, const value_type& key) {
+        for (TX i = m_Count; i > pos; --i)
             m_Keys[i] = m_Keys[i - 1];
         m_Keys[pos] = key;
         ++m_Count;
     }
 
-    void eraseKeyAt(int pos) {
-        for (int i = pos; i < m_Count - 1; ++i)
+    void eraseKeyAt(TX pos) {
+        for (TX i = pos; i < m_Count - 1; ++i)
             m_Keys[i] = m_Keys[i + 1];
         --m_Count;
     }
 
-    void insertChildAt(int pos, PagePtr child) {
-        for (int i = m_Count + 1; i > pos; --i)
+    void insertChildAt(TX pos, PagePtr child) {
+        for (TX i = m_Count + 1; i > pos; --i)
             m_Children[i] = m_Children[i - 1];
         m_Children[pos] = child;
         if (child) child->m_Parent = this;
     }
 
     // Debe llamarse despues de eraseKeyAt, cuando ya disminuyo m_Count.
-    void eraseChildAt(int pos) {
-        for (int i = pos; i <= m_Count; ++i)
+    void eraseChildAt(TX pos) {
+        for (TX i = pos; i <= m_Count; ++i)
             m_Children[i] = m_Children[i + 1];
         m_Children[m_Count + 1] = nullptr;
     }
 
     void detachChildren(PagePtr page) {
-        for (int i = 0; i <= page->m_Count; ++i)
+        for (TX i = 0; i <= page->m_Count; ++i)
             page->m_Children[i] = nullptr;
         page->m_Count = 0;
     }
@@ -307,7 +307,7 @@ public:
      * @param unique `true` si el árbol no admite claves duplicadas.
      * @param leaf `true` para construir una hoja.
      */
-    BPlusTreePage(int maxKeys, bool unique, bool leaf)
+    BPlusTreePage(TX maxKeys, bool unique, bool leaf)
         : m_MaxKeys(normalizeMaxKeys(maxKeys)),
           m_MinKeys(m_MaxKeys / 2),
           m_Unique(unique),
@@ -332,13 +332,13 @@ public:
     virtual ~BPlusTreePage() { reset(); }
 
     /// Devuelve el máximo de claves de la página.
-    int  maxKeys()  const { return m_MaxKeys; }
+    TX  maxKeys()  const { return m_MaxKeys; }
 
     /// Devuelve el mínimo de claves de la página.
-    int  minKeys()  const { return m_MinKeys; }
+    TX  minKeys()  const { return m_MinKeys; }
 
     /// Devuelve el número actual de claves.
-    int  keyCount() const { return m_Count; }
+    TX  keyCount() const { return m_Count; }
 
     /// Indica si la página es una hoja.
     bool isLeaf()   const { return m_Leaf; }
@@ -365,21 +365,21 @@ public:
     PagePtr prev()   const { return m_Prev; }
 
     /// Devuelve el hijo en la posición @p pos.
-    PagePtr childAt(int pos) const { return m_Children[pos]; }
+    PagePtr childAt(TX pos) const { return m_Children[pos]; }
 
     /// Devuelve la clave en la posición @p pos.
-    const value_type& keyAt(int pos) const { return m_Keys[pos]; }
+    const value_type& keyAt(TX pos) const { return m_Keys[pos]; }
 
     /// Devuelve el registro de hoja en la posición @p pos.
-    const Node& recordAt(int pos) const { return m_Records[pos]; }
+    const Node& recordAt(TX pos) const { return m_Records[pos]; }
 
     /**
      * @brief Devuelve la posición de un hijo dentro de la página.
      * @param child Hijo que se busca.
      * @return Índice del hijo, o -1 si no pertenece a esta página.
      */
-    int indexOfChild(PagePtr child) const {
-        for (int i = 0; i <= m_Count; ++i)
+    TX indexOfChild(PagePtr child) const {
+        for (TX i = 0; i <= m_Count; ++i)
             if (m_Children[i] == child) return i;
         return -1;
     }
@@ -445,7 +445,7 @@ public:
      */
     PagePtr findLeafForKey(const value_type& key) {
         PagePtr leaf = findLeaf(key);
-        int pos = leaf->lowerBound(key);
+        TX pos = leaf->lowerBound(key);
         if (pos < leaf->m_Count &&
             leaf->equivalent(leaf->m_Keys[pos], key))
             return leaf;
@@ -471,7 +471,7 @@ public:
         PagePtr leaf = findLeafForKey(key);
         if (!leaf) return nullptr;
 
-        int pos = leaf->lowerBound(key);
+        TX pos = leaf->lowerBound(key);
         if (ref) *ref = leaf->m_Records[pos].getRef();
         return &leaf->m_Records[pos];
     }
@@ -487,7 +487,7 @@ public:
         while (!leaf->m_Leaf)
             leaf = leaf->m_Children[leaf->childIndex(key)];
 
-        int pos = leaf->lowerBound(key);
+        TX pos = leaf->lowerBound(key);
         if (pos >= leaf->m_Count ||
             !leaf->equivalent(leaf->m_Keys[pos], key))
             return nullptr;
@@ -500,11 +500,11 @@ public:
      * @param os Flujo de salida.
      * @param level Nivel de indentación inicial.
      */
-    void printStructure(std::ostream& os, int level = 0) const {
-        for (int i = 0; i < level; ++i) os << "  ";
+    void printStructure(std::ostream& os, TX level = 0) const {
+        for (TX i = 0; i < level; ++i) os << "  ";
         if (m_Leaf) {
             os << "leaf [";
-            for (int i = 0; i < m_Count; ++i) {
+            for (TX i = 0; i < m_Count; ++i) {
                 if (i) os << ", ";
                 os << m_Records[i].getValue() << ":"
                    << m_Records[i].getRef();
@@ -512,12 +512,12 @@ public:
             os << "]\n";
         } else {
             os << "keys [";
-            for (int i = 0; i < m_Count; ++i) {
+            for (TX i = 0; i < m_Count; ++i) {
                 if (i) os << ", ";
                 os << m_Keys[i];
             }
             os << "]\n";
-            for (int i = 0; i <= m_Count; ++i)
+            for (TX i = 0; i <= m_Count; ++i)
                 if (m_Children[i])
                     m_Children[i]->printStructure(os, level + 1);
         }
@@ -528,7 +528,7 @@ public:
      */
     void reset() {
         if (!m_Leaf) {
-            for (int i = 0; i <= m_Count; ++i) {
+            for (TX i = 0; i <= m_Count; ++i) {
                 delete m_Children[i];
                 m_Children[i] = nullptr;
             }
@@ -629,7 +629,7 @@ public:
      * @brief Avanza conservando una copia del iterador anterior.
      * @return Copia del iterador antes del avance.
      */
-    MySelf operator++(int) {
+    MySelf operator++(TX) {
         MySelf copy = *this;
         ++(*this);
         return copy;
@@ -690,10 +690,10 @@ protected:
     PagePtr m_root     = nullptr; ///< Raíz del árbol; `nullptr` si está vacío.
     PagePtr m_leafHead = nullptr; ///< Primera hoja enlazada.
     PagePtr m_leafTail = nullptr; ///< Última hoja enlazada.
-    int     m_order;              ///< Máximo de claves por página.
+    TX     m_order;              ///< Máximo de claves por página.
     bool    m_unique;             ///< `true` si no se admiten duplicados.
     TS      m_numKeys = 0;        ///< Número total de claves.
-    int     m_height  = 0;        ///< Altura del árbol en niveles.
+    TX     m_height  = 0;        ///< Altura del árbol en niveles.
 
     /**
      * @brief Propaga una división desde un nodo hacia sus ancestros.
@@ -719,7 +719,7 @@ protected:
             return;
         }
 
-        int idx = parent->indexOfChild(left);
+        TX idx = parent->indexOfChild(left);
         parent->insertChildAt(idx + 1, right);
         parent->insertKeyAt(idx, separator);
 
@@ -741,10 +741,10 @@ protected:
     void splitLeafUnlocked(PagePtr left, PagePtr& right,
                            value_type& separator) {
         right = new Page(m_order, m_unique, true);
-        int mid = left->m_Count / 2;
-        int rightCount = left->m_Count - mid;
+        TX mid = left->m_Count / 2;
+        TX rightCount = left->m_Count - mid;
 
-        for (int i = 0; i < rightCount; ++i) {
+        for (TX i = 0; i < rightCount; ++i) {
             right->m_Keys[i]    = left->m_Keys[mid + i];
             right->m_Records[i] = left->m_Records[mid + i];
         }
@@ -772,14 +772,14 @@ protected:
     void splitInternalUnlocked(PagePtr left, PagePtr& right,
                                value_type& separator) {
         right = new Page(m_order, m_unique, false);
-        int mid = left->m_Count / 2;
+        TX mid = left->m_Count / 2;
         separator = left->m_Keys[mid];
 
-        int rightCount = left->m_Count - mid - 1;
-        for (int i = 0; i < rightCount; ++i)
+        TX rightCount = left->m_Count - mid - 1;
+        for (TX i = 0; i < rightCount; ++i)
             right->m_Keys[i] = left->m_Keys[mid + 1 + i];
 
-        for (int i = 0; i <= rightCount; ++i) {
+        for (TX i = 0; i <= rightCount; ++i) {
             PagePtr moved = left->m_Children[mid + 1 + i];
             right->m_Children[i] = moved;
             if (moved) moved->m_Parent = right;
@@ -803,7 +803,7 @@ protected:
             PagePtr parent = page->m_Parent;
             if (!parent) break;
 
-            int idx = parent->indexOfChild(page);
+            TX idx = parent->indexOfChild(page);
             if (idx > 0)
                 parent->m_Keys[idx - 1] = page->minimumKey();
 
@@ -820,7 +820,7 @@ protected:
      * @note Debe llamarse con el mutex del árbol bloqueado.
      */
     void borrowLeafLeftUnlocked(PagePtr page, PagePtr left,
-                                PagePtr parent, int idx) {
+                                PagePtr parent, TX idx) {
         value_type key = left->m_Keys[left->m_Count - 1];
         Node record    = left->m_Records[left->m_Count - 1];
         left->eraseLeafAt(left->m_Count - 1);
@@ -837,7 +837,7 @@ protected:
      * @note Debe llamarse con el mutex del árbol bloqueado.
      */
     void borrowLeafRightUnlocked(PagePtr page, PagePtr right,
-                                 PagePtr parent, int idx) {
+                                 PagePtr parent, TX idx) {
         value_type key = right->m_Keys[0];
         Node record    = right->m_Records[0];
         right->eraseLeafAt(0);
@@ -855,7 +855,7 @@ protected:
      * @note Debe llamarse con el mutex del árbol bloqueado.
      */
     void borrowInternalLeftUnlocked(PagePtr page, PagePtr left,
-                                    PagePtr parent, int idx) {
+                                    PagePtr parent, TX idx) {
         value_type up = left->m_Keys[left->m_Count - 1];
         PagePtr moved = left->m_Children[left->m_Count];
 
@@ -878,7 +878,7 @@ protected:
      * @note Debe llamarse con el mutex del árbol bloqueado.
      */
     void borrowInternalRightUnlocked(PagePtr page, PagePtr right,
-                                     PagePtr parent, int idx) {
+                                     PagePtr parent, TX idx) {
         value_type up = right->m_Keys[0];
         PagePtr moved = right->m_Children[0];
 
@@ -902,8 +902,8 @@ protected:
      * @note Debe llamarse con el mutex del árbol bloqueado.
      */
     void mergeLeafLeftUnlocked(PagePtr page, PagePtr left,
-                               PagePtr parent, int idx) {
-        for (int i = 0; i < page->m_Count; ++i)
+                               PagePtr parent, TX idx) {
+        for (TX i = 0; i < page->m_Count; ++i)
             left->appendLeaf(page->m_Keys[i], page->m_Records[i]);
 
         left->m_Next = page->m_Next;
@@ -928,8 +928,8 @@ protected:
      * @note Debe llamarse con el mutex del árbol bloqueado.
      */
     void mergeLeafRightUnlocked(PagePtr page, PagePtr right,
-                                PagePtr parent, int idx) {
-        for (int i = 0; i < right->m_Count; ++i)
+                                PagePtr parent, TX idx) {
+        for (TX i = 0; i < right->m_Count; ++i)
             page->appendLeaf(right->m_Keys[i], right->m_Records[i]);
 
         page->m_Next = right->m_Next;
@@ -954,19 +954,19 @@ protected:
      * @note Debe llamarse con el mutex del árbol bloqueado.
      */
     void mergeInternalLeftUnlocked(PagePtr page, PagePtr left,
-                                   PagePtr parent, int idx) {
-        int childKeys = page->m_Count;
+                                   PagePtr parent, TX idx) {
+        TX childKeys = page->m_Count;
         value_type separator = parent->m_Keys[idx - 1];
 
         left->insertKeyAt(left->m_Count, separator);
 
-        for (int i = 0; i <= childKeys; ++i) {
+        for (TX i = 0; i <= childKeys; ++i) {
             PagePtr moved = page->m_Children[i];
             left->m_Children[left->m_Count + i] = moved;
             if (moved) moved->m_Parent = left;
             page->m_Children[i] = nullptr;
         }
-        for (int i = 0; i < childKeys; ++i)
+        for (TX i = 0; i < childKeys; ++i)
             left->m_Keys[left->m_Count++] = page->m_Keys[i];
 
         page->m_Count = 0;
@@ -985,19 +985,19 @@ protected:
      * @note Debe llamarse con el mutex del árbol bloqueado.
      */
     void mergeInternalRightUnlocked(PagePtr page, PagePtr right,
-                                    PagePtr parent, int idx) {
-        int rightKeys = right->m_Count;
+                                    PagePtr parent, TX idx) {
+        TX rightKeys = right->m_Count;
         value_type separator = parent->m_Keys[idx];
 
         page->insertKeyAt(page->m_Count, separator);
 
-        for (int i = 0; i <= rightKeys; ++i) {
+        for (TX i = 0; i <= rightKeys; ++i) {
             PagePtr moved = right->m_Children[i];
             page->m_Children[page->m_Count + i] = moved;
             if (moved) moved->m_Parent = page;
             right->m_Children[i] = nullptr;
         }
-        for (int i = 0; i < rightKeys; ++i)
+        for (TX i = 0; i < rightKeys; ++i)
             page->m_Keys[page->m_Count++] = right->m_Keys[i];
 
         right->m_Count = 0;
@@ -1024,7 +1024,7 @@ protected:
         if (!parent || page->m_Count >= page->m_MinKeys)
             return page;
 
-        int idx = parent->indexOfChild(page);
+        TX idx = parent->indexOfChild(page);
         PagePtr left  = (idx > 0) ? parent->m_Children[idx - 1] : nullptr;
         PagePtr right = (idx < parent->m_Count)
                             ? parent->m_Children[idx + 1]
@@ -1151,14 +1151,14 @@ protected:
         copy->m_Count  = source->m_Count;
         copy->m_Parent = parent;
 
-        for (int i = 0; i < source->m_Count; ++i)
+        for (TX i = 0; i < source->m_Count; ++i)
             copy->m_Keys[i] = source->m_Keys[i];
 
         if (source->m_Leaf) {
-            for (int i = 0; i < source->m_Count; ++i)
+            for (TX i = 0; i < source->m_Count; ++i)
                 copy->m_Records[i] = source->m_Records[i];
         } else {
-            for (int i = 0; i <= source->m_Count; ++i)
+            for (TX i = 0; i <= source->m_Count; ++i)
                 copy->m_Children[i] =
                     clonePageUnlocked(source->m_Children[i], copy);
         }
@@ -1182,7 +1182,7 @@ protected:
             previous   = page;
             m_leafTail = page;
         } else {
-            for (int i = 0; i <= page->m_Count; ++i)
+            for (TX i = 0; i <= page->m_Count; ++i)
                 linkLeavesUnlocked(page->m_Children[i], previous);
         }
     }
@@ -1205,7 +1205,7 @@ protected:
         PagePtr leaf = m_root->findLeafForInsert(key);
         if (!leaf) leaf = m_leafTail;
 
-        int pos = leaf->lowerBound(key);
+        TX pos = leaf->lowerBound(key);
 
         if (m_unique && pos < leaf->m_Count &&
             leaf->equivalent(leaf->m_Keys[pos], key))
@@ -1238,7 +1238,7 @@ protected:
         PagePtr leaf = m_root->findLeafForKey(key);
         if (!leaf) return false;
 
-        int pos = leaf->lowerBound(key);
+        TX pos = leaf->lowerBound(key);
         if (pos >= leaf->m_Count ||
             !leaf->equivalent(leaf->m_Keys[pos], key))
             return false;
@@ -1264,7 +1264,7 @@ public:
      * @param order Máximo de claves por página; se normaliza a >= 2.
      * @param unique `true` para rechazar claves duplicadas.
      */
-    explicit BaseBPlusTree(int order = DEFAULT_BPLUS_TREE_ORDER,
+    explicit BaseBPlusTree(TX order = DEFAULT_BPLUS_TREE_ORDER,
                            bool unique = true)
         : m_order(std::max(2, order)), m_unique(unique) {}
 
@@ -1519,7 +1519,7 @@ public:
      * @brief Devuelve la altura del árbol.
      * @return Número de niveles; 0 si está vacío.
      */
-    int height() const {
+    TX height() const {
         std::lock_guard lock(this->m_mutex);
         return m_height;
     }
@@ -1528,7 +1528,7 @@ public:
      * @brief Devuelve el orden máximo del árbol.
      * @return Máximo de claves por página.
      */
-    int order() const {
+    TX order() const {
         std::lock_guard lock(this->m_mutex);
         return m_order;
     }
@@ -1647,7 +1647,7 @@ public:
         tree.clearUnlocked();
 
         std::string tag;
-        int order = DEFAULT_BPLUS_TREE_ORDER;
+        TX order = DEFAULT_BPLUS_TREE_ORDER;
         TB uniqueFlag = true;
         TS count = 0;
         if (!(is >> tag >> order >> uniqueFlag >> count) ||
