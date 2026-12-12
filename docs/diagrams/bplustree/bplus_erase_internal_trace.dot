@@ -1,0 +1,56 @@
+digraph BPlusEraseInternalTrace {
+  bgcolor="transparent";
+  rankdir=TB;
+  compound=true;
+  edge [fontname="Helvetica", fontsize="10", labelfontname="Helvetica", labelfontsize="10"];
+  node [fontname="Helvetica", fontsize="9", shape=record, color="grey40", fillcolor="white", style="filled"];
+
+  subgraph cluster_s1 {
+    label="1. Entrada: eraseInternal(value = 30)  [height = 2, m_size = 3]";
+    fontname="Helvetica"; fontsize="10"; color="grey65"; style="dashed";
+
+    t1 [label="{BaseBPlusTree|m_size = 3|<r> m_root = PageOwner(0x100)|<h> m_headLeaf = 0x200|<t> m_tailLeaf = 0x300}", fillcolor="grey85", color="black"];
+    i1 [label="{InternalPage @ 0x100|m_isLeaf = false | m_count = 1|m_keys = [30]|<c0> m_children[0] | <c1> m_children[1]}"];
+    l1a [label="{LeafPage @ 0x200|m_isLeaf = true | m_count = 2|m_entries = [(10,1), (20,2)]|m_prev = null | m_next = 0x300}"];
+    l1b [label="{LeafPage @ 0x300|m_isLeaf = true | m_count = 1|m_entries = [(30,3)]|m_prev = 0x200 | m_next = null}"];
+
+    t1:r -> i1 [color="steelblue2", label=" unique_ptr"];
+    t1:h -> l1a [color="#9a32cd", style="dashed"];
+    t1:t -> l1b [color="#9a32cd", style="dashed"];
+    i1:c0 -> l1a [color="steelblue2"];
+    i1:c1 -> l1b [color="steelblue2"];
+  }
+
+  subgraph cluster_s2 {
+    label="2. Tras eraseRecursive(m_root.get(), 30) -> true  [merge en repairLeafChild]";
+    fontname="Helvetica"; fontsize="10"; color="grey65"; style="dashed";
+
+    t2 [label="{BaseBPlusTree|m_size = 2|<r> m_root = PageOwner(0x100)|<h> m_headLeaf = 0x200|<t> m_tailLeaf = 0x200}"];
+    i2 [label="{InternalPage @ 0x100 (oldRoot)|m_isLeaf = false | m_count = 0|m_keys = []|<c0> m_children[0]}"];
+    l2a [label="{LeafPage @ 0x200|m_isLeaf = true | m_count = 2|m_entries = [(10,1), (20,2)]|m_prev = null | m_next = null}"];
+    freed [label="{LeafPage @ 0x300|BPlusPageDeleter::operator()\nliberada por unique_ptr}", color="grey60", fillcolor="grey92"];
+
+    t2:r -> i2 [color="steelblue2"];
+    t2:h -> l2a [color="#9a32cd", style="dashed"];
+    t2:t -> l2a [color="#9a32cd", style="dashed"];
+    i2:c0 -> l2a [color="steelblue2", label=" PageOwner"];
+    i2 -> freed [color="#9a32cd", style="dashed", label=" merge & reset()"];
+  }
+
+  subgraph cluster_s3 {
+    label="3. Colapso de raiz (!m_root->m_isLeaf && m_root->m_count == 0) -> return true";
+    fontname="Helvetica"; fontsize="10"; color="grey65"; style="dashed";
+
+    ops [label="{Transferencia RAII (PageOwner)|oldRoot = static_cast\<InternalPtr\>(m_root.get()) [0x100]|newRoot = std::move(oldRoot-\>m_children[0]) [0x200]|m_root = std::move(newRoot) -\> libera 0x100}"];
+    t3 [label="{BaseBPlusTree [height = 1]|m_size = 2|<r> m_root = PageOwner(0x200)|<h> m_headLeaf = 0x200|<t> m_tailLeaf = 0x200}", fillcolor="grey85", color="black"];
+    l3a [label="{LeafPage @ 0x200 (nueva raiz)|m_isLeaf = true | m_count = 2|m_entries = [(10,1), (20,2)]|m_prev = null | m_next = null}"];
+
+    ops -> t3 [color="steelblue2"];
+    t3:r -> l3a [color="steelblue2", label=" std::move(newRoot)"];
+    t3:h -> l3a [color="#9a32cd", style="dashed"];
+    t3:t -> l3a [color="#9a32cd", style="dashed"];
+  }
+
+  l1a -> t2 [ltail=cluster_s1, lhead=cluster_s2, color="steelblue2", label="  eraseRecursive(0x100, 30)"];
+  l2a -> ops [ltail=cluster_s2, lhead=cluster_s3, color="#9a32cd", style="dashed", label="  m_count == 0 -> colapso"];
+}

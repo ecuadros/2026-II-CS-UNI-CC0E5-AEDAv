@@ -28,6 +28,9 @@
  *
  * @par Flujo
  * @dotfile bplus_erase_internal.dot "Flujo de BaseBPlusTree::eraseInternal"
+ *
+ * @par Modelo dinamico de memoria y apuntadores (colapso de raiz)
+ * @dotfile bplus_erase_internal_trace.dot "Traza dinamica de apuntadores en BaseBPlusTree::eraseInternal"
  */
 
 /**
