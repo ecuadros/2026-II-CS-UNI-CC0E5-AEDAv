@@ -1,19 +1,19 @@
 #include <iostream>
 #include "Demos.h"
-#include "containers/vector.h"
 
 using namespace std;
 
 int main() {
-    constexpr bool showVector           = false;
-    constexpr bool showRaceCondition    = false;
-    constexpr bool showLinkedList       = false;
-    constexpr bool showHeap             = false;
-    constexpr bool showBinaryTree = false;
-    constexpr bool showAVLTree    = false;
-    constexpr bool showBPlusTree  = true;
-    constexpr bool showGraph      = true;
-    constexpr bool showRTree      = true;
+    constexpr bool showVector        = false;
+    constexpr bool showRaceCondition = false;
+    constexpr bool showLinkedList    = false;
+    constexpr bool showHeap          = false;
+    constexpr bool showBinaryTree    = false;
+    constexpr bool showAVLTree       = false;
+    constexpr bool showBPlusTree     = true;
+    constexpr bool showGraph         = true;
+    constexpr bool showRTree         = true;
+    constexpr bool showFileReadAudit = true;
 
     if (showVector)        DemoVector();
     if (showRaceCondition) DemoRaceCondition();
@@ -24,5 +24,6 @@ int main() {
     if (showBPlusTree)     DemoBPlusTree();
     if (showGraph)         DemoGraph();
     if (showRTree)         DemoRTree();
+    if (showFileReadAudit) DemoContainersFileRead();
     return 0;
 }
