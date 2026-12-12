@@ -1,0 +1,20 @@
+digraph RTreeOverlapQueryFlow {
+  bgcolor="transparent";
+  edge [fontname="Helvetica", fontsize="10", labelfontname="Helvetica", labelfontsize="10"];
+  node [fontname="Helvetica", fontsize="10", shape=box, height=0.2, width=0.4, color="grey40", fillcolor="white", style="filled"];
+
+  start  [label="overlapRecursive(node, queryBox, out)", fillcolor="grey75", color="black"];
+  prune  [label="Decision: !node || !node->m_mbr.intersects(queryBox) ?"];
+  isleaf [label="Decision: node->m_isLeaf ?"];
+  scan   [label="Por cada entrada en m_entries:\nsi intersects(queryBox) -> out.push_back(entry)"];
+  desc   [label="Por cada hijo i < m_count:\noverlapRecursive(m_children[i], queryBox, out)"];
+  done   [label="Retornar", fillcolor="grey75", color="black"];
+
+  start  -> prune  [color="steelblue2"];
+  prune  -> done   [label=" Si (poda)", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  prune  -> isleaf [label=" No", color="steelblue2", fontcolor="grey45"];
+  isleaf -> scan   [label=" Si", color="steelblue2", fontcolor="grey45"];
+  isleaf -> desc   [label=" No", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  scan   -> done   [color="steelblue2"];
+  desc   -> done   [color="steelblue2"];
+}

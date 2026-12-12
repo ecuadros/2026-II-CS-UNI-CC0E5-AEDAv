@@ -1,0 +1,24 @@
+digraph GraphDeserializeFlow {
+  bgcolor="transparent";
+  edge [fontname="Helvetica", fontsize="10", labelfontname="Helvetica", labelfontsize="10"];
+  node [fontname="Helvetica", fontsize="10", shape=box, height=0.2, width=0.4, color="grey40", fillcolor="white", style="filled"];
+
+  start  [label="operator>>(is, graph)\nis.imbue(classic)", fillcolor="grey75", color="black"];
+  hdr    [label="Decision: GRAPH + modo (DIRECTED/UNDIRECTED) == IsDirected ?"];
+  verts  [label="Leer VERTICES N -> parsedVerts\nvalidar coordenadas finitas"];
+  vok    [label="Decision: lectura de vertices valida ?"];
+  edges  [label="Leer EDGES M -> agregar aristas en parsedVerts\n(u, v < N y peso finito >= 0)"];
+  eok    [label="Decision: lectura de aristas valida ?"];
+  swap   [label="lock(m_mutex)\ngraph.m_vertices = move(parsedVerts); m_edgeCount = M", fillcolor="grey75", color="black"];
+  fail   [label="Restaurar locale + setstate(failbit)\n(graph original intacto)", fillcolor="grey75", color="black"];
+
+  start -> hdr   [color="steelblue2"];
+  hdr   -> fail  [label=" No", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  hdr   -> verts [label=" Si", color="steelblue2", fontcolor="grey45"];
+  verts -> vok   [color="steelblue2"];
+  vok   -> fail  [label=" No", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  vok   -> edges [label=" Si", color="steelblue2", fontcolor="grey45"];
+  edges -> eok   [color="steelblue2"];
+  eok   -> fail  [label=" No", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  eok   -> swap  [label=" Si", color="steelblue2", fontcolor="grey45"];
+}

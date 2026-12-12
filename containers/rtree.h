@@ -534,6 +534,12 @@ protected:
         }
     }
 
+    /**
+     * @brief Divide un nodo desbordado creando un hermano segun `SplitPolicy`.
+     * @param node Nodo hoja o interno a dividir.
+     * @return Puntero al nuevo nodo hermano.
+     * @copydetails rtree_split_doc
+     */
     RNodePtr splitNode(RNodePtr node) {
         const size_t total = node->m_count;
         RNodePtr sibling   = new RNode(node->m_isLeaf);
@@ -644,6 +650,13 @@ protected:
         }
     }
 
+    /**
+     * @brief Recolecta recursivamente entradas hoja que intersectan `queryBox` podando por MBR.
+     * @param node Nodo actual de exploracion.
+     * @param queryBox Region 3D normalizada de consulta.
+     * @param out Vector acumulador de entradas coincidentes.
+     * @copydetails rtree_overlap_doc
+     */
     static void overlapRecursive(const RNode* node, const AABB3D& queryBox,
                                  std::vector<Node>& out) {
         if (!node || !node->m_mbr.intersects(queryBox)) return;

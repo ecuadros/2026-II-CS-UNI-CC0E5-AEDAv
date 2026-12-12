@@ -1,0 +1,32 @@
+digraph BPlusInsertRecursiveFlow {
+  bgcolor="transparent";
+  edge [fontname="Helvetica", fontsize="10", labelfontname="Helvetica", labelfontsize="10"];
+  node [fontname="Helvetica", fontsize="10", shape=box, height=0.2, width=0.4, color="grey40", fillcolor="white", style="filled"];
+
+  start   [label="insertRecursive(page, value, ref, promo)", fillcolor="grey75", color="black"];
+  isleaf  [label="Decision: page->m_isLeaf ?"];
+  lins    [label="Buscar pos ordenada; leaf->insertAt(pos, (value, ref)); ++m_size"];
+  lovf    [label="Decision: leaf->m_count > MaxKeys ?"];
+  lsplit  [label="Crear rightLeaf (copiar mitad derecha)\nenlazar m_prev / m_next / m_tailLeaf"];
+  lpromo  [label="promo = {rightLeaf->m_entries[0].key, rightLeaf}\nretornar true (split)", fillcolor="grey75", color="black"];
+  desc    [label="Elegir hijo pos segun m_keys\nllamar insertRecursive(m_children[pos], childPromo)"];
+  chspl   [label="Decision: hijo hizo split ?"];
+  iins    [label="internal->insertAt(pos, childPromo.upKey, rightChild)"];
+  iovf    [label="Decision: internal->m_count > MaxKeys ?"];
+  isplit  [label="Crear rightInternal (subir clave media mid)\npromo = {upKey, rightInternal}; retornar true", fillcolor="grey75", color="black"];
+  done    [label="Retornar false (sin split)", fillcolor="grey75", color="black"];
+
+  start  -> isleaf [color="steelblue2"];
+  isleaf -> lins   [label=" Si", color="steelblue2", fontcolor="grey45"];
+  isleaf -> desc   [label=" No", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  lins   -> lovf   [color="steelblue2"];
+  lovf   -> lsplit [label=" Si", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  lovf   -> done   [label=" No", color="steelblue2", fontcolor="grey45"];
+  lsplit -> lpromo [color="steelblue2"];
+  desc   -> chspl  [color="steelblue2"];
+  chspl  -> done   [label=" No", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  chspl  -> iins   [label=" Si", color="steelblue2", fontcolor="grey45"];
+  iins   -> iovf   [color="steelblue2"];
+  iovf   -> isplit [label=" Si", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  iovf   -> done   [label=" No", color="steelblue2", fontcolor="grey45"];
+}

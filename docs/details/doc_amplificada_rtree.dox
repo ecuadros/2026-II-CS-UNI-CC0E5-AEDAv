@@ -4,6 +4,8 @@
  *
  * - @subpage rtree_insert_public_doc
  * - @subpage rtree_insert_internal_doc
+ * - @subpage rtree_split_doc
+ * - @subpage rtree_overlap_doc
  */
 
 /**
@@ -24,5 +26,19 @@
  * @page rtree_insert_internal_doc BaseRTree::insertInternal
  *
  * @par Flujo
- * @dotfile rtree_insert.dot "Flujo de BaseRTree::insertInternal"
+ * @dotfile rtree_insert_internal.dot "Flujo de BaseRTree::insertInternal"
+ */
+
+/**
+ * @page rtree_split_doc BaseRTree::splitNode
+ *
+ * @par Flujo
+ * @dotfile rtree_split_node.dot "Flujo de BaseRTree::splitNode"
+ */
+
+/**
+ * @page rtree_overlap_doc BaseRTree::overlapRecursive
+ *
+ * @par Flujo
+ * @dotfile rtree_overlap_query.dot "Flujo de BaseRTree::overlapRecursive"
  */

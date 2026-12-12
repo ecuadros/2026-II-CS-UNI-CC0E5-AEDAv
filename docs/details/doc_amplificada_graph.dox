@@ -4,6 +4,8 @@
  *
  * - @subpage graph_astar_idx_doc
  * - @subpage graph_astar_val_doc
+ * - @subpage graph_add_edge_doc
+ * - @subpage graph_deserialize_doc
  */
 
 /**
@@ -26,4 +28,18 @@
  * dg.addEdge(b, c, 4.0);
  * auto path = dg.aStar("A", "C");
  * @endcode
+ */
+
+/**
+ * @page graph_add_edge_doc BaseGraph::addEdge
+ *
+ * @par Flujo
+ * @dotfile graph_add_edge.dot "Flujo de BaseGraph::addEdge"
+ */
+
+/**
+ * @page graph_deserialize_doc BaseGraph::operator>>
+ *
+ * @par Flujo
+ * @dotfile graph_deserialize.dot "Flujo de deserializacion de BaseGraph"
  */

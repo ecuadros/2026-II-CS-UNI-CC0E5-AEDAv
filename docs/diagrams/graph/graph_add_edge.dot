@@ -1,0 +1,25 @@
+digraph GraphAddEdgeFlow {
+  bgcolor="transparent";
+  edge [fontname="Helvetica", fontsize="10", labelfontname="Helvetica", labelfontsize="10"];
+  node [fontname="Helvetica", fontsize="10", shape=box, height=0.2, width=0.4, color="grey40", fillcolor="white", style="filled"];
+
+  start  [label="addEdge(u, v, weight)", fillcolor="grey75", color="black"];
+  valw   [label="Decision: !isfinite(weight) || weight < 0 ?"];
+  errw   [label="throw std::invalid_argument", fillcolor="grey75", color="black"];
+  lock   [label="lock(m_mutex)\nDecision: u >= n || v >= n ?"];
+  erri   [label="throw std::out_of_range", fillcolor="grey75", color="black"];
+  pushu  [label="m_vertices[u].edges.push_back({v, weight})"];
+  dir    [label="Decision: !IsDirected && u != v ?"];
+  pushv  [label="m_vertices[v].edges.push_back({u, weight})"];
+  done   [label="++m_edgeCount; Fin", fillcolor="grey75", color="black"];
+
+  start -> valw  [color="steelblue2"];
+  valw  -> errw  [label=" Si", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  valw  -> lock  [label=" No", color="steelblue2", fontcolor="grey45"];
+  lock  -> erri  [label=" Si", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  lock  -> pushu [label=" No", color="steelblue2", fontcolor="grey45"];
+  pushu -> dir   [color="steelblue2"];
+  dir   -> pushv [label=" Si", color="steelblue2", fontcolor="grey45"];
+  dir   -> done  [label=" No", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  pushv -> done  [color="steelblue2"];
+}

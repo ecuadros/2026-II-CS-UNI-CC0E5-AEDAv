@@ -1,0 +1,36 @@
+/**
+ * @page doc_amplificada_bplustree Documentacion Amplificada: Arbol B+
+ * @brief Hoja extensiva de ejemplos y diagramas de flujo para `BaseBPlusTree`.
+ *
+ * - @subpage bplus_insert_recursive_doc
+ * - @subpage bplus_erase_recursive_doc
+ * - @subpage bplus_range_search_doc
+ */
+
+/**
+ * @page bplus_insert_recursive_doc BaseBPlusTree::insertRecursive
+ *
+ * @par Flujo
+ * @dotfile bplus_insert_recursive.dot "Flujo de BaseBPlusTree::insertRecursive"
+ */
+
+/**
+ * @page bplus_erase_recursive_doc BaseBPlusTree::eraseRecursive
+ *
+ * @par Flujo
+ * @dotfile bplus_erase_recursive.dot "Flujo de BaseBPlusTree::eraseRecursive"
+ */
+
+/**
+ * @page bplus_range_search_doc BaseBPlusTree::rangeSearch
+ *
+ * @par Ejemplo
+ * @code{.cpp}
+ * AscendingBPlusTree<int, 3> bp;
+ * for (int k : {10, 20, 30, 40, 50}) bp.insert(k, k);
+ * auto res = bp.rangeSearch(20, 40);
+ * @endcode
+ *
+ * @par Flujo
+ * @dotfile bplus_range_search.dot "Flujo de BaseBPlusTree::rangeSearch"
+ */

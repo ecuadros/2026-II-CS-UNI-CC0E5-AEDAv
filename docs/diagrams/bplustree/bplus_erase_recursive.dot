@@ -1,0 +1,30 @@
+digraph BPlusEraseRecursiveFlow {
+  bgcolor="transparent";
+  edge [fontname="Helvetica", fontsize="10", labelfontname="Helvetica", labelfontsize="10"];
+  node [fontname="Helvetica", fontsize="10", shape=box, height=0.2, width=0.4, color="grey40", fillcolor="white", style="filled"];
+
+  start  [label="eraseRecursive(page, value)", fillcolor="grey75", color="black"];
+  isleaf [label="Decision: page->m_isLeaf ?"];
+  lfind  [label="Decision: existe clave igual a value en m_entries ?"];
+  lrem   [label="leaf->removeAt(i); --m_size\nretornar true", fillcolor="grey75", color="black"];
+  notf   [label="Retornar false", fillcolor="grey75", color="black"];
+  desc   [label="Ubicar hijo idx segun m_keys\neraseRecursive(m_children[idx], value)"];
+  found  [label="Decision: eliminado en hijo (o siguiente si clave repetida) ?"];
+  chk    [label="Decision: child->m_isLeaf ?"];
+  rleaf  [label="repairLeafChild(internal, idx)\nprestamo hermano izq/der o merge de hojas"];
+  rint   [label="Actualizar m_keys[idx-1] = leftmostKey(child)\nrepairInternalChild(internal, idx) (prestamo o merge)"];
+  done   [label="Retornar true", fillcolor="grey75", color="black"];
+
+  start  -> isleaf [color="steelblue2"];
+  isleaf -> lfind  [label=" Si", color="steelblue2", fontcolor="grey45"];
+  isleaf -> desc   [label=" No", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  lfind  -> lrem   [label=" Si", color="steelblue2", fontcolor="grey45"];
+  lfind  -> notf   [label=" No", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  desc   -> found  [color="steelblue2"];
+  found  -> notf   [label=" No", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  found  -> chk    [label=" Si", color="steelblue2", fontcolor="grey45"];
+  chk    -> rleaf  [label=" Si", color="steelblue2", fontcolor="grey45"];
+  chk    -> rint   [label=" No", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  rleaf  -> done   [color="steelblue2"];
+  rint   -> done   [color="steelblue2"];
+}

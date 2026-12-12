@@ -247,6 +247,7 @@ public:
      * @param u Indice del vertice origen.
      * @param v Indice del vertice destino.
      * @param weight Peso no negativo y finito de la arista.
+     * @copydetails graph_add_edge_doc
      */
     void addEdge(size_t u, size_t v, Real weight) {
         if (!std::isfinite(weight) || weight < 0.0) {
@@ -478,6 +479,7 @@ public:
      * @param is Flujo de entrada `.txt`.
      * @param graph Grafo destino (permanece intacto ante error).
      * @return Referencia al flujo de entrada.
+     * @copydetails graph_deserialize_doc
      */
     friend std::istream& operator>>(std::istream& is, BaseGraph& graph) {
         const std::locale oldLoc = is.getloc();

@@ -417,6 +417,15 @@ protected:
         return leftmost;
     }
 
+    /**
+     * @brief Inserta recursivamente una entrada `(value, ref)` propagando `SplitPromo` ante desbordamiento.
+     * @param page Pagina actual de descenso.
+     * @param value Clave a insertar.
+     * @param ref Referencia asociada.
+     * @param promo Estructura de promocion si `page` se divide.
+     * @return `true` si hubo division y debe insertarse `promo` en el padre.
+     * @copydetails bplus_insert_recursive_doc
+     */
     bool insertRecursive(PageBasePtr page, const value_type& value, Ref ref, SplitPromo& promo) {
         if (page->m_isLeaf) {
             LeafPtr leaf = static_cast<LeafPtr>(page);
@@ -585,6 +594,13 @@ protected:
         parent->removeAt(leftIdx, leftIdx + 1);
     }
 
+    /**
+     * @brief Elimina recursivamente la primera entrada igual a `value` reparando subdesbordamientos en el retorno.
+     * @param page Pagina actual de descenso.
+     * @param value Clave a eliminar.
+     * @return `true` si la clave existia y fue eliminada.
+     * @copydetails bplus_erase_recursive_doc
+     */
     bool eraseRecursive(PageBasePtr page, const value_type& value) {
         if (page->m_isLeaf) {
             LeafPtr leaf = static_cast<LeafPtr>(page);
@@ -799,6 +815,7 @@ public:
      * @param lo Cota inferior inclusive segun el orden del comparador.
      * @param hi Cota superior inclusive segun el orden del comparador.
      * @return Vector ordenado de entradas `GeneralNode<T>` dentro del rango.
+     * @copydetails bplus_range_search_doc
      */
     std::vector<Node> rangeSearch(const value_type& lo, const value_type& hi) const {
         std::lock_guard lock(m_mutex);

@@ -1,0 +1,26 @@
+digraph RTreeSplitNodeFlow {
+  bgcolor="transparent";
+  edge [fontname="Helvetica", fontsize="10", labelfontname="Helvetica", labelfontsize="10"];
+  node [fontname="Helvetica", fontsize="10", shape=box, height=0.2, width=0.4, color="grey40", fillcolor="white", style="filled"];
+
+  start  [label="splitNode(node)\nsibling = new RNode(node->m_isLeaf)", fillcolor="grey75", color="black"];
+  isleaf [label="Decision: node->m_isLeaf ?"];
+  extE   [label="Extraer m_entries hacia allEntries\nlimpiar node->m_count = 0"];
+  extC   [label="Extraer m_children hacia allChildren\nlimpiar node->m_count = 0"];
+  seeds  [label="Decision: SplitPolicy == Linear ?"];
+  lin    [label="pickLinearSeeds (mayor separacion normalizada X/Y/Z)"];
+  quad   [label="pickQuadraticSeeds (mayor desperdicio de volumen V_union - V1 - V2)"];
+  assign [label="Repartir restantes hacia node o sibling\n(respetando MinEntries y menor expansion MBR)"];
+  done   [label="Retornar sibling (con m_mbr recalculados)", fillcolor="grey75", color="black"];
+
+  start  -> isleaf [color="steelblue2"];
+  isleaf -> extE   [label=" Si", color="steelblue2", fontcolor="grey45"];
+  isleaf -> extC   [label=" No", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  extE   -> seeds  [color="steelblue2"];
+  extC   -> seeds  [color="steelblue2"];
+  seeds  -> lin    [label=" Linear", color="steelblue2", fontcolor="grey45"];
+  seeds  -> quad   [label=" Quadratic", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  lin    -> assign [color="steelblue2"];
+  quad   -> assign [color="steelblue2"];
+  assign -> done   [color="steelblue2"];
+}
