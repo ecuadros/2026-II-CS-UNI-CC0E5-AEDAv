@@ -582,6 +582,12 @@ protected:
         return sibling;
     }
 
+    /**
+     * @brief Inserta y rebalancea una caja delimitadora 3D en el R-Tree.
+     * @param rawBox Caja `AABB3D` de entrada.
+     * @param ref Identificador numerico en `GeneralNode<AABB3D>`.
+     * @copydetails rtree_insert_internal_doc
+     */
     void insertInternal(const AABB3D& rawBox, Ref ref) {
         AABB3D box = rawBox;
         box.normalize();
@@ -747,9 +753,10 @@ public:
     }
 
     /**
-     * @brief Inserta una caja delimitadora 3D normalizada con su referencia asociada.
+     * @brief Punto de entrada thread-safe para insertar una caja 3D en el R-Tree.
      * @param box Caja `AABB3D` a indexar.
      * @param ref Identificador numerico en `GeneralNode<AABB3D>`.
+     * @copydetails rtree_insert_public_doc
      */
     void insert(const value_type& box, Ref ref = Ref{}) {
         std::lock_guard lock(m_mutex);

@@ -1,0 +1,36 @@
+digraph RTreeInsertFlow {
+  bgcolor="transparent";
+  edge [fontname="Helvetica", fontsize="10", labelfontname="Helvetica", labelfontsize="10"];
+  node [fontname="Helvetica", fontsize="10", shape=box, height=0.2, width=0.4, color="grey40", fillcolor="white", style="filled"];
+
+  start   [label="insertInternal(rawBox, ref)\nbox.normalize()", fillcolor="grey75", color="black"];
+  empty   [label="Decision: m_root == nullptr ?"];
+  mkroot  [label="Crear hoja raiz\nm_root->m_mbr = box; m_size = 1"];
+  choose  [label="chooseLeaf(m_root, box)\nmenor volumeEnlargement"];
+  append  [label="leaf->m_entries[m_count++] = (box, ref)\n++m_size"];
+  ovf     [label="Decision: leaf->m_count > MaxEntries ?"];
+  recomp  [label="leaf->recomputeMBR()\nsplitSibling = nullptr"];
+  split   [label="splitSibling = splitNode(leaf)\nLinear O(M) / Quadratic O(M^2)"];
+  loop    [label="Mientras curr != m_root || splitSibling != nullptr"];
+  rootspl [label="Decision: curr == m_root && splitSibling ?"];
+  newroot [label="Crear newRoot interna\nhijos: [curr, splitSibling], height() + 1"];
+  up      [label="Agregar splitSibling a parent\nsi > MaxEntries -> splitNode(parent), sino recomputeMBR()"];
+  done    [label="Fin (invariantes MBR preservadas)", fillcolor="grey75", color="black"];
+
+  start   -> empty   [color="steelblue2"];
+  empty   -> mkroot  [label=" Si", color="steelblue2", fontcolor="grey45"];
+  mkroot  -> done    [color="steelblue2"];
+  empty   -> choose  [label=" No", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  choose  -> append  [color="steelblue2"];
+  append  -> ovf     [color="steelblue2"];
+  ovf     -> split   [label=" Si", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  ovf     -> recomp  [label=" No", color="steelblue2", fontcolor="grey45"];
+  split   -> loop    [color="steelblue2"];
+  recomp  -> loop    [color="steelblue2"];
+  loop    -> rootspl [label=" Si", color="steelblue2", fontcolor="grey45"];
+  loop    -> done    [label=" No", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  rootspl -> newroot [label=" Si", color="steelblue2", fontcolor="grey45"];
+  newroot -> done    [color="steelblue2"];
+  rootspl -> up      [label=" No", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  up      -> loop    [label=" curr = parent", color="#9a32cd", style="dashed", fontcolor="grey45"];
+}

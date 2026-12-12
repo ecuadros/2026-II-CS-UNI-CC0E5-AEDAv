@@ -1,0 +1,28 @@
+/**
+ * @page doc_amplificada_rtree Documentacion Amplificada: R-Tree 3D
+ * @brief Hoja extensiva de ejemplos y diagramas de flujo para `BaseRTree`.
+ *
+ * - @subpage rtree_insert_public_doc
+ * - @subpage rtree_insert_internal_doc
+ */
+
+/**
+ * @page rtree_insert_public_doc BaseRTree::insert
+ *
+ * @par Ejemplo
+ * @code{.cpp}
+ * QuadraticRTree<4, 2> rtree;
+ * rtree.insert(AABB3D(0, 0, 0, 2, 2, 2), 1);
+ * rtree.insert(AABB3D(1, 1, 1, 3, 3, 3), 2);
+ * rtree.insert(AABB3D(10, 0, 0, 12, 2, 2), 3);
+ * rtree.insert(AABB3D(11, 1, 0, 13, 3, 2), 4);
+ * rtree.insert(AABB3D(5, 5, 5, 7, 7, 7), 5);
+ * @endcode
+ */
+
+/**
+ * @page rtree_insert_internal_doc BaseRTree::insertInternal
+ *
+ * @par Flujo
+ * @dotfile rtree_insert.dot "Flujo de BaseRTree::insertInternal"
+ */
