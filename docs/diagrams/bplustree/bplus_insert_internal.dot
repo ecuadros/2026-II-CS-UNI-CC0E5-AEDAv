@@ -1,0 +1,22 @@
+digraph BPlusInsertInternalFlow {
+  bgcolor="transparent";
+  edge [fontname="Helvetica", fontsize="10", labelfontname="Helvetica", labelfontsize="10"];
+  node [fontname="Helvetica", fontsize="10", shape=box, height=0.2, width=0.4, color="grey40", fillcolor="white", style="filled"];
+
+  start   [label="insertInternal(value, ref)", fillcolor="grey75", color="black"];
+  empty   [label="Decision: !m_root ?"];
+  mkroot  [label="Crear LeafPage raiz con (value, ref)\nm_headLeaf = m_tailLeaf = leaf; m_size = 1"];
+  rec     [label="promo = {}; llamando insertRecursive(m_root, value, ref, promo)"];
+  split   [label="Decision: hubo split de raiz (retorna true) ?"];
+  newroot [label="Crear nueva InternalPage raiz:\nm_keys[0] = promo.upKey\nhijos: [m_root, promo.rightChild]"];
+  done    [label="Fin", fillcolor="grey75", color="black"];
+
+  start   -> empty   [color="steelblue2"];
+  empty   -> mkroot  [label=" Si", color="steelblue2", fontcolor="grey45"];
+  mkroot  -> done    [color="steelblue2"];
+  empty   -> rec     [label=" No", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  rec     -> split   [color="steelblue2"];
+  split   -> newroot [label=" Si (height + 1)", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  split   -> done    [label=" No", color="steelblue2", fontcolor="grey45"];
+  newroot -> done    [color="steelblue2"];
+}

@@ -1,0 +1,27 @@
+digraph BPlusEraseInternalFlow {
+  bgcolor="transparent";
+  edge [fontname="Helvetica", fontsize="10", labelfontname="Helvetica", labelfontsize="10"];
+  node [fontname="Helvetica", fontsize="10", shape=box, height=0.2, width=0.4, color="grey40", fillcolor="white", style="filled"];
+
+  start   [label="eraseInternal(value)", fillcolor="grey75", color="black"];
+  empty   [label="Decision: !m_root ?"];
+  rec     [label="Decision: eraseRecursive(m_root, value) ?"];
+  notfnd  [label="Retornar false", fillcolor="grey75", color="black"];
+  leaf0   [label="Decision: m_root->m_isLeaf && m_count == 0 ?"];
+  reset   [label="m_root.reset()\nm_headLeaf = m_tailLeaf = nullptr"];
+  int0    [label="Decision: !m_root->m_isLeaf && m_count == 0 ?"];
+  colapse [label="Colapso de raiz (height - 1):\nm_root = move(oldRoot->m_children[0])"];
+  done    [label="Retornar true", fillcolor="grey75", color="black"];
+
+  start   -> empty   [color="steelblue2"];
+  empty   -> notfnd  [label=" Si", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  empty   -> rec     [label=" No", color="steelblue2", fontcolor="grey45"];
+  rec     -> notfnd  [label=" No", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  rec     -> leaf0   [label=" Si", color="steelblue2", fontcolor="grey45"];
+  leaf0   -> reset   [label=" Si", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  leaf0   -> int0    [label=" No", color="steelblue2", fontcolor="grey45"];
+  int0    -> colapse [label=" Si", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  int0    -> done    [label=" No", color="steelblue2", fontcolor="grey45"];
+  reset   -> done    [color="steelblue2"];
+  colapse -> done    [color="steelblue2"];
+}

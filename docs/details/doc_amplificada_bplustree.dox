@@ -2,9 +2,18 @@
  * @page doc_amplificada_bplustree Documentacion Amplificada: Arbol B+
  * @brief Hoja extensiva de ejemplos y diagramas de flujo para `BaseBPlusTree`.
  *
+ * - @subpage bplus_insert_internal_doc
  * - @subpage bplus_insert_recursive_doc
+ * - @subpage bplus_erase_internal_doc
  * - @subpage bplus_erase_recursive_doc
  * - @subpage bplus_range_search_doc
+ */
+
+/**
+ * @page bplus_insert_internal_doc BaseBPlusTree::insertInternal
+ *
+ * @par Flujo
+ * @dotfile bplus_insert_internal.dot "Flujo de BaseBPlusTree::insertInternal"
  */
 
 /**
@@ -12,6 +21,13 @@
  *
  * @par Flujo
  * @dotfile bplus_insert_recursive.dot "Flujo de BaseBPlusTree::insertRecursive"
+ */
+
+/**
+ * @page bplus_erase_internal_doc BaseBPlusTree::eraseInternal
+ *
+ * @par Flujo
+ * @dotfile bplus_erase_internal.dot "Flujo de BaseBPlusTree::eraseInternal"
  */
 
 /**

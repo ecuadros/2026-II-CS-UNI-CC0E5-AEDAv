@@ -490,6 +490,12 @@ protected:
         return true;
     }
 
+    /**
+     * @brief Inserta una entrada en el Arbol B+ gestionando raiz inicial y crecimiento de altura.
+     * @param value Clave a insertar.
+     * @param ref Referencia asociada.
+     * @copydetails bplus_insert_internal_doc
+     */
     void insertInternal(const value_type& value, Ref ref) {
         if (!m_root) {
             PageOwner leafOwner(new LeafPage());
@@ -639,6 +645,12 @@ protected:
         return true;
     }
 
+    /**
+     * @brief Elimina la primera entrada igual a `value` gestionando vaciado y colapso de raiz.
+     * @param value Clave a eliminar.
+     * @return `true` si la clave existia y fue eliminada.
+     * @copydetails bplus_erase_internal_doc
+     */
     bool eraseInternal(const value_type& value) {
         if (!m_root) return false;
         if (!eraseRecursive(m_root.get(), value)) return false;
