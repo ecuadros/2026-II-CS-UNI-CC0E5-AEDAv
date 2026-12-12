@@ -167,7 +167,11 @@ bool ExportRTreeVTK(const RTreeType& rtree, const std::string& filename) {
         auto collect = [&](auto& self, RNodePtr node, int level) -> void {
             if (!node) return;
             voxels.push_back(VoxelRecord{node->m_mbr, level, node->m_isLeaf ? 1 : 0});
-            if (!node->m_isLeaf) {
+            if (node->m_isLeaf) {
+                for (size_t i = 0; i < node->m_count; ++i) {
+                    voxels.push_back(VoxelRecord{node->m_entries[i].getValue(), level + 1, 2});
+                }
+            } else {
                 for (size_t i = 0; i < node->m_count; ++i) {
                     self(self, node->m_children[i], level + 1);
                 }
