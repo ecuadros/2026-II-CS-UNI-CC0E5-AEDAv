@@ -40,7 +40,7 @@ TX SinHeuristica(const string&, const string&) { return 0; }
  * @param folder Carpeta de salida (con `/` al final) para `--png` y `--vtk`.
  */
 void VtkGraphs(const string& mode, const string& folder) {
-    Graph<GraphTraits<string, TX>> peru;
+    Graph<GraphTraits<string, TX, int>> peru;
     peru.addEdge("Lima", "Ica", 300);           peru.addEdge("Lima", "Huancayo", 310);
     peru.addEdge("Ica", "Arequipa", 700);       peru.addEdge("Huancayo", "Cusco", 600);
     peru.addEdge("Arequipa", "Cusco", 500);     peru.addEdge("Arequipa", "Puno", 290);

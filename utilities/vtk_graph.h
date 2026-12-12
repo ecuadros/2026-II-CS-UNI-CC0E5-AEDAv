@@ -526,7 +526,7 @@ void SaveVtkState(const Graph& graph, const std::string& file, const VtkPath& pa
  * @brief Guarda `graph` en un archivo `.vtk` (formato legacy) para abrirlo en ParaView.
  *
  * Si es dirigido, cada arista lleva su punta de flecha como dos trazos, así ParaView la muestra sin filtros.
- * @param graph Grafo del repo (`Graph<GraphTraits<V, E>>`).
+ * @param graph Grafo del repo (`Graph<GraphTraits<V, E, C>>`).
  * @param file Archivo de salida, por ejemplo `grafo.vtk`.
  * @param path Camino a marcar en verde; vacío = ninguno.
  * @param closed Vértices que cerró la búsqueda (azul); sus vecinos sin cerrar son la frontera (amarillo).
@@ -584,7 +584,7 @@ struct VtkTicker : public vtkCommand {
  * Con `stepMs > 0` y en ventana, la búsqueda se reproduce paso a paso: cada `stepMs` milisegundos se cierra
  * un vértice más (rojo = el actual, azul = cerrados, amarillo = frontera) y arriba se lee qué pasó. Al final
  * aparece el camino en verde, se queda unos segundos y vuelve a empezar.
- * @param graph Grafo del repo (`Graph<GraphTraits<V, E>>`).
+ * @param graph Grafo del repo (`Graph<GraphTraits<V, E, C>>`).
  * @param title Título de la ventana.
  * @param png Archivo de salida; vacío = abrir ventana. El PNG muestra el resultado final.
  * @param path Camino a resaltar en verde (por ejemplo, el de `aStar`); vacío = ninguno.

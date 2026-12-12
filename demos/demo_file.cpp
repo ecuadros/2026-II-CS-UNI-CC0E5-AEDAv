@@ -160,7 +160,7 @@ static void FileBPlusTree(Score& score) {
 
 static void FileGraph(Score& score) {
     Section("Grafo");
-    Graph<GraphTraits<string, TX>> peru;
+    Graph<GraphTraits<string, TX, int>> peru;
     peru.addEdge("Lima", "Ica", 300);
     peru.addEdge("Ica", "Arequipa", 700);
     peru.addVertex("San Martin");

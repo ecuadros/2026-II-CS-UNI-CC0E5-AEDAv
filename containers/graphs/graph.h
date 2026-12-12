@@ -62,9 +62,9 @@ struct GraphVertex {
  * @brief Rasgos del grafo.
  * @tparam V Tipo del vértice (debe compararse con `<=>` y tener `<<` / `>>`).
  * @tparam E Tipo del dato de la arista (debe tener `<<` / `>>`).
- * @tparam C Tipo de la coordenada de la posición (por defecto `int`: malla de enteros).
+ * @tparam C Tipo de la coordenada de la posición (por defecto `double`: una coordenada es un real).
  */
-template <typename V, typename E, typename C = int>
+template <typename V, typename E, typename C = double>
 struct GraphTraits : public AscendingTraits<GraphVertex<V, E, C>> {
     using Vertex          = V;                                 ///< Tipo del vértice.
     using Edge            = E;                                 ///< Tipo del dato de la arista (peso).
