@@ -1054,7 +1054,9 @@ public:
         for (auto index : centers)
             out << "1 " << index << "\n";
 
-        out << "LINES " << lines.size() << " " << lines.size() * 5 << "\n";
+        // Cada rectangulo se escribe como una celda de 5 puntos: el
+        // indicador de cantidad (5) mas los cinco indices a, b, c, d y e.
+        out << "LINES " << lines.size() << " " << lines.size() * 6 << "\n";
         for (const auto& line : lines)
             out << "5 " << line.a << " " << line.b << " " << line.c
                 << " " << line.d << " " << line.e << "\n";

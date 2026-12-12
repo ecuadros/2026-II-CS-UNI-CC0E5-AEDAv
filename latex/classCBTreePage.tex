@@ -1,0 +1,505 @@
+\doxysection{CBTree\+Page\texorpdfstring{$<$}{<} T, \+\_\+\+Ref, \+\_\+\+Compare \texorpdfstring{$>$}{>} Class Template Reference}
+\hypertarget{classCBTreePage}{}\label{classCBTreePage}\index{CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}}
+
+
+Página de un B Tree clásico.  
+
+
+
+
+{\ttfamily \#include $<$cb\+\_\+tree\+\_\+page.\+h$>$}
+
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classCBTreePage_ac5fce2d191b7e92a5ebd4fae531ffe48}\label{classCBTreePage_ac5fce2d191b7e92a5ebd4fae531ffe48} 
+using {\bfseries My\+Self} = \mbox{\hyperlink{classCBTreePage}{CBTree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$
+\begin{DoxyCompactList}\small\item\em Tipo de esta clase. \end{DoxyCompactList}\item 
+\Hypertarget{classCBTreePage_ada6be088e8dd122441566dbfcd4c2945}\label{classCBTreePage_ada6be088e8dd122441566dbfcd4c2945} 
+using {\bfseries Page} = \mbox{\hyperlink{classCBTreePage_ac5fce2d191b7e92a5ebd4fae531ffe48}{My\+Self}}
+\begin{DoxyCompactList}\small\item\em Alias del tipo de página. \end{DoxyCompactList}\item 
+\Hypertarget{classCBTreePage_a47246deaf70b11837389653519a1c5e9}\label{classCBTreePage_a47246deaf70b11837389653519a1c5e9} 
+using {\bfseries Page\+Ptr} = \mbox{\hyperlink{classCBTreePage_ada6be088e8dd122441566dbfcd4c2945}{Page}} \texorpdfstring{$\ast$}{*}
+\begin{DoxyCompactList}\small\item\em Puntero a una página. \end{DoxyCompactList}\item 
+\Hypertarget{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}\label{classCBTreePage_a555088460c8095d2c7c3edea19340c9f} 
+using {\bfseries Node} = \mbox{\hyperlink{classBTreeNode}{BTree\+Node}}$<$ T, \+\_\+\+Ref $>$
+\begin{DoxyCompactList}\small\item\em Tipo de nodo almacenado. \end{DoxyCompactList}\item 
+\Hypertarget{classCBTreePage_ac46c79e5fb6fb35391d38b1a279f6f81}\label{classCBTreePage_ac46c79e5fb6fb35391d38b1a279f6f81} 
+using {\bfseries Object\+Info} = \mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}}
+\begin{DoxyCompactList}\small\item\em Alias de compatibilidad del nodo. \end{DoxyCompactList}\item 
+\Hypertarget{classCBTreePage_a82e424626839a7004b02296c8f9c1672}\label{classCBTreePage_a82e424626839a7004b02296c8f9c1672} 
+using {\bfseries value\+\_\+type} = T
+\begin{DoxyCompactList}\small\item\em Tipo de la clave. \end{DoxyCompactList}\item 
+\Hypertarget{classCBTreePage_afb5a21dd2de02ad67eb08168e96fc1c1}\label{classCBTreePage_afb5a21dd2de02ad67eb08168e96fc1c1} 
+using {\bfseries Ref} = \+\_\+\+Ref
+\begin{DoxyCompactList}\small\item\em Tipo de la referencia. \end{DoxyCompactList}\item 
+\Hypertarget{classCBTreePage_af02f1e8a4f50385c33fc46b6e4e03c56}\label{classCBTreePage_af02f1e8a4f50385c33fc46b6e4e03c56} 
+using {\bfseries Compare} = \+\_\+\+Compare
+\begin{DoxyCompactList}\small\item\em Comparador de claves. \end{DoxyCompactList}\item 
+\Hypertarget{classCBTreePage_a3ce215d0928870443d1226691df434b9}\label{classCBTreePage_a3ce215d0928870443d1226691df434b9} 
+using {\bfseries key\+\_\+type} = T
+\begin{DoxyCompactList}\small\item\em Alias del tipo de clave. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{classCBTreePage_ae2b5b262308793cb0f6413b21598c8dd}{CBTree\+Page}} (int \mbox{\hyperlink{classCBTreePage_a433a60d10659cb57247f0059ff8fea4e}{max\+Keys}}, bool \mbox{\hyperlink{classCBTreePage_a621114d12fb54155d1bac287b47edaf5}{unique}}=true)
+\begin{DoxyCompactList}\small\item\em Construye una página hoja vacía. \end{DoxyCompactList}\item 
+\Hypertarget{classCBTreePage_ae035b322152dcafdfe2623ae41815f8a}\label{classCBTreePage_ae035b322152dcafdfe2623ae41815f8a} 
+{\bfseries CBTree\+Page} (const \mbox{\hyperlink{classCBTreePage}{CBTree\+Page}} \&)=delete
+\begin{DoxyCompactList}\small\item\em La copia de páginas está deshabilitada. \end{DoxyCompactList}\item 
+\Hypertarget{classCBTreePage_af231dd5cc516f0f6e89474fa416b5cfa}\label{classCBTreePage_af231dd5cc516f0f6e89474fa416b5cfa} 
+\mbox{\hyperlink{classCBTreePage}{CBTree\+Page}} \& {\bfseries operator=} (const \mbox{\hyperlink{classCBTreePage}{CBTree\+Page}} \&)=delete
+\begin{DoxyCompactList}\small\item\em La asignación de páginas está deshabilitada. \end{DoxyCompactList}\item 
+\Hypertarget{classCBTreePage_a1aeee9f78a72366db7b210b1c7a644e1}\label{classCBTreePage_a1aeee9f78a72366db7b210b1c7a644e1} 
+virtual {\bfseries \texorpdfstring{$\sim$}{\string~}\+CBTree\+Page} ()
+\begin{DoxyCompactList}\small\item\em Libera recursivamente esta página y sus descendientes. \end{DoxyCompactList}\item 
+\Hypertarget{classCBTreePage_a433a60d10659cb57247f0059ff8fea4e}\label{classCBTreePage_a433a60d10659cb57247f0059ff8fea4e} 
+int {\bfseries max\+Keys} () const
+\begin{DoxyCompactList}\small\item\em Devuelve el máximo de claves permitido en la página. \end{DoxyCompactList}\item 
+\Hypertarget{classCBTreePage_a700abe9cff74059a0f9b726dfe04d492}\label{classCBTreePage_a700abe9cff74059a0f9b726dfe04d492} 
+int {\bfseries min\+Keys} () const
+\begin{DoxyCompactList}\small\item\em Devuelve el mínimo de claves que debe conservar la página. \end{DoxyCompactList}\item 
+\Hypertarget{classCBTreePage_a3f1b450f0548636e7c5c9a068a9ae9e7}\label{classCBTreePage_a3f1b450f0548636e7c5c9a068a9ae9e7} 
+int {\bfseries key\+Count} () const
+\begin{DoxyCompactList}\small\item\em Devuelve la cantidad actual de claves. \end{DoxyCompactList}\item 
+\Hypertarget{classCBTreePage_a9948f3bc3a6fa64e695c0c248ac69eed}\label{classCBTreePage_a9948f3bc3a6fa64e695c0c248ac69eed} 
+int {\bfseries number\+Of\+Keys} () const
+\begin{DoxyCompactList}\small\item\em Devuelve la cantidad actual de claves; alias de \doxylink{classCBTreePage_a3f1b450f0548636e7c5c9a068a9ae9e7}{key\+Count()}. \end{DoxyCompactList}\item 
+\Hypertarget{classCBTreePage_a4c2beb04a8d82269b4ee57094ed2487d}\label{classCBTreePage_a4c2beb04a8d82269b4ee57094ed2487d} 
+bool {\bfseries is\+Leaf} () const
+\begin{DoxyCompactList}\small\item\em Indica si la página es una hoja. \end{DoxyCompactList}\item 
+\Hypertarget{classCBTreePage_a5311aba2345f0da9dcf2f28953f210c4}\label{classCBTreePage_a5311aba2345f0da9dcf2f28953f210c4} 
+bool {\bfseries is\+Root} () const
+\begin{DoxyCompactList}\small\item\em Indica si la página es la raíz del árbol. \end{DoxyCompactList}\item 
+\Hypertarget{classCBTreePage_a621114d12fb54155d1bac287b47edaf5}\label{classCBTreePage_a621114d12fb54155d1bac287b47edaf5} 
+bool {\bfseries unique} () const
+\begin{DoxyCompactList}\small\item\em Indica si la página rechaza claves duplicadas. \end{DoxyCompactList}\item 
+\Hypertarget{classCBTreePage_a1a409ff30fdf4e997568a13aa6f3dd64}\label{classCBTreePage_a1a409ff30fdf4e997568a13aa6f3dd64} 
+bool {\bfseries overflow} () const
+\begin{DoxyCompactList}\small\item\em Indica si la página superó su máximo de claves. \end{DoxyCompactList}\item 
+\Hypertarget{classCBTreePage_a4928ea6f145fdf9df7c01e3d3508e247}\label{classCBTreePage_a4928ea6f145fdf9df7c01e3d3508e247} 
+bool {\bfseries underflow} () const
+\begin{DoxyCompactList}\small\item\em Indica si la página quedó por debajo de su mínimo de claves. \end{DoxyCompactList}\item 
+\Hypertarget{classCBTreePage_adc049a2dd2ca87031c04890dea46f424}\label{classCBTreePage_adc049a2dd2ca87031c04890dea46f424} 
+\mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{Page\+Ptr}} {\bfseries parent} () const
+\begin{DoxyCompactList}\small\item\em Devuelve el padre de la página, o {\ttfamily nullptr} si es la raíz. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{Page\+Ptr}} \mbox{\hyperlink{classCBTreePage_a687e7a5ace8a812d141831cd28c4a78d}{child\+At}} (int pos) const
+\begin{DoxyCompactList}\small\item\em Devuelve el hijo en una posición. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}} \& \mbox{\hyperlink{classCBTreePage_acd4d0d9eafadf3797037d5a27bb2c2da}{key\+At}} (int pos)
+\begin{DoxyCompactList}\small\item\em Devuelve una clave mutable de la página. \end{DoxyCompactList}\item 
+const \mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}} \& \mbox{\hyperlink{classCBTreePage_a6709cc9cdda06af368332a6cc54c022e}{key\+At}} (int pos) const
+\begin{DoxyCompactList}\small\item\em Devuelve una clave constante de la página. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{Page\+Ptr}} \mbox{\hyperlink{classCBTreePage_aa5c545da4efb5c95629247a50b992c19}{detach\+Child\+At}} (int pos)
+\begin{DoxyCompactList}\small\item\em Desengancha un hijo sin destruirlo. \end{DoxyCompactList}\item 
+int \mbox{\hyperlink{classCBTreePage_a5b17fafa179f393bac21827eb1830ce5}{index\+Of\+Child}} (\mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{Page\+Ptr}} child) const
+\begin{DoxyCompactList}\small\item\em Devuelve la posición de un hijo dentro de la página. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classCBTreePage_a296585b9e11f564a18786635431152a8}{set\+Parent}} (\mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{Page\+Ptr}} \mbox{\hyperlink{classCBTreePage_adc049a2dd2ca87031c04890dea46f424}{parent}})
+\begin{DoxyCompactList}\small\item\em Establece el padre de la página. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classCBTreePage_a00a7873ea0baf8667e1819e50d81e9b3}{reset}} ()
+\begin{DoxyCompactList}\small\item\em Elimina recursivamente todo el subárbol de esta página. \end{DoxyCompactList}\item 
+\Hypertarget{classCBTreePage_a51083a62d31324ab543b4695838fe09d}\label{classCBTreePage_a51083a62d31324ab543b4695838fe09d} 
+void {\bfseries clear} ()
+\begin{DoxyCompactList}\small\item\em Libera el contenido de esta página; alias de \doxylink{classCBTreePage_a00a7873ea0baf8667e1819e50d81e9b3}{reset()}. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{Page\+Ptr}} \mbox{\hyperlink{classCBTreePage_a90852be1677c0967d7684fdbb3e4f954}{clone}} (\mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{Page\+Ptr}} \mbox{\hyperlink{classCBTreePage_adc049a2dd2ca87031c04890dea46f424}{parent}}=nullptr) const
+\begin{DoxyCompactList}\small\item\em Copia profundamente esta página y todas sus hijas. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}} \& \mbox{\hyperlink{classCBTreePage_a7e25b8b9a1166085f41efb94b00928b5}{min\+Node}} ()
+\begin{DoxyCompactList}\small\item\em Devuelve la clave mínima del subárbol de esta página. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}} \& \mbox{\hyperlink{classCBTreePage_a31f530805b032c5b5773b53b56a53dd9}{max\+Node}} ()
+\begin{DoxyCompactList}\small\item\em Devuelve la clave máxima del subárbol de esta página. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}} \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{classCBTreePage_a7a675954a8164198883b278ab686fc9a}{find\+Node}} (const \mbox{\hyperlink{classCBTreePage_a82e424626839a7004b02296c8f9c1672}{value\+\_\+type}} \&key, \mbox{\hyperlink{classCBTreePage_afb5a21dd2de02ad67eb08168e96fc1c1}{Ref}} \texorpdfstring{$\ast$}{*}ref=nullptr)
+\begin{DoxyCompactList}\small\item\em Busca el nodo asociado a una clave. \end{DoxyCompactList}\item 
+const \mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}} \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{classCBTreePage_a0e212773a8db9f872809f59945f92405}{find\+Node}} (const \mbox{\hyperlink{classCBTreePage_a82e424626839a7004b02296c8f9c1672}{value\+\_\+type}} \&key, \mbox{\hyperlink{classCBTreePage_afb5a21dd2de02ad67eb08168e96fc1c1}{Ref}} \texorpdfstring{$\ast$}{*}ref=nullptr) const
+\begin{DoxyCompactList}\small\item\em Busca el nodo asociado a una clave en una página constante. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0}{bt\+\_\+\+Error\+Code}} \mbox{\hyperlink{classCBTreePage_a0e9f48acfd2c554ca3f3be4c05944078}{Insert}} (const \mbox{\hyperlink{classCBTreePage_a82e424626839a7004b02296c8f9c1672}{value\+\_\+type}} \&key, \mbox{\hyperlink{classCBTreePage_afb5a21dd2de02ad67eb08168e96fc1c1}{Ref}} ref)
+\begin{DoxyCompactList}\small\item\em Inserta una clave en el subárbol de esta página. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classCBTreePage_a2ac621ce04df1e393ac709f9cf99ea38}{split\+Child}} (int pos)
+\begin{DoxyCompactList}\small\item\em Divide una hija y promueve su clave mediana. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{classCBTreePage_a9e5f8475694340f25ac952e56d082962}{Remove}} (const \mbox{\hyperlink{classCBTreePage_a82e424626839a7004b02296c8f9c1672}{value\+\_\+type}} \&key, \mbox{\hyperlink{classCBTreePage_afb5a21dd2de02ad67eb08168e96fc1c1}{Ref}} ref=\mbox{\hyperlink{classCBTreePage_afb5a21dd2de02ad67eb08168e96fc1c1}{Ref}}\{\})
+\begin{DoxyCompactList}\small\item\em Elimina una clave del subárbol de esta página. \end{DoxyCompactList}\item 
+bool \mbox{\hyperlink{classCBTreePage_ad8584905e1fd299aa1cc44e7c9ddd906}{Search}} (const \mbox{\hyperlink{classCBTreePage_a82e424626839a7004b02296c8f9c1672}{value\+\_\+type}} \&key, \mbox{\hyperlink{classCBTreePage_afb5a21dd2de02ad67eb08168e96fc1c1}{Ref}} \&ref)
+\begin{DoxyCompactList}\small\item\em Busca una clave y devuelve su referencia. \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classCBTreePage_a6c3ab0046fece2c3b794b0f30467046e}{print\+Structure}} (std\+::ostream \&os, int level=0) const
+\begin{DoxyCompactList}\small\item\em Imprime la estructura del subárbol por niveles. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Friends}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classCBTreePage_aaca6b0a5ed6eec2a0c0295cb855ab5eb}\label{classCBTreePage_aaca6b0a5ed6eec2a0c0295cb855ab5eb} 
+{\footnotesize template$<$typename Traits2 , template$<$ typename $>$ typename... Mixins2$>$ }\\class {\bfseries Base\+BTree}
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+\subsubsection*{template$<$typename T, typename \+\_\+\+Ref, typename \+\_\+\+Compare$>$\newline
+class CBTree\+Page$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$}
+Página de un B Tree clásico. 
+
+Todas las claves de la página están ordenadas según {\ttfamily \+\_\+\+Compare}. Si la página no es hoja, tiene {\ttfamily \doxylink{classCBTreePage_a3f1b450f0548636e7c5c9a068a9ae9e7}{key\+Count()} + 1} hijos\+: las claves de {\ttfamily child\mbox{[}i\mbox{]}} son anteriores a {\ttfamily key\mbox{[}i\mbox{]}} y las de {\ttfamily child\mbox{[}i+1\mbox{]}} son posteriores. Las hojas no tienen hijos. Una página no raíz almacena entre {\ttfamily \doxylink{classCBTreePage_a700abe9cff74059a0f9b726dfe04d492}{min\+Keys()}} y {\ttfamily \doxylink{classCBTreePage_a433a60d10659cb57247f0059ff8fea4e}{max\+Keys()}} claves; la raíz puede tener menos.
+
+Durante una inserción se permite temporalmente una clave adicional; el padre detecta el desbordamiento y divide la página. Los vectores reservan capacidad para esa celda extra y para el hijo adicional.
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em T} & Tipo de la clave. \\
+\hline
+{\em \+\_\+\+Ref} & Tipo de la referencia asociada. \\
+\hline
+{\em \+\_\+\+Compare} & Comparador de claves. \\
+\hline
+\end{DoxyTemplParams}
+\begin{DoxyWarning}{Warning}
+La copia de páginas está deshabilitada porque el padre y los hijos forman una estructura enlazada; use \doxylink{classCBTreePage_a90852be1677c0967d7684fdbb3e4f954}{clone()} para copias profundas. 
+\end{DoxyWarning}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{classCBTreePage_ae2b5b262308793cb0f6413b21598c8dd}\label{classCBTreePage_ae2b5b262308793cb0f6413b21598c8dd} 
+\index{CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}!CBTreePage@{CBTreePage}}
+\index{CBTreePage@{CBTreePage}!CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{CBTreePage()}{CBTreePage()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+\mbox{\hyperlink{classCBTreePage}{CBTree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\mbox{\hyperlink{classCBTreePage}{\+::\+CBTree\+Page}} (\begin{DoxyParamCaption}\item[{int}]{max\+Keys,  }\item[{bool}]{unique = {\ttfamily true} }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [explicit]}}
+
+
+
+Construye una página hoja vacía. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em max\+Keys} & Máximo de claves; se normaliza a \texorpdfstring{$>$}{>}= 2. \\
+\hline
+{\em unique} & {\ttfamily true} si el árbol no admite claves duplicadas. \\
+\hline
+\end{DoxyParams}
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{classCBTreePage_a687e7a5ace8a812d141831cd28c4a78d}\label{classCBTreePage_a687e7a5ace8a812d141831cd28c4a78d} 
+\index{CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}!childAt@{childAt}}
+\index{childAt@{childAt}!CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{childAt()}{childAt()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+\mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{Page\+Ptr}} \mbox{\hyperlink{classCBTreePage}{CBTree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::child\+At (\begin{DoxyParamCaption}\item[{int}]{pos }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve el hijo en una posición. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em pos} & Índice del hijo. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Puntero al hijo; no se comprueban los límites. 
+\end{DoxyReturn}
+\Hypertarget{classCBTreePage_a90852be1677c0967d7684fdbb3e4f954}\label{classCBTreePage_a90852be1677c0967d7684fdbb3e4f954} 
+\index{CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}!clone@{clone}}
+\index{clone@{clone}!CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{clone()}{clone()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+\mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{Page\+Ptr}} \mbox{\hyperlink{classCBTreePage}{CBTree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::clone (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{Page\+Ptr}}}]{parent = {\ttfamily nullptr} }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Copia profundamente esta página y todas sus hijas. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em parent} & Padre que se asigna a la copia. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Puntero a la raíz del subárbol clonado. 
+\end{DoxyReturn}
+\Hypertarget{classCBTreePage_aa5c545da4efb5c95629247a50b992c19}\label{classCBTreePage_aa5c545da4efb5c95629247a50b992c19} 
+\index{CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}!detachChildAt@{detachChildAt}}
+\index{detachChildAt@{detachChildAt}!CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{detachChildAt()}{detachChildAt()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+\mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{Page\+Ptr}} \mbox{\hyperlink{classCBTreePage}{CBTree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::detach\+Child\+At (\begin{DoxyParamCaption}\item[{int}]{pos }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Desengancha un hijo sin destruirlo. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em pos} & Índice del hijo que se desengancha. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Puntero al hijo desenganchado. 
+\end{DoxyReturn}
+\begin{DoxyNote}{Note}
+Se usa al colapsar la raíz; el padre del hijo queda en {\ttfamily nullptr}. 
+\end{DoxyNote}
+\Hypertarget{classCBTreePage_a7a675954a8164198883b278ab686fc9a}\label{classCBTreePage_a7a675954a8164198883b278ab686fc9a} 
+\index{CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}!findNode@{findNode}}
+\index{findNode@{findNode}!CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{findNode()}{findNode()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+\mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}} \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{classCBTreePage}{CBTree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::find\+Node (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classCBTreePage_a82e424626839a7004b02296c8f9c1672}{value\+\_\+type}} \&}]{key,  }\item[{\mbox{\hyperlink{classCBTreePage_afb5a21dd2de02ad67eb08168e96fc1c1}{Ref}} \texorpdfstring{$\ast$}{*}}]{ref = {\ttfamily nullptr} }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Busca el nodo asociado a una clave. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em key} & Clave que se busca. \\
+\hline
+{\em ref} & Si no es nulo, recibe la referencia del nodo encontrado. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Puntero al nodo, o {\ttfamily nullptr} si la clave no existe. 
+\end{DoxyReturn}
+\Hypertarget{classCBTreePage_a0e212773a8db9f872809f59945f92405}\label{classCBTreePage_a0e212773a8db9f872809f59945f92405} 
+\index{CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}!findNode@{findNode}}
+\index{findNode@{findNode}!CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{findNode()}{findNode()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+const \mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}} \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{classCBTreePage}{CBTree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::find\+Node (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classCBTreePage_a82e424626839a7004b02296c8f9c1672}{value\+\_\+type}} \&}]{key,  }\item[{\mbox{\hyperlink{classCBTreePage_afb5a21dd2de02ad67eb08168e96fc1c1}{Ref}} \texorpdfstring{$\ast$}{*}}]{ref = {\ttfamily nullptr} }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Busca el nodo asociado a una clave en una página constante. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em key} & Clave que se busca. \\
+\hline
+{\em ref} & Si no es nulo, recibe la referencia del nodo encontrado. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Puntero constante al nodo, o {\ttfamily nullptr} si no existe. 
+\end{DoxyReturn}
+\Hypertarget{classCBTreePage_a5b17fafa179f393bac21827eb1830ce5}\label{classCBTreePage_a5b17fafa179f393bac21827eb1830ce5} 
+\index{CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}!indexOfChild@{indexOfChild}}
+\index{indexOfChild@{indexOfChild}!CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{indexOfChild()}{indexOfChild()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+int \mbox{\hyperlink{classCBTreePage}{CBTree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::index\+Of\+Child (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{Page\+Ptr}}}]{child }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve la posición de un hijo dentro de la página. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em child} & Hijo que se busca. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Índice del hijo, o -\/1 si no pertenece a esta página. 
+\end{DoxyReturn}
+\Hypertarget{classCBTreePage_a0e9f48acfd2c554ca3f3be4c05944078}\label{classCBTreePage_a0e9f48acfd2c554ca3f3be4c05944078} 
+\index{CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}!Insert@{Insert}}
+\index{Insert@{Insert}!CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{Insert()}{Insert()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+\mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0}{bt\+\_\+\+Error\+Code}} \mbox{\hyperlink{classCBTreePage}{CBTree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::\+Insert (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classCBTreePage_a82e424626839a7004b02296c8f9c1672}{value\+\_\+type}} \&}]{key,  }\item[{\mbox{\hyperlink{classCBTreePage_afb5a21dd2de02ad67eb08168e96fc1c1}{Ref}}}]{ref }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Inserta una clave en el subárbol de esta página. 
+
+Si una página se desborda devuelve bt\+\_\+overflow para que el padre, o la raíz del árbol, la divida.
+
+
+\begin{DoxyParams}{Parameters}
+{\em key} & Clave que se inserta. \\
+\hline
+{\em ref} & Referencia asociada. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+bt\+\_\+ok, bt\+\_\+duplicate o bt\+\_\+overflow según el resultado. 
+\end{DoxyReturn}
+\Hypertarget{classCBTreePage_acd4d0d9eafadf3797037d5a27bb2c2da}\label{classCBTreePage_acd4d0d9eafadf3797037d5a27bb2c2da} 
+\index{CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}!keyAt@{keyAt}}
+\index{keyAt@{keyAt}!CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{keyAt()}{keyAt()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+\mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}} \& \mbox{\hyperlink{classCBTreePage}{CBTree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::key\+At (\begin{DoxyParamCaption}\item[{int}]{pos }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve una clave mutable de la página. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em pos} & Índice de la clave. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Referencia a la clave; no se comprueban los límites. 
+\end{DoxyReturn}
+\Hypertarget{classCBTreePage_a6709cc9cdda06af368332a6cc54c022e}\label{classCBTreePage_a6709cc9cdda06af368332a6cc54c022e} 
+\index{CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}!keyAt@{keyAt}}
+\index{keyAt@{keyAt}!CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{keyAt()}{keyAt()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+const \mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}} \& \mbox{\hyperlink{classCBTreePage}{CBTree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::key\+At (\begin{DoxyParamCaption}\item[{int}]{pos }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve una clave constante de la página. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em pos} & Índice de la clave. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Referencia constante a la clave; no se comprueban los límites. 
+\end{DoxyReturn}
+\Hypertarget{classCBTreePage_a31f530805b032c5b5773b53b56a53dd9}\label{classCBTreePage_a31f530805b032c5b5773b53b56a53dd9} 
+\index{CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}!maxNode@{maxNode}}
+\index{maxNode@{maxNode}!CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{maxNode()}{maxNode()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+\mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}} \& \mbox{\hyperlink{classCBTreePage}{CBTree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::max\+Node (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve la clave máxima del subárbol de esta página. 
+
+\begin{DoxyReturn}{Returns}
+Referencia a la clave máxima. 
+\end{DoxyReturn}
+\begin{DoxyWarning}{Warning}
+No debe llamarse sobre una página vacía. 
+\end{DoxyWarning}
+\Hypertarget{classCBTreePage_a7e25b8b9a1166085f41efb94b00928b5}\label{classCBTreePage_a7e25b8b9a1166085f41efb94b00928b5} 
+\index{CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}!minNode@{minNode}}
+\index{minNode@{minNode}!CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{minNode()}{minNode()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+\mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}} \& \mbox{\hyperlink{classCBTreePage}{CBTree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::min\+Node (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve la clave mínima del subárbol de esta página. 
+
+\begin{DoxyReturn}{Returns}
+Referencia a la clave mínima. 
+\end{DoxyReturn}
+\begin{DoxyWarning}{Warning}
+No debe llamarse sobre una página vacía. 
+\end{DoxyWarning}
+\Hypertarget{classCBTreePage_a6c3ab0046fece2c3b794b0f30467046e}\label{classCBTreePage_a6c3ab0046fece2c3b794b0f30467046e} 
+\index{CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}!printStructure@{printStructure}}
+\index{printStructure@{printStructure}!CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{printStructure()}{printStructure()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+void \mbox{\hyperlink{classCBTreePage}{CBTree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::print\+Structure (\begin{DoxyParamCaption}\item[{std\+::ostream \&}]{os,  }\item[{int}]{level = {\ttfamily 0} }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Imprime la estructura del subárbol por niveles. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em os} & Flujo de salida. \\
+\hline
+{\em level} & Nivel de indentación inicial. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classCBTreePage_a9e5f8475694340f25ac952e56d082962}\label{classCBTreePage_a9e5f8475694340f25ac952e56d082962} 
+\index{CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}!Remove@{Remove}}
+\index{Remove@{Remove}!CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{Remove()}{Remove()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+bool \mbox{\hyperlink{classCBTreePage}{CBTree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::\+Remove (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classCBTreePage_a82e424626839a7004b02296c8f9c1672}{value\+\_\+type}} \&}]{key,  }\item[{\mbox{\hyperlink{classCBTreePage_afb5a21dd2de02ad67eb08168e96fc1c1}{Ref}}}]{ref = {\ttfamily \mbox{\hyperlink{classCBTreePage_afb5a21dd2de02ad67eb08168e96fc1c1}{Ref}}\{\}} }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Elimina una clave del subárbol de esta página. 
+
+La reparación por falta de claves se hace de abajo hacia arriba; la raíz se colapsa en la clase \doxylink{classBaseBTree}{Base\+BTree}.
+
+
+\begin{DoxyParams}{Parameters}
+{\em key} & Clave que se elimina. \\
+\hline
+{\em ref} & Referencia no utilizada; se conserva por compatibilidad. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si la clave existía y fue eliminada. 
+\end{DoxyReturn}
+\Hypertarget{classCBTreePage_a00a7873ea0baf8667e1819e50d81e9b3}\label{classCBTreePage_a00a7873ea0baf8667e1819e50d81e9b3} 
+\index{CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}!reset@{reset}}
+\index{reset@{reset}!CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{reset()}{reset()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+void \mbox{\hyperlink{classCBTreePage}{CBTree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::reset (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Elimina recursivamente todo el subárbol de esta página. 
+
+Libera los hijos, borra las claves y deja la página como hoja vacía. \Hypertarget{classCBTreePage_ad8584905e1fd299aa1cc44e7c9ddd906}\label{classCBTreePage_ad8584905e1fd299aa1cc44e7c9ddd906} 
+\index{CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}!Search@{Search}}
+\index{Search@{Search}!CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{Search()}{Search()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+bool \mbox{\hyperlink{classCBTreePage}{CBTree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::\+Search (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classCBTreePage_a82e424626839a7004b02296c8f9c1672}{value\+\_\+type}} \&}]{key,  }\item[{\mbox{\hyperlink{classCBTreePage_afb5a21dd2de02ad67eb08168e96fc1c1}{Ref}} \&}]{ref }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Busca una clave y devuelve su referencia. 
+
+Cada búsqueda exitosa incrementa el contador de usos del nodo.
+
+
+\begin{DoxyParams}{Parameters}
+{\em key} & Clave que se busca. \\
+\hline
+{\em ref} & Recibe la referencia asociada si la clave existe. \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+{\ttfamily true} si la clave fue encontrada. 
+\end{DoxyReturn}
+\Hypertarget{classCBTreePage_a296585b9e11f564a18786635431152a8}\label{classCBTreePage_a296585b9e11f564a18786635431152a8} 
+\index{CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}!setParent@{setParent}}
+\index{setParent@{setParent}!CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{setParent()}{setParent()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+void \mbox{\hyperlink{classCBTreePage}{CBTree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::set\+Parent (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{Page\+Ptr}}}]{parent }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Establece el padre de la página. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em parent} & Nuevo padre; puede ser {\ttfamily nullptr} para la raíz. \\
+\hline
+\end{DoxyParams}
+\Hypertarget{classCBTreePage_a2ac621ce04df1e393ac709f9cf99ea38}\label{classCBTreePage_a2ac621ce04df1e393ac709f9cf99ea38} 
+\index{CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}!splitChild@{splitChild}}
+\index{splitChild@{splitChild}!CBTreePage$<$ T, \_Ref, \_Compare $>$@{CBTreePage$<$ T, \_Ref, \_Compare $>$}}
+\doxysubsubsection{\texorpdfstring{splitChild()}{splitChild()}}
+{\footnotesize\ttfamily template$<$typename T , typename \+\_\+\+Ref , typename \+\_\+\+Compare $>$ \\
+void \mbox{\hyperlink{classCBTreePage}{CBTree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$\+::split\+Child (\begin{DoxyParamCaption}\item[{int}]{pos }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Divide una hija y promueve su clave mediana. 
+
+La hija debe tener {\ttfamily \doxylink{classCBTreePage_a433a60d10659cb57247f0059ff8fea4e}{max\+Keys()} + 1} claves. La clave mediana se mueve a esta página y las claves restantes se reparten entre las dos mitades.
+
+
+\begin{DoxyParams}{Parameters}
+{\em pos} & Índice de la hija que se divide. \\
+\hline
+\end{DoxyParams}
+
+
+The documentation for this class was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+containers/\mbox{\hyperlink{cb__tree__page_8h}{cb\+\_\+tree\+\_\+page.\+h}}\end{DoxyCompactItemize}

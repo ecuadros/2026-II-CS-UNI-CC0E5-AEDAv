@@ -1,0 +1,50 @@
+\doxysection{BTree\+Traits\texorpdfstring{$<$}{<} T, \+\_\+\+Ref, \+\_\+\+Compare \texorpdfstring{$>$}{>} Struct Template Reference}
+\hypertarget{structBTreeTraits}{}\label{structBTreeTraits}\index{BTreeTraits$<$ T, \_Ref, \_Compare $>$@{BTreeTraits$<$ T, \_Ref, \_Compare $>$}}
+
+
+Traits completos de un B Tree con orden por defecto.  
+
+
+
+
+{\ttfamily \#include $<$cb\+\_\+tree\+\_\+page.\+h$>$}
+
+Inheritance diagram for BTree\+Traits\texorpdfstring{$<$}{<} T, \+\_\+\+Ref, \+\_\+\+Compare \texorpdfstring{$>$}{>}\+:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{structBTreeTraits}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Additional Inherited Members}
+\doxysubsection*{Public Types inherited from \mbox{\hyperlink{structBTreeBaseTraits}{BTree\+Base\+Traits$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$}}}
+\begin{DoxyCompactItemize}
+\item 
+using {\bfseries Node} = \mbox{\hyperlink{classBTreeNode}{BTree\+Node}}$<$ T, \+\_\+\+Ref $>$
+\begin{DoxyCompactList}\small\item\em Tipo de nodo. \end{DoxyCompactList}\item 
+using {\bfseries Page} = \mbox{\hyperlink{classCBTreePage}{CBTree\+Page}}$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$
+\begin{DoxyCompactList}\small\item\em Tipo de página. \end{DoxyCompactList}\item 
+using {\bfseries Forward\+Iterator} = \mbox{\hyperlink{classBTreeIterator}{BTree\+Iterator}}$<$ \mbox{\hyperlink{structBTreeBaseTraits_a4415e7a634d140eb210806bd60290d65}{Page}}, 0 $>$
+\begin{DoxyCompactList}\small\item\em Iterador ascendente. \end{DoxyCompactList}\item 
+using {\bfseries Backward\+Iterator} = \mbox{\hyperlink{classBTreeIterator}{BTree\+Iterator}}$<$ \mbox{\hyperlink{structBTreeBaseTraits_a4415e7a634d140eb210806bd60290d65}{Page}}, 1 $>$
+\begin{DoxyCompactList}\small\item\em Iterador descendente. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+\subsubsection*{template$<$typename T, typename \+\_\+\+Ref, typename \+\_\+\+Compare = std\+::less$<$\+T$>$$>$\newline
+struct BTree\+Traits$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$}
+Traits completos de un B Tree con orden por defecto. 
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em T} & Tipo de la clave. \\
+\hline
+{\em \+\_\+\+Ref} & Tipo de la referencia asociada. \\
+\hline
+{\em \+\_\+\+Compare} & Comparador de claves. \\
+\hline
+\end{DoxyTemplParams}
+
+
+The documentation for this struct was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+containers/\mbox{\hyperlink{cb__tree__page_8h}{cb\+\_\+tree\+\_\+page.\+h}}\end{DoxyCompactItemize}

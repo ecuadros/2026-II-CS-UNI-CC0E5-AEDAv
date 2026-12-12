@@ -1,0 +1,102 @@
+\doxysection{containers/b\+\_\+tree.h File Reference}
+\hypertarget{b__tree_8h}{}\label{b__tree_8h}\index{containers/b\_tree.h@{containers/b\_tree.h}}
+
+
+B Tree genérico con claves y referencias en todos los nodos.  
+
+
+{\ttfamily \#include $<$cstddef$>$}\newline
+{\ttfamily \#include $<$fstream$>$}\newline
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$stdexcept$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$type\+\_\+traits$>$}\newline
+{\ttfamily \#include $<$utility$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include "{}../types.\+h"{}}\newline
+{\ttfamily \#include "{}cb\+\_\+tree\+\_\+page.\+h"{}}\newline
+{\ttfamily \#include "{}General\+Container.\+h"{}}\newline
+{\ttfamily \#include "{}mixins.\+h"{}}\newline
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+class \mbox{\hyperlink{classBaseBTree}{Base\+BTree$<$ Traits, Mixins $>$}}
+\begin{DoxyCompactList}\small\item\em Implementación base de un B Tree clásico. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{b__tree_8h_aa21b97d3b10863baf13d5e480f76b6a0}\label{b__tree_8h_aa21b97d3b10863baf13d5e480f76b6a0} 
+\#define {\bfseries DEFAULT\+\_\+\+BTREE\+\_\+\+ORDER}~3
+\begin{DoxyCompactList}\small\item\em Cantidad máxima de claves por página usada por defecto. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Typedefs}
+\begin{DoxyCompactItemize}
+\item 
+{\footnotesize template$<$typename Traits $>$ }\\using \mbox{\hyperlink{b__tree_8h_ad8d087295ea717e259f40da3e06912b1}{BTree}} = \mbox{\hyperlink{classBaseBTree}{Base\+BTree}}$<$ Traits, Callable, Applicable, Searchable, Reverse\+Callable, Printable, Readable $>$
+\begin{DoxyCompactList}\small\item\em B Tree con los mixins estándar del proyecto. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+{\footnotesize template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ }\\void \mbox{\hyperlink{b__tree_8h_a018c6247f150150a713290262a93088d}{print\+\_\+btree}} (const \mbox{\hyperlink{classBaseBTree}{Base\+BTree}}$<$ Traits, Mixins... $>$ \&tree)
+\begin{DoxyCompactList}\small\item\em Imprime un B Tree en la salida estándar. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+B Tree genérico con claves y referencias en todos los nodos. 
+
+Implementa un árbol B clásico\+: cada página mantiene claves ordenadas y, si no es hoja, un hijo adicional por cada intervalo. A diferencia de un B+ Tree, los registros se almacenan tanto en páginas internas como en hojas.
+
+La inserción divide páginas llenas y promueve la clave mediana; la eliminación presta claves de un hermano o fusiona páginas. El recorrido es in-\/order y usa los punteros al padre, sin estructuras auxiliares. El contenedor incluye persistencia en texto, copia/movimiento seguro y protección mediante un mutex recursivo.
+
+\begin{DoxySeeAlso}{See also}
+\doxylink{classBaseBTree}{Base\+BTree}, \doxylink{classCBTreePage}{CBTree\+Page}, \doxylink{classBTreeIterator}{BTree\+Iterator} 
+\end{DoxySeeAlso}
+
+
+\doxysubsection{Typedef Documentation}
+\Hypertarget{b__tree_8h_ad8d087295ea717e259f40da3e06912b1}\label{b__tree_8h_ad8d087295ea717e259f40da3e06912b1} 
+\index{b\_tree.h@{b\_tree.h}!BTree@{BTree}}
+\index{BTree@{BTree}!b\_tree.h@{b\_tree.h}}
+\doxysubsubsection{\texorpdfstring{BTree}{BTree}}
+{\footnotesize\ttfamily template$<$typename Traits $>$ \\
+using \mbox{\hyperlink{b__tree_8h_ad8d087295ea717e259f40da3e06912b1}{BTree}} =  \mbox{\hyperlink{classBaseBTree}{Base\+BTree}}$<$Traits, Callable, Applicable, Searchable, Reverse\+Callable, Printable, Readable$>$}
+
+
+
+B Tree con los mixins estándar del proyecto. 
+
+La persistencia guarda el orden, la política de unicidad y los elementos en orden in-\/order; al leer se reconstruye el árbol con la misma configuración.
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em Traits} & Política de comparación y tipos asociados. \\
+\hline
+\end{DoxyTemplParams}
+
+
+\doxysubsection{Function Documentation}
+\Hypertarget{b__tree_8h_a018c6247f150150a713290262a93088d}\label{b__tree_8h_a018c6247f150150a713290262a93088d} 
+\index{b\_tree.h@{b\_tree.h}!print\_btree@{print\_btree}}
+\index{print\_btree@{print\_btree}!b\_tree.h@{b\_tree.h}}
+\doxysubsubsection{\texorpdfstring{print\_btree()}{print\_btree()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void print\+\_\+btree (\begin{DoxyParamCaption}\item[{const \mbox{\hyperlink{classBaseBTree}{Base\+BTree}}$<$ Traits, Mixins... $>$ \&}]{tree }\end{DoxyParamCaption})}
+
+
+
+Imprime un B Tree en la salida estándar. 
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em Traits} & Traits del árbol. \\
+\hline
+{\em Mixins} & Mixins del árbol. \\
+\hline
+\end{DoxyTemplParams}
+
+\begin{DoxyParams}{Parameters}
+{\em tree} & Árbol que se imprime. \\
+\hline
+\end{DoxyParams}
+\begin{DoxySeeAlso}{See also}
+\doxylink{classBaseBTree_a10e0feed41a3c411bdc89c6e722ba3c4}{Base\+BTree\+::\+Print} 
+\end{DoxySeeAlso}

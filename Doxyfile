@@ -945,6 +945,8 @@ WARN_LOGFILE           =
 
 INPUT                  = Demos.cpp \
                          containers/graph.h \
+                         containers/b_tree.h \
+                         containers/cb_tree_page.h \
                          containers/bplus_tree.h \
                          containers/rtree.h
 

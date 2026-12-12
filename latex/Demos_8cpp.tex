@@ -7,7 +7,6 @@ Implementación de las demostraciones de los contenedores.
 
 {\ttfamily \#include $<$iostream$>$}\newline
 {\ttfamily \#include $<$fstream$>$}\newline
-{\ttfamily \#include $<$cmath$>$}\newline
 {\ttfamily \#include $<$string$>$}\newline
 {\ttfamily \#include $<$thread$>$}\newline
 {\ttfamily \#include $<$vector$>$}\newline
@@ -89,7 +88,7 @@ const TX {\bfseries NThreads} = 5
 \doxysubsection{Detailed Description}
 Implementación de las demostraciones de los contenedores. 
 
-Cada función {\ttfamily Demo...} construye uno o más contenedores, ejercita sus operaciones principales y muestra los resultados por la salida estándar. Varias demostraciones también verifican persistencia en archivos de texto, copia/movimiento, concurrencia y exportación a VTK. 
+Cada función {\ttfamily Demo...} construye uno o más contenedores, ejercita sus operaciones principales y muestra los resultados por la salida estándar. Varias demostraciones también verifican persistencia en archivos de texto, copia/movimiento, concurrencia y exportación a VTK/\+VTP. 
 
 \doxysubsection{Function Documentation}
 \Hypertarget{Demos_8cpp_ab21e2b677b6bed75a5a6e14c408f48be}\label{Demos_8cpp_ab21e2b677b6bed75a5a6e14c408f48be} 
@@ -166,7 +165,7 @@ Demuestra las operaciones del B Tree.
 Cubre inserción con divisiones de página, búsqueda, eliminación con préstamos/fusiones, aplicación de funciones, persistencia, copia, movimiento e inserción concurrente.
 
 \begin{DoxySeeAlso}{See also}
-BTree 
+\doxylink{b__tree_8h_ad8d087295ea717e259f40da3e06912b1}{BTree} 
 \end{DoxySeeAlso}
 \Hypertarget{Demos_8cpp_a2bb176e3daf9a746e214e3900596ac7b}\label{Demos_8cpp_a2bb176e3daf9a746e214e3900596ac7b} 
 \index{Demos.cpp@{Demos.cpp}!DemoGraph@{DemoGraph}}
@@ -178,7 +177,7 @@ BTree
 
 Demuestra el grafo con el mapa de Rumania de Russell \& Norvig. 
 
-Construye el mapa de carreteras, calcula caminos con A\texorpdfstring{$\ast$}{*} y Dijkstra, serializa el grafo, genera una visualización VTK y comprueba la inserción concurrente de vértices y aristas.
+Construye el mapa de carreteras, calcula caminos con A\texorpdfstring{$\ast$}{*} y Dijkstra, serializa el grafo, genera visualizaciones VTK/\+VTP y comprueba la inserción concurrente de vértices y aristas.
 
 \begin{DoxySeeAlso}{See also}
 \doxylink{classBaseGraph}{Base\+Graph} 

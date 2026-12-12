@@ -100,7 +100,9 @@ TS \mbox{\hyperlink{classBaseGraph_a7c12550da2da586ad8bb364871cdfa03}{size}} () 
 \mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}} \mbox{\hyperlink{classBaseGraph_a64803d1dad23c6fcdfc3cdfc181618a0}{dijkstra}} (const value\+\_\+type \&start, const value\+\_\+type \&goal) const
 \begin{DoxyCompactList}\small\item\em Busca el camino de menor costo con Dijkstra. \end{DoxyCompactList}\item 
 void \mbox{\hyperlink{classBaseGraph_a09fec63079e784670107db7a683e9ee6}{write\+VTK}} (const std\+::string \&filename, const \mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}} \&path=\mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}}\{\}) const
-\begin{DoxyCompactList}\small\item\em Escribe el grafo en un archivo VTK legacy (POLYDATA). \end{DoxyCompactList}\end{DoxyCompactItemize}
+\begin{DoxyCompactList}\small\item\em Escribe el grafo en un archivo VTK legacy (POLYDATA). \end{DoxyCompactList}\item 
+void \mbox{\hyperlink{classBaseGraph_a19ad383113e73367cd2b8c17ce7fea4e}{write\+VTP}} (const std\+::string \&filename, const \mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}} \&path=\mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}}\{\}) const
+\begin{DoxyCompactList}\small\item\em Escribe el grafo en un archivo VTP (XML Poly\+Data). \end{DoxyCompactList}\end{DoxyCompactItemize}
 \doxysubsubsection*{Static Public Member Functions}
 \begin{DoxyCompactItemize}
 \item 
@@ -157,7 +159,7 @@ std\+::istream \& \mbox{\hyperlink{classBaseGraph_a705dafb0e21bdae8d2e7265b94f5c
 class Base\+Graph$<$ Traits, Mixins $>$}
 Grafo con lista de adyacencia. 
 
-Mantiene un índice valor -\/\texorpdfstring{$>$}{>} vértice, un vector con el orden de inserción y aristas ponderadas dirigidas o no dirigidas. Los vértices pueden tener una posición tridimensional para usar heurísticas geométricas y para exportar el grafo a VTK.
+Mantiene un índice valor -\/\texorpdfstring{$>$}{>} vértice, un vector con el orden de inserción y aristas ponderadas dirigidas o no dirigidas. Los vértices pueden tener una posición tridimensional para usar heurísticas geométricas y para exportar el grafo a VTK legacy o VTP XML.
 
 Los métodos públicos de modificación y consulta toman el mutex recursivo heredado de Container\+Core, de modo que una misma instancia puede compartirse entre varios hilos. Los iteradores de \doxylink{classBaseGraph_a6bdb417b1464626a2c6d6fef4661f841}{begin()}/end() recorren el orden de inserción y no toman el mutex durante el recorrido.
 
@@ -881,11 +883,44 @@ void \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::wri
 
 Escribe el grafo en un archivo VTK legacy (POLYDATA). 
 
-El archivo puede abrirse con Para\+View. Las aristas y los vértices usan un escalar {\ttfamily on\+\_\+path} para resaltar el camino indicado.
+El archivo puede abrirse con Para\+View. Además de la geometría, se exportan arrays para colorear y etiquetar el grafo\+:
+
+
+\begin{DoxyItemize}
+\item En los puntos\+: {\ttfamily ref} (si es aritmética), {\ttfamily vertex\+\_\+id}, {\ttfamily degree}, {\ttfamily in\+\_\+degree}, {\ttfamily out\+\_\+degree}, {\ttfamily on\+\_\+path} y la etiqueta {\ttfamily node\+\_\+label}. En grafos no dirigidos, {\ttfamily in\+\_\+degree} y {\ttfamily out\+\_\+degree} coinciden con el número de aristas incidentes.
+\item En las celdas\+: {\ttfamily cell\+\_\+kind}, {\ttfamily weight}, {\ttfamily directed}, {\ttfamily edge\+\_\+id}, {\ttfamily edge\+\_\+from}, {\ttfamily edge\+\_\+to}, {\ttfamily on\+\_\+path} y la etiqueta {\ttfamily edge\+\_\+label}. {\ttfamily cell\+\_\+kind} vale 0 para los vértices, 1 para las aristas, 2 para los pequeños rombos que hacen visibles los nodos, 3 para los glifos de las ciudades y 4 para los glifos de las distancias.
+\end{DoxyItemize}
+
+Los nodos se escriben como celdas {\ttfamily VERTICES} y además como pequeños rombos poligonales. Así se ven tanto en la representación Surface como en Points de Para\+View. Las ciudades se dibujan junto a cada nodo y los pesos en el centro de cada arista mediante glifos 5x7, de modo que las etiquetas se ven sin activar ningún filtro. En el filtro Label también se pueden usar {\ttfamily node\+\_\+label} o {\ttfamily edge\+\_\+label}; los escalares permiten colorear nodos y aristas. El escalar {\ttfamily on\+\_\+path} resalta el camino indicado.
 
 
 \begin{DoxyParams}{Parameters}
 {\em filename} & Ruta del archivo VTK que se desea crear. \\
+\hline
+{\em path} & Camino que se desea resaltar; por defecto, ninguno. \\
+\hline
+\end{DoxyParams}
+
+\begin{DoxyExceptions}{Exceptions}
+{\em std\+::runtime\+\_\+error} & Si no se puede abrir {\ttfamily filename}. \\
+\hline
+\end{DoxyExceptions}
+\Hypertarget{classBaseGraph_a19ad383113e73367cd2b8c17ce7fea4e}\label{classBaseGraph_a19ad383113e73367cd2b8c17ce7fea4e} 
+\index{BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}!writeVTP@{writeVTP}}
+\index{writeVTP@{writeVTP}!BaseGraph$<$ Traits, Mixins $>$@{BaseGraph$<$ Traits, Mixins $>$}}
+\doxysubsubsection{\texorpdfstring{writeVTP()}{writeVTP()}}
+{\footnotesize\ttfamily template$<$typename Traits , template$<$ typename $>$ typename... Mixins$>$ \\
+void \mbox{\hyperlink{classBaseGraph}{Base\+Graph}}$<$ Traits, Mixins $>$\+::write\+VTP (\begin{DoxyParamCaption}\item[{const std\+::string \&}]{filename,  }\item[{const \mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}} \&}]{path = {\ttfamily \mbox{\hyperlink{classBaseGraph_a654219cb7d17d9a246aa6d771f36348a}{Path}}\{\}} }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Escribe el grafo en un archivo VTP (XML Poly\+Data). 
+
+El contenido es equivalente al de \doxylink{classBaseGraph_a09fec63079e784670107db7a683e9ee6}{write\+VTK()}\+: incluye los mismos puntos, aristas, rombos de nodo, glifos de ciudades y distancias, escalares y etiquetas. El formato XML evita las limitaciones del VTK legacy y es el recomendado por Para\+View.
+
+
+\begin{DoxyParams}{Parameters}
+{\em filename} & Ruta del archivo VTP que se desea crear. \\
 \hline
 {\em path} & Camino que se desea resaltar; por defecto, ninguno. \\
 \hline

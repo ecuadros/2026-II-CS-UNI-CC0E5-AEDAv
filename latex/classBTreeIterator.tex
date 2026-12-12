@@ -1,0 +1,137 @@
+\doxysection{BTree\+Iterator\texorpdfstring{$<$}{<} Page, Dir \texorpdfstring{$>$}{>} Class Template Reference}
+\hypertarget{classBTreeIterator}{}\label{classBTreeIterator}\index{BTreeIterator$<$ Page, Dir $>$@{BTreeIterator$<$ Page, Dir $>$}}
+
+
+Iterador in-\/order sobre las claves de un B Tree.  
+
+
+
+
+{\ttfamily \#include $<$cb\+\_\+tree\+\_\+page.\+h$>$}
+
+Inheritance diagram for BTree\+Iterator\texorpdfstring{$<$}{<} Page, Dir \texorpdfstring{$>$}{>}\+:\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[height=2.000000cm]{classBTreeIterator}
+\end{center}
+\end{figure}
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classBTreeIterator_aaaad4728a7d300eeb1f6e26f6244cc02}\label{classBTreeIterator_aaaad4728a7d300eeb1f6e26f6244cc02} 
+using {\bfseries Node} = typename Page\+::\+Node
+\begin{DoxyCompactList}\small\item\em Tipo de nodo recorrido. \end{DoxyCompactList}\item 
+\Hypertarget{classBTreeIterator_a909828783d05d66c3d4d569ef9aed16e}\label{classBTreeIterator_a909828783d05d66c3d4d569ef9aed16e} 
+using {\bfseries My\+Self} = \mbox{\hyperlink{classBTreeIterator}{BTree\+Iterator}}$<$ Page, Dir $>$
+\begin{DoxyCompactList}\small\item\em Tipo de esta clase. \end{DoxyCompactList}\item 
+\Hypertarget{classBTreeIterator_a7315be79ef49ed1110e729ca945ea8f7}\label{classBTreeIterator_a7315be79ef49ed1110e729ca945ea8f7} 
+using {\bfseries Parent} = General\+Iterator$<$ \mbox{\hyperlink{classBTreeIterator_a909828783d05d66c3d4d569ef9aed16e}{My\+Self}}, \mbox{\hyperlink{classBTreeIterator_aaaad4728a7d300eeb1f6e26f6244cc02}{Node}} $>$
+\begin{DoxyCompactList}\small\item\em Clase base. \end{DoxyCompactList}\item 
+\Hypertarget{classBTreeIterator_a74b893db6a6600f30ab89cebd18b4ca4}\label{classBTreeIterator_a74b893db6a6600f30ab89cebd18b4ca4} 
+using {\bfseries Page\+Ptr} = Page \texorpdfstring{$\ast$}{*}
+\begin{DoxyCompactList}\small\item\em Puntero a una página. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{classBTreeIterator_a4c65618b1853c4b31e586188cf7a07bd}\label{classBTreeIterator_a4c65618b1853c4b31e586188cf7a07bd} 
+{\bfseries BTree\+Iterator} ()
+\begin{DoxyCompactList}\small\item\em Construye un iterador al final del recorrido. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBTreeIterator_a5311bc7b0d347a695cc9be65664e0f02}{BTree\+Iterator}} (\mbox{\hyperlink{classBTreeIterator_a74b893db6a6600f30ab89cebd18b4ca4}{Page\+Ptr}} root)
+\begin{DoxyCompactList}\small\item\em Construye un iterador sobre la primera clave del árbol. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBTreeIterator_aaaad4728a7d300eeb1f6e26f6244cc02}{Node}} \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{classBTreeIterator_a340d9a0281ae51e1777a61a08a4840ff}{operator-\/$>$}} () const
+\begin{DoxyCompactList}\small\item\em Devuelve el nodo actual. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBTreeIterator_a909828783d05d66c3d4d569ef9aed16e}{My\+Self}} \& \mbox{\hyperlink{classBTreeIterator_af0d71370e7653e77b9f2f43036a13774}{operator++}} ()
+\begin{DoxyCompactList}\small\item\em Avanza al siguiente nodo según la dirección del iterador. \end{DoxyCompactList}\item 
+\mbox{\hyperlink{classBTreeIterator_a909828783d05d66c3d4d569ef9aed16e}{My\+Self}} \mbox{\hyperlink{classBTreeIterator_aaebde50c5a6254bbe171c20590c4704f}{operator++}} (int)
+\begin{DoxyCompactList}\small\item\em Avanza conservando una copia del iterador anterior. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+\subsubsection*{template$<$typename Page, TX Dir$>$\newline
+class BTree\+Iterator$<$ Page, Dir $>$}
+Iterador in-\/order sobre las claves de un B Tree. 
+
+No construye ninguna estructura auxiliar\+: usa los punteros al padre y la posición dentro de cada página. Para una clave en una página interna, el sucesor es la clave mínima del hijo derecho y el predecesor la clave máxima del hijo izquierdo. A diferencia de un iterador de B+ Tree, también visita las claves almacenadas en páginas internas.
+
+
+\begin{DoxyTemplParams}{Template Parameters}
+{\em Page} & Tipo de página del árbol. \\
+\hline
+{\em Dir} & {\ttfamily 0} para recorrido ascendente; {\ttfamily 1} para descendente. \\
+\hline
+\end{DoxyTemplParams}
+\begin{DoxyWarning}{Warning}
+El iterador queda invalidado por inserciones o eliminaciones. 
+\end{DoxyWarning}
+\begin{DoxySeeAlso}{See also}
+General\+Iterator 
+\end{DoxySeeAlso}
+
+
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{classBTreeIterator_a5311bc7b0d347a695cc9be65664e0f02}\label{classBTreeIterator_a5311bc7b0d347a695cc9be65664e0f02} 
+\index{BTreeIterator$<$ Page, Dir $>$@{BTreeIterator$<$ Page, Dir $>$}!BTreeIterator@{BTreeIterator}}
+\index{BTreeIterator@{BTreeIterator}!BTreeIterator$<$ Page, Dir $>$@{BTreeIterator$<$ Page, Dir $>$}}
+\doxysubsubsection{\texorpdfstring{BTreeIterator()}{BTreeIterator()}}
+{\footnotesize\ttfamily template$<$typename Page , TX Dir$>$ \\
+\mbox{\hyperlink{classBTreeIterator}{BTree\+Iterator}}$<$ Page, Dir $>$\mbox{\hyperlink{classBTreeIterator}{\+::\+BTree\+Iterator}} (\begin{DoxyParamCaption}\item[{\mbox{\hyperlink{classBTreeIterator_a74b893db6a6600f30ab89cebd18b4ca4}{Page\+Ptr}}}]{root }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}, {\ttfamily [explicit]}}
+
+
+
+Construye un iterador sobre la primera clave del árbol. 
+
+
+\begin{DoxyParams}{Parameters}
+{\em root} & Página raíz del árbol; puede ser {\ttfamily nullptr} si está vacío. \\
+\hline
+\end{DoxyParams}
+
+
+\doxysubsection{Member Function Documentation}
+\Hypertarget{classBTreeIterator_af0d71370e7653e77b9f2f43036a13774}\label{classBTreeIterator_af0d71370e7653e77b9f2f43036a13774} 
+\index{BTreeIterator$<$ Page, Dir $>$@{BTreeIterator$<$ Page, Dir $>$}!operator++@{operator++}}
+\index{operator++@{operator++}!BTreeIterator$<$ Page, Dir $>$@{BTreeIterator$<$ Page, Dir $>$}}
+\doxysubsubsection{\texorpdfstring{operator++()}{operator++()}\hspace{0.1cm}{\footnotesize\ttfamily [1/2]}}
+{\footnotesize\ttfamily template$<$typename Page , TX Dir$>$ \\
+\mbox{\hyperlink{classBTreeIterator_a909828783d05d66c3d4d569ef9aed16e}{My\+Self}} \& \mbox{\hyperlink{classBTreeIterator}{BTree\+Iterator}}$<$ Page, Dir $>$\+::operator++ (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Avanza al siguiente nodo según la dirección del iterador. 
+
+\begin{DoxyReturn}{Returns}
+Referencia a este iterador. 
+\end{DoxyReturn}
+\Hypertarget{classBTreeIterator_aaebde50c5a6254bbe171c20590c4704f}\label{classBTreeIterator_aaebde50c5a6254bbe171c20590c4704f} 
+\index{BTreeIterator$<$ Page, Dir $>$@{BTreeIterator$<$ Page, Dir $>$}!operator++@{operator++}}
+\index{operator++@{operator++}!BTreeIterator$<$ Page, Dir $>$@{BTreeIterator$<$ Page, Dir $>$}}
+\doxysubsubsection{\texorpdfstring{operator++()}{operator++()}\hspace{0.1cm}{\footnotesize\ttfamily [2/2]}}
+{\footnotesize\ttfamily template$<$typename Page , TX Dir$>$ \\
+\mbox{\hyperlink{classBTreeIterator_a909828783d05d66c3d4d569ef9aed16e}{My\+Self}} \mbox{\hyperlink{classBTreeIterator}{BTree\+Iterator}}$<$ Page, Dir $>$\+::operator++ (\begin{DoxyParamCaption}\item[{int}]{ }\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Avanza conservando una copia del iterador anterior. 
+
+\begin{DoxyReturn}{Returns}
+Copia del iterador antes del avance. 
+\end{DoxyReturn}
+\Hypertarget{classBTreeIterator_a340d9a0281ae51e1777a61a08a4840ff}\label{classBTreeIterator_a340d9a0281ae51e1777a61a08a4840ff} 
+\index{BTreeIterator$<$ Page, Dir $>$@{BTreeIterator$<$ Page, Dir $>$}!operator-\/$>$@{operator-\/$>$}}
+\index{operator-\/$>$@{operator-\/$>$}!BTreeIterator$<$ Page, Dir $>$@{BTreeIterator$<$ Page, Dir $>$}}
+\doxysubsubsection{\texorpdfstring{operator-\/$>$()}{operator->()}}
+{\footnotesize\ttfamily template$<$typename Page , TX Dir$>$ \\
+\mbox{\hyperlink{classBTreeIterator_aaaad4728a7d300eeb1f6e26f6244cc02}{Node}} \texorpdfstring{$\ast$}{*} \mbox{\hyperlink{classBTreeIterator}{BTree\+Iterator}}$<$ Page, Dir $>$\+::operator-\/$>$ (\begin{DoxyParamCaption}{ }\end{DoxyParamCaption}) const\hspace{0.3cm}{\ttfamily [inline]}}
+
+
+
+Devuelve el nodo actual. 
+
+\begin{DoxyReturn}{Returns}
+Puntero al nodo actual, o {\ttfamily nullptr} al final del recorrido. 
+\end{DoxyReturn}
+
+
+The documentation for this class was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+containers/\mbox{\hyperlink{cb__tree__page_8h}{cb\+\_\+tree\+\_\+page.\+h}}\end{DoxyCompactItemize}

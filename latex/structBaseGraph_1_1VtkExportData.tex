@@ -1,0 +1,42 @@
+\doxysection{Base\+Graph\texorpdfstring{$<$}{<} Traits, Mixins \texorpdfstring{$>$}{>}\+::Vtk\+Export\+Data Struct Reference}
+\hypertarget{structBaseGraph_1_1VtkExportData}{}\label{structBaseGraph_1_1VtkExportData}\index{BaseGraph$<$ Traits, Mixins $>$::VtkExportData@{BaseGraph$<$ Traits, Mixins $>$::VtkExportData}}
+
+
+Datos comunes a las exportaciones VTK legacy y VTP.  
+
+
+
+
+{\ttfamily \#include $<$graph.\+h$>$}
+
+\doxysubsubsection*{Public Attributes}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{structBaseGraph_1_1VtkExportData_acc53832c877527a4980b95ff9b94f5c6}\label{structBaseGraph_1_1VtkExportData_acc53832c877527a4980b95ff9b94f5c6} 
+TS {\bfseries vertex\+Count} = 0
+\begin{DoxyCompactList}\small\item\em Número de vértices originales. \end{DoxyCompactList}\item 
+\Hypertarget{structBaseGraph_1_1VtkExportData_ac52b94797aa689c2a9bdc2393c61b363}\label{structBaseGraph_1_1VtkExportData_ac52b94797aa689c2a9bdc2393c61b363} 
+std\+::vector$<$ \mbox{\hyperlink{structBaseGraph_1_1VtkPointInfo}{Vtk\+Point\+Info}} $>$ {\bfseries points}
+\begin{DoxyCompactList}\small\item\em Puntos originales y auxiliares. \end{DoxyCompactList}\item 
+\Hypertarget{structBaseGraph_1_1VtkExportData_a03f05619fbb8e38e918b55bb62d7ea41}\label{structBaseGraph_1_1VtkExportData_a03f05619fbb8e38e918b55bb62d7ea41} 
+std\+::vector$<$ std\+::pair$<$ TS, TS $>$ $>$ {\bfseries lines}
+\begin{DoxyCompactList}\small\item\em Aristas como pares de índices. \end{DoxyCompactList}\item 
+\Hypertarget{structBaseGraph_1_1VtkExportData_ad8e476ffdc544fa70dee4b5de4e2d21f}\label{structBaseGraph_1_1VtkExportData_ad8e476ffdc544fa70dee4b5de4e2d21f} 
+std\+::vector$<$ \mbox{\hyperlink{structBaseGraph_1_1VtkMarkerInfo}{Vtk\+Marker\+Info}} $>$ {\bfseries markers}
+\begin{DoxyCompactList}\small\item\em Rombos de los nodos. \end{DoxyCompactList}\item 
+\Hypertarget{structBaseGraph_1_1VtkExportData_a0a77e29b9c19d1cc528651df402b068d}\label{structBaseGraph_1_1VtkExportData_a0a77e29b9c19d1cc528651df402b068d} 
+std\+::vector$<$ \mbox{\hyperlink{structBaseGraph_1_1VtkCellInfo}{Vtk\+Cell\+Info}} $>$ {\bfseries cells}
+\begin{DoxyCompactList}\small\item\em Celdas en orden vértices, aristas y rombos. \end{DoxyCompactList}\item 
+\Hypertarget{structBaseGraph_1_1VtkExportData_a1ac77c6549c2979843a584ae73000038}\label{structBaseGraph_1_1VtkExportData_a1ac77c6549c2979843a584ae73000038} 
+std\+::vector$<$ TL $>$ {\bfseries refs}
+\begin{DoxyCompactList}\small\item\em Referencias por punto si {\ttfamily Ref} es aritmética. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+\subsubsection*{template$<$typename Traits, template$<$ typename $>$ typename... Mixins$>$\newline
+struct Base\+Graph$<$ Traits, Mixins $>$\+::\+Vtk\+Export\+Data}
+Datos comunes a las exportaciones VTK legacy y VTP. 
+
+The documentation for this struct was generated from the following file\+:\begin{DoxyCompactItemize}
+\item 
+containers/\mbox{\hyperlink{graph_8h}{graph.\+h}}\end{DoxyCompactItemize}

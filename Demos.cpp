@@ -5,12 +5,11 @@
  * Cada función `Demo...` construye uno o más contenedores, ejercita sus
  * operaciones principales y muestra los resultados por la salida estándar.
  * Varias demostraciones también verifican persistencia en archivos de texto,
- * copia/movimiento, concurrencia y exportación a VTK.
+ * copia/movimiento, concurrencia y exportación a VTK/VTP.
  */
 
 #include <iostream>
 #include <fstream> // Flujos de archivo para las pruebas de persistencia.
-#include <cmath>
 #include <string>
 #include <thread>
 #include <vector>
@@ -828,7 +827,7 @@ void DemoHashTable() {
  * @brief Demuestra el grafo con el mapa de Rumania de Russell & Norvig.
  *
  * Construye el mapa de carreteras, calcula caminos con A* y Dijkstra,
- * serializa el grafo, genera una visualización VTK y comprueba la inserción
+ * serializa el grafo, genera visualizaciones VTK/VTP y comprueba la inserción
  * concurrente de vértices y aristas.
  *
  * @see BaseGraph
@@ -843,37 +842,38 @@ void DemoGraph() {
     ofstream("graph.txt", ios::trunc).close();
 
     // Mapa de carreteras de Rumania del libro "Artificial Intelligence: A
-    // Modern Approach" (Russell & Norvig). La referencia de cada ciudad es su
-    // distancia en linea recta a Bucarest (tabla 3.1), usada como heuristica.
-    // x/y son posiciones aproximadas del mapa para la salida VTK.
+    // Modern Approach" (Russell & Norvig). Las coordenadas estan en km sobre
+    // un plano local con origen en Bucarest, x hacia el este e y hacia el
+    // norte. Para cada ciudad se uso el rumbo geografico real respecto a
+    // Bucarest y un radio igual a su distancia en linea recta en el libro.
+    // Asi, la distancia euclidiana a Bucarest coincide con la tabla y la
+    // heuristica de A* se obtiene directamente de las coordenadas, no de un
+    // valor almacenado en la referencia.
     GraphType romania;
-    auto addCity = [&](const string& city, TXX straightLineToBucharest,
-                       TD longitude, TD latitude) {
-        romania.addVertex(city, straightLineToBucharest,
-                          std::round((longitude - 20.0) * 78.0),
-                          std::round((latitude - 43.0) * 111.0), 0.0);
+    auto addCity = [&](const string& city, TD x, TD y) {
+        romania.addVertex(city, 0, x, y, 0.0);
     };
 
-    addCity("Arad",            366, 21.32, 46.17);
-    addCity("Bucharest",         0, 26.10, 44.43);
-    addCity("Craiova",         160, 23.82, 44.33);
-    addCity("Drobeta",         242, 22.66, 44.63);
-    addCity("Eforie",          161, 28.63, 44.07);
-    addCity("Fagaras",         176, 24.97, 45.85);
-    addCity("Giurgiu",          77, 25.97, 43.90);
-    addCity("Hirsova",         151, 27.95, 44.68);
-    addCity("Iasi",            226, 27.59, 47.16);
-    addCity("Lugoj",           244, 21.90, 45.69);
-    addCity("Mehadia",         241, 22.37, 44.90);
-    addCity("Neamt",           234, 26.37, 46.98);
-    addCity("Oradea",          380, 21.92, 47.07);
-    addCity("Pitesti",         100, 24.87, 44.86);
-    addCity("Rimnicu_Vilcea",  193, 24.38, 45.10);
-    addCity("Sibiu",           253, 24.15, 45.80);
-    addCity("Timisoara",       329, 21.23, 45.75);
-    addCity("Urziceni",         80, 26.65, 44.72);
-    addCity("Vaslui",          199, 27.73, 46.64);
-    addCity("Zerind",          374, 21.52, 46.62);
+    addCity("Arad",            -319.964, 177.704);
+    addCity("Bucharest",          0.000,   0.000);
+    addCity("Craiova",         -159.821,  -7.575);
+    addCity("Drobeta",         -240.732,  24.739);
+    addCity("Eforie",           158.380, -28.928);
+    addCity("Fagaras",          -85.077, 154.071);
+    addCity("Giurgiu",          -13.403, -75.824);
+    addCity("Hirsova",          148.028,  29.811);
+    addCity("Iasi",              78.416, 211.960);
+    addCity("Lugoj",           -222.051, 101.141);
+    addCity("Mehadia",         -236.283,  47.447);
+    addCity("Neamt",             16.863, 233.392);
+    addCity("Oradea",          -275.042, 262.206);
+    addCity("Pitesti",          -89.416,  44.775);
+    addCity("Rimnicu_Vilcea",  -168.219,  94.611);
+    addCity("Sibiu",           -177.140, 180.639);
+    addCity("Timisoara",       -303.479, 127.048);
+    addCity("Urziceni",          64.141,  47.812);
+    addCity("Vaslui",            89.551, 177.712);
+    addCity("Zerind",          -302.830, 219.477);
 
     // Carreteras y distancias en km (grafo no dirigido).
     romania.addEdge("Arad", "Zerind", 75);
@@ -904,13 +904,18 @@ void DemoGraph() {
     cout << "Ciudades: " << romania.size()
          << ", carreteras: " << romania.edges().size() << endl;
 
-    // La heuristica del libro es la distancia en linea recta a Bucarest.
-    auto straightLineToBucharest = [](const auto& node, const auto&) {
-        return static_cast<TD>(node.getRef());
-    };
+    // La heuristica se calcula con la distancia euclidiana entre coordenadas.
+    // Para Arad -> Bucharest coincide con la distancia en linea recta del
+    // ejemplo del libro (366 km).
+    cout << "Heuristica Arad -> Bucharest desde coordenadas: "
+         << GraphType::euclideanHeuristic(
+                *romania.findNodePtr("Arad"),
+                *romania.findNodePtr("Bucharest"))
+         << " km" << endl;
 
-    auto path = romania.astar("Arad", "Bucharest", straightLineToBucharest);
-    cout << "A* (SLD del libro) Arad -> Bucharest: " << path << endl;
+    auto path = romania.astar("Arad", "Bucharest");
+    cout << "A* (distancia euclidiana desde coordenadas) Arad -> Bucharest: "
+         << path << endl;
 
     auto dijkstraPath = romania.dijkstra("Arad", "Bucharest");
     cout << "Dijkstra Arad -> Bucharest: " << dijkstraPath << endl;
@@ -927,11 +932,15 @@ void DemoGraph() {
     cout << "Grafo leido desde graph.txt: " << loaded.size()
          << " ciudades, " << loaded.edges().size() << " carreteras" << endl;
     cout << "A* sobre el grafo leido: "
-         << loaded.astar("Arad", "Bucharest", straightLineToBucharest) << endl;
+         << loaded.astar("Arad", "Bucharest") << endl;
 
-    // Visualizacion: archivo VTK legacy que puede abrirse con ParaView.
+    // Visualizacion: VTK legacy y VTP XML con las ciudades y las distancias
+    // dibujadas junto a los nodos y sobre las aristas. Ambos archivos pueden
+    // abrirse con ParaView y tambien incluyen las etiquetas y los metadatos.
     romania.writeVTK("graph.vtk", path);
-    cout << "Visualizacion VTK escrita en graph.vtk" << endl;
+    romania.writeVTP("graph.vtp", path);
+    cout << "Visualizaciones VTK/VTP escritas en graph.vtk y graph.vtp "
+            "(ciudades, distancias, etiquetas, grados y pesos)" << endl;
 
     // Insercion concurrente de vertices y aristas. Los metodos publicos
     // toman el mutex recursivo de ContainerCore, por lo que no se pierden

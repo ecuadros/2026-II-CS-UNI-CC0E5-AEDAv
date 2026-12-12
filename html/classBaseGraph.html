@@ -71,6 +71,7 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
+<a href="#nested-classes">Classes</a> &#124;
 <a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-methods">Static Public Member Functions</a> &#124;
@@ -214,6 +215,9 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>clear</b> () override
 <tr class="memitem:a09fec63079e784670107db7a683e9ee6" id="r_a09fec63079e784670107db7a683e9ee6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classBaseGraph.html#a09fec63079e784670107db7a683e9ee6">writeVTK</a> (const std::string &amp;filename, const <a class="el" href="classBaseGraph.html#a654219cb7d17d9a246aa6d771f36348a">Path</a> &amp;path=<a class="el" href="classBaseGraph.html#a654219cb7d17d9a246aa6d771f36348a">Path</a>{}) const</td></tr>
 <tr class="memdesc:a09fec63079e784670107db7a683e9ee6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Escribe el grafo en un archivo VTK legacy (POLYDATA).  <br /></td></tr>
 <tr class="separator:a09fec63079e784670107db7a683e9ee6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a19ad383113e73367cd2b8c17ce7fea4e" id="r_a19ad383113e73367cd2b8c17ce7fea4e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classBaseGraph.html#a19ad383113e73367cd2b8c17ce7fea4e">writeVTP</a> (const std::string &amp;filename, const <a class="el" href="classBaseGraph.html#a654219cb7d17d9a246aa6d771f36348a">Path</a> &amp;path=<a class="el" href="classBaseGraph.html#a654219cb7d17d9a246aa6d771f36348a">Path</a>{}) const</td></tr>
+<tr class="memdesc:a19ad383113e73367cd2b8c17ce7fea4e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Escribe el grafo en un archivo VTP (XML PolyData).  <br /></td></tr>
+<tr class="separator:a19ad383113e73367cd2b8c17ce7fea4e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
@@ -284,7 +288,7 @@ Friends</h2></td></tr>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;typename Traits, template&lt; typename &gt; typename... Mixins&gt;<br />
 class BaseGraph&lt; Traits, Mixins &gt;</div><p>Grafo con lista de adyacencia. </p>
-<p>Mantiene un índice valor -&gt; vértice, un vector con el orden de inserción y aristas ponderadas dirigidas o no dirigidas. Los vértices pueden tener una posición tridimensional para usar heurísticas geométricas y para exportar el grafo a VTK.</p>
+<p>Mantiene un índice valor -&gt; vértice, un vector con el orden de inserción y aristas ponderadas dirigidas o no dirigidas. Los vértices pueden tener una posición tridimensional para usar heurísticas geométricas y para exportar el grafo a VTK legacy o VTP XML.</p>
 <p>Los métodos públicos de modificación y consulta toman el mutex recursivo heredado de ContainerCore, de modo que una misma instancia puede compartirse entre varios hilos. Los iteradores de <a class="el" href="classBaseGraph.html#a6bdb417b1464626a2c6d6fef4661f841" title="Devuelve un iterador al primer vértice en orden de inserción.">begin()</a>/end() recorren el orden de inserción y no toman el mutex durante el recorrido.</p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
@@ -1817,10 +1821,69 @@ template&lt;typename Traits , template&lt; typename &gt; typename... Mixins&gt; 
 </div><div class="memdoc">
 
 <p>Escribe el grafo en un archivo VTK legacy (POLYDATA). </p>
-<p>El archivo puede abrirse con ParaView. Las aristas y los vértices usan un escalar <code>on_path</code> para resaltar el camino indicado.</p>
+<p>El archivo puede abrirse con ParaView. Además de la geometría, se exportan arrays para colorear y etiquetar el grafo:</p>
+<ul>
+<li>En los puntos: <code>ref</code> (si es aritmética), <code>vertex_id</code>, <code>degree</code>, <code>in_degree</code>, <code>out_degree</code>, <code>on_path</code> y la etiqueta <code>node_label</code>. En grafos no dirigidos, <code>in_degree</code> y <code>out_degree</code> coinciden con el número de aristas incidentes.</li>
+<li>En las celdas: <code>cell_kind</code>, <code>weight</code>, <code>directed</code>, <code>edge_id</code>, <code>edge_from</code>, <code>edge_to</code>, <code>on_path</code> y la etiqueta <code>edge_label</code>. <code>cell_kind</code> vale 0 para los vértices, 1 para las aristas, 2 para los pequeños rombos que hacen visibles los nodos, 3 para los glifos de las ciudades y 4 para los glifos de las distancias.</li>
+</ul>
+<p>Los nodos se escriben como celdas <code>VERTICES</code> y además como pequeños rombos poligonales. Así se ven tanto en la representación Surface como en Points de ParaView. Las ciudades se dibujan junto a cada nodo y los pesos en el centro de cada arista mediante glifos 5x7, de modo que las etiquetas se ven sin activar ningún filtro. En el filtro Label también se pueden usar <code>node_label</code> o <code>edge_label</code>; los escalares permiten colorear nodos y aristas. El escalar <code>on_path</code> resalta el camino indicado.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">filename</td><td>Ruta del archivo VTK que se desea crear. </td></tr>
+    <tr><td class="paramname">path</td><td>Camino que se desea resaltar; por defecto, ninguno. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">std::runtime_error</td><td>Si no se puede abrir <code>filename</code>. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a19ad383113e73367cd2b8c17ce7fea4e" name="a19ad383113e73367cd2b8c17ce7fea4e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a19ad383113e73367cd2b8c17ce7fea4e">&#9670;&#160;</a></span>writeVTP()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Traits , template&lt; typename &gt; typename... Mixins&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classBaseGraph.html">BaseGraph</a>&lt; Traits, Mixins &gt;::writeVTP </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>filename</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classBaseGraph.html#a654219cb7d17d9a246aa6d771f36348a">Path</a> &amp;&#160;</td>
+          <td class="paramname"><em>path</em> = <code><a class="el" href="classBaseGraph.html#a654219cb7d17d9a246aa6d771f36348a">Path</a>{}</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Escribe el grafo en un archivo VTP (XML PolyData). </p>
+<p>El contenido es equivalente al de <a class="el" href="classBaseGraph.html#a09fec63079e784670107db7a683e9ee6" title="Escribe el grafo en un archivo VTK legacy (POLYDATA).">writeVTK()</a>: incluye los mismos puntos, aristas, rombos de nodo, glifos de ciudades y distancias, escalares y etiquetas. El formato XML evita las limitaciones del VTK legacy y es el recomendado por ParaView.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">filename</td><td>Ruta del archivo VTP que se desea crear. </td></tr>
     <tr><td class="paramname">path</td><td>Camino que se desea resaltar; por defecto, ninguno. </td></tr>
   </table>
   </dd>

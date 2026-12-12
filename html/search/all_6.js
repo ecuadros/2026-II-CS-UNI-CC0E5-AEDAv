@@ -1,8 +1,8 @@
 var searchData=
 [
-  ['getorder_0',['GetOrder',['../classBaseBPlusTree.html#a20c70e0155446236d793d95b220eea44',1,'BaseBPlusTree']]],
+  ['getorder_0',['getorder',['../classBaseBPlusTree.html#a20c70e0155446236d793d95b220eea44',1,'BaseBPlusTree::GetOrder()'],['../classBaseBTree.html#a901d604b747a7d4e82f321d0254668f7',1,'BaseBTree::GetOrder()']]],
   ['getrect_1',['getRect',['../classRTreeEntryNode.html#aaef54753fa0ee2aa43b17e3504566d32',1,'RTreeEntryNode']]],
-  ['getusecounter_2',['getUseCounter',['../classBPlusTreeNode.html#a67a7e621c05e30903a246b543fc1a6e2',1,'BPlusTreeNode']]],
+  ['getusecounter_2',['getusecounter',['../classBPlusTreeNode.html#a67a7e621c05e30903a246b543fc1a6e2',1,'BPlusTreeNode::getUseCounter()'],['../classBTreeNode.html#a9abd2976ef7e29461c0317aa26727003',1,'BTreeNode::getUseCounter()']]],
   ['graph_3',['Graph',['../graph_8h.html#ac2c81420b4fb92b69f04011ea61ca7a4',1,'graph.h']]],
   ['graph_2eh_4',['graph.h',['../graph_8h.html',1,'']]],
   ['graphasctraits_5',['GraphAscTraits',['../structGraphAscTraits.html',1,'']]],

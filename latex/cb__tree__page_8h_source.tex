@@ -1,0 +1,615 @@
+\doxysection{cb\+\_\+tree\+\_\+page.\+h}
+\hypertarget{cb__tree__page_8h_source}{}\label{cb__tree__page_8h_source}\index{containers/cb\_tree\_page.h@{containers/cb\_tree\_page.h}}
+\mbox{\hyperlink{cb__tree__page_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00014\ \textcolor{preprocessor}{\#ifndef\ \_\_CB\_TREE\_PAGE\_H\_\_}}
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#define\ \_\_CB\_TREE\_PAGE\_H\_\_}}
+\DoxyCodeLine{00016\ }
+\DoxyCodeLine{00017\ \textcolor{preprocessor}{\#include\ <algorithm>}}
+\DoxyCodeLine{00018\ \textcolor{preprocessor}{\#include\ <cstddef>}}
+\DoxyCodeLine{00019\ \textcolor{preprocessor}{\#include\ <functional>}}
+\DoxyCodeLine{00020\ \textcolor{preprocessor}{\#include\ <iostream>}}
+\DoxyCodeLine{00021\ \textcolor{preprocessor}{\#include\ <utility>}}
+\DoxyCodeLine{00022\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00023\ }
+\DoxyCodeLine{00024\ \textcolor{preprocessor}{\#include\ "{}../types.h"{}}}
+\DoxyCodeLine{00025\ \textcolor{preprocessor}{\#include\ "{}GeneralContainer.h"{}}}
+\DoxyCodeLine{00026\ \textcolor{preprocessor}{\#include\ "{}GeneralNode.h"{}}}
+\DoxyCodeLine{00027\ \textcolor{preprocessor}{\#include\ "{}GeneralIterator.h"{}}}
+\DoxyCodeLine{00028\ }
+\DoxyCodeLine{00036\ \textcolor{keyword}{enum}\ \mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0}{bt\_ErrorCode}}\ \{}
+\DoxyCodeLine{00037\ \ \ \ \ \mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0a2fa27ed79339aca422a0807812056da5}{bt\_ok}},\ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00038\ \ \ \ \ \mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0ad6c842fa6ca9ae78897cb82fc05a4900}{bt\_overflow}},\ \ }
+\DoxyCodeLine{00039\ \ \ \ \ \mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0a544bda0bbca84bb5184ac369c86d6945}{bt\_underflow}},\ }
+\DoxyCodeLine{00040\ \ \ \ \ \mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0adb0c53517d2f9dea6b19df8c9ce57ac5}{bt\_duplicate}},\ }
+\DoxyCodeLine{00041\ \ \ \ \ \mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0acc03c7c51b11881e275a0a92f641756c}{bt\_nofound}},\ \ \ }
+\DoxyCodeLine{00042\ \ \ \ \ \mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0a789d7a89b04a5147e48a8cd4293c269f}{bt\_rootmerged}}\ }
+\DoxyCodeLine{00043\ \};}
+\DoxyCodeLine{00044\ }
+\DoxyCodeLine{00054\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ \_Ref>}
+\DoxyCodeLine{00055\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classBTreeNode}{BTreeNode}}\ :\ \textcolor{keyword}{public}\ GeneralNode<T,\ \_Ref>\ \{}
+\DoxyCodeLine{00056\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00057\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBTreeNode_afd77523bb438be38920409743b752738}{MySelf}}\ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{classBTreeNode}{BTreeNode<T,\ \_Ref>}};\ }
+\DoxyCodeLine{00058\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBTreeNode_a1b959895199af46bb4e2ecb261e49edd}{Parent}}\ \ \ \ \ \ \ \ =\ GeneralNode<T,\ \_Ref>;\ }
+\DoxyCodeLine{00059\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBTreeNode_ad5fe086f238a1cb9aa857cc398e8f778}{Node}}\ \ \ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{classBTreeNode_afd77523bb438be38920409743b752738}{MySelf}};\ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00060\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBTreeNode_a0603c8c25153c5e5b158d2ff9df4e207}{NodePtr}}\ \ \ \ \ \ \ =\ \mbox{\hyperlink{classBTreeNode_ad5fe086f238a1cb9aa857cc398e8f778}{Node}}*;\ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00061\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBTreeNode_ad84c6b77b65ce76ead9dded7cceeb366}{value\_type}}\ \ \ \ =\ T;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00062\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBTreeNode_a94774f62d0bf98be99073804c47f5814}{Ref}}\ \ \ \ \ \ \ \ \ \ \ =\ \_Ref;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00063\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBTreeNode_ade389b2c18f39d3e2b36d9f8b1692165}{key\_type}}\ \ \ \ \ \ =\ T;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00064\ }
+\DoxyCodeLine{00068\ \ \ \ \ \mbox{\hyperlink{classBTreeNode_ac7e4301f97695aaa0fb243c8b28ca67e}{BTreeNode}}()\ :\ \mbox{\hyperlink{classBTreeNode_a1b959895199af46bb4e2ecb261e49edd}{Parent}}(\mbox{\hyperlink{classBTreeNode_ad84c6b77b65ce76ead9dded7cceeb366}{value\_type}}\{\},\ \mbox{\hyperlink{classBTreeNode_a94774f62d0bf98be99073804c47f5814}{Ref}}\{\})\ \{\}}
+\DoxyCodeLine{00069\ }
+\DoxyCodeLine{00074\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classBTreeNode_a86dd8c12b5f070590c05918845503b47}{BTreeNode}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classBTreeNode_ad84c6b77b65ce76ead9dded7cceeb366}{value\_type}}\&\ key)\ :\ \mbox{\hyperlink{classBTreeNode_a1b959895199af46bb4e2ecb261e49edd}{Parent}}(key,\ \mbox{\hyperlink{classBTreeNode_a94774f62d0bf98be99073804c47f5814}{Ref}}\{\})\ \{\}}
+\DoxyCodeLine{00075\ }
+\DoxyCodeLine{00081\ \ \ \ \ \mbox{\hyperlink{classBTreeNode_a0af0fceb73da5ed6b5db9324e8cf59d7}{BTreeNode}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classBTreeNode_ad84c6b77b65ce76ead9dded7cceeb366}{value\_type}}\&\ key,\ \mbox{\hyperlink{classBTreeNode_a94774f62d0bf98be99073804c47f5814}{Ref}}\ ref)\ :\ \mbox{\hyperlink{classBTreeNode_a1b959895199af46bb4e2ecb261e49edd}{Parent}}(key,\ ref)\ \{\}}
+\DoxyCodeLine{00082\ }
+\DoxyCodeLine{00084\ \ \ \ \ TL\ \ \mbox{\hyperlink{classBTreeNode_a750140eafeca745b57d89c18565f0825}{useCounter}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ m\_useCounter;\ \}}
+\DoxyCodeLine{00085\ }
+\DoxyCodeLine{00087\ \ \ \ \ TL\&\ \mbox{\hyperlink{classBTreeNode_a089b43b47cd804b67ae77437d3790821}{useCounter}}()\ \ \ \ \ \ \ \{\ \textcolor{keywordflow}{return}\ m\_useCounter;\ \}}
+\DoxyCodeLine{00088\ }
+\DoxyCodeLine{00090\ \ \ \ \ TL\ \ \mbox{\hyperlink{classBTreeNode_a9abd2976ef7e29461c0317aa26727003}{getUseCounter}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ m\_useCounter;\ \}}
+\DoxyCodeLine{00091\ }
+\DoxyCodeLine{00096\ \ \ \ \ \textcolor{keyword}{operator}\ \mbox{\hyperlink{classBTreeNode_ad84c6b77b65ce76ead9dded7cceeb366}{value\_type}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ this-\/>getValue();\ \}}
+\DoxyCodeLine{00097\ }
+\DoxyCodeLine{00098\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00099\ \ \ \ \ TL\ m\_useCounter\ =\ 0;\ }
+\DoxyCodeLine{00100\ \};}
+\DoxyCodeLine{00101\ }
+\DoxyCodeLine{00102\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ Page,\ TX\ Dir>}
+\DoxyCodeLine{00103\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classBTreeIterator}{BTreeIterator}};}
+\DoxyCodeLine{00104\ }
+\DoxyCodeLine{00105\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ \_Ref,\ \textcolor{keyword}{typename}\ \_Compare\ =\ std::less<T>>}
+\DoxyCodeLine{00106\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classCBTreePage}{CBTreePage}};}
+\DoxyCodeLine{00107\ }
+\DoxyCodeLine{00108\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ Traits,\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}>\ \textcolor{keyword}{typename}...\ Mixins>}
+\DoxyCodeLine{00109\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classBaseBTree}{BaseBTree}};}
+\DoxyCodeLine{00110\ }
+\DoxyCodeLine{00121\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ \_Ref,\ \textcolor{keyword}{typename}\ \_Compare\ =\ std::less<T>>}
+\DoxyCodeLine{00122\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structBTreeBaseTraits}{BTreeBaseTraits}}\ \{}
+\DoxyCodeLine{00123\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{structBTreeBaseTraits_adb5f61705f09585e4d580f080a16937e}{Node}}\ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{classBTreeNode}{BTreeNode<T,\ \_Ref>}};\ }
+\DoxyCodeLine{00124\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{structBTreeBaseTraits_a4415e7a634d140eb210806bd60290d65}{Page}}\ \ \ \ \ \ \ \ \ \ \ \ \ \ =\ \mbox{\hyperlink{classCBTreePage}{CBTreePage<T,\ \_Ref,\ \_Compare>}};\ }
+\DoxyCodeLine{00125\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{structBTreeBaseTraits_a7128614b7c729a5c0a17bcda97268942}{ForwardIterator}}\ \ \ =\ \mbox{\hyperlink{classBTreeIterator}{BTreeIterator<Page,\ 0>}};\ }
+\DoxyCodeLine{00126\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{structBTreeBaseTraits_a91fc85d8ba5ec71869c307674ccd547a}{BackwardIterator}}\ \ =\ \mbox{\hyperlink{classBTreeIterator}{BTreeIterator<Page,\ 1>}};\ }
+\DoxyCodeLine{00127\ \};}
+\DoxyCodeLine{00128\ }
+\DoxyCodeLine{00135\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ \_Ref,\ \textcolor{keyword}{typename}\ \_Compare\ =\ std::less<T>>}
+\DoxyCodeLine{00136\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structBTreeTraits}{BTreeTraits}}\ :\ \textcolor{keyword}{public}\ DefaultTraits<T,\ \_Ref,\ \_Compare>,}
+\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{public}\ \mbox{\hyperlink{structBTreeBaseTraits}{BTreeBaseTraits}}<T,\ \_Ref,\ \_Compare>\ \{\};}
+\DoxyCodeLine{00138\ }
+\DoxyCodeLine{00145\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ \_Ref,\ \textcolor{keyword}{typename}\ \_Compare\ =\ std::less<T>>}
+\DoxyCodeLine{00146\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structBTreeAscTraits}{BTreeAscTraits}}\ :\ \textcolor{keyword}{public}\ AscendingTraits<T,\ \_Ref,\ \_Compare>,}
+\DoxyCodeLine{00147\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{public}\ \mbox{\hyperlink{structBTreeBaseTraits}{BTreeBaseTraits}}<T,\ \_Ref,\ \_Compare>\ \{\};}
+\DoxyCodeLine{00148\ }
+\DoxyCodeLine{00155\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ \_Ref,\ \textcolor{keyword}{typename}\ \_Compare\ =\ std::greater<T>>}
+\DoxyCodeLine{00156\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{structBTreeDescTraits}{BTreeDescTraits}}\ :\ \textcolor{keyword}{public}\ DescendingTraits<T,\ \_Ref,\ \_Compare>,}
+\DoxyCodeLine{00157\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{public}\ \mbox{\hyperlink{structBTreeBaseTraits}{BTreeBaseTraits}}<T,\ \_Ref,\ \_Compare>\ \{\};}
+\DoxyCodeLine{00158\ }
+\DoxyCodeLine{00178\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ T,\ \textcolor{keyword}{typename}\ \_Ref,\ \textcolor{keyword}{typename}\ \_Compare>}
+\DoxyCodeLine{00179\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classCBTreePage}{CBTreePage}}\ \{}
+\DoxyCodeLine{00180\ \ \ \ \ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ Traits2,\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}>\ \textcolor{keyword}{typename}...\ Mixins2>}
+\DoxyCodeLine{00181\ \ \ \ \ \textcolor{keyword}{friend}\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classBaseBTree}{BaseBTree}};}
+\DoxyCodeLine{00182\ }
+\DoxyCodeLine{00183\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00184\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classCBTreePage_ac5fce2d191b7e92a5ebd4fae531ffe48}{MySelf}}\ \ \ \ =\ \mbox{\hyperlink{classCBTreePage}{CBTreePage<T,\ \_Ref,\ \_Compare>}};\ }
+\DoxyCodeLine{00185\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classCBTreePage_ada6be088e8dd122441566dbfcd4c2945}{Page}}\ \ \ \ \ \ =\ \mbox{\hyperlink{classCBTreePage_ac5fce2d191b7e92a5ebd4fae531ffe48}{MySelf}};\ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00186\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{PagePtr}}\ \ \ =\ \mbox{\hyperlink{classCBTreePage_ada6be088e8dd122441566dbfcd4c2945}{Page}}*;\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00187\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}}\ \ \ \ \ \ =\ \mbox{\hyperlink{classBTreeNode}{BTreeNode<T,\ \_Ref>}};\ }
+\DoxyCodeLine{00188\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classCBTreePage_ac46c79e5fb6fb35391d38b1a279f6f81}{ObjectInfo}}\ =\ \mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}};\ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00189\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classCBTreePage_a82e424626839a7004b02296c8f9c1672}{value\_type}}\ =\ T;\ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00190\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classCBTreePage_afb5a21dd2de02ad67eb08168e96fc1c1}{Ref}}\ \ \ \ \ \ \ =\ \_Ref;\ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00191\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classCBTreePage_af02f1e8a4f50385c33fc46b6e4e03c56}{Compare}}\ \ \ =\ \_Compare;\ \ \ \ \ \ }
+\DoxyCodeLine{00192\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classCBTreePage_a3ce215d0928870443d1226691df434b9}{key\_type}}\ \ =\ T;\ \ \ \ \ \ \ \ \ \ \ \ \ }
+\DoxyCodeLine{00193\ }
+\DoxyCodeLine{00194\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00195\ \ \ \ \ \textcolor{keywordtype}{int}\ \ \ \ \ m\_MaxKeys;\ \ \ }
+\DoxyCodeLine{00196\ \ \ \ \ \textcolor{keywordtype}{int}\ \ \ \ \ m\_MinKeys;\ \ \ }
+\DoxyCodeLine{00197\ \ \ \ \ \textcolor{keywordtype}{bool}\ \ \ \ m\_Unique;\ \ \ \ }
+\DoxyCodeLine{00198\ \ \ \ \ \textcolor{keywordtype}{bool}\ \ \ \ m\_Leaf\ =\ \textcolor{keyword}{true};\ }
+\DoxyCodeLine{00199\ \ \ \ \ \textcolor{keywordtype}{int}\ \ \ \ \ m\_KeyCount\ =\ 0;\ }
+\DoxyCodeLine{00200\ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{PagePtr}}\ m\_pParent\ =\ \textcolor{keyword}{nullptr};\ }
+\DoxyCodeLine{00201\ \ \ \ \ std::vector<Node>\ \ \ \ m\_Keys;\ \ \ \ \ \ }
+\DoxyCodeLine{00202\ \ \ \ \ std::vector<PagePtr>\ m\_SubPages;\ \ }
+\DoxyCodeLine{00203\ }
+\DoxyCodeLine{00204\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{int}\ normalizeMaxKeys(\textcolor{keywordtype}{int}\ \mbox{\hyperlink{classCBTreePage_a433a60d10659cb57247f0059ff8fea4e}{maxKeys}})\ \{}
+\DoxyCodeLine{00205\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ std::max(2,\ \mbox{\hyperlink{classCBTreePage_a433a60d10659cb57247f0059ff8fea4e}{maxKeys}});}
+\DoxyCodeLine{00206\ \ \ \ \ \}}
+\DoxyCodeLine{00207\ }
+\DoxyCodeLine{00208\ \ \ \ \ \textcolor{keywordtype}{bool}\ equivalent(\textcolor{keyword}{const}\ \mbox{\hyperlink{classCBTreePage_a82e424626839a7004b02296c8f9c1672}{value\_type}}\&\ a,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classCBTreePage_a82e424626839a7004b02296c8f9c1672}{value\_type}}\&\ b)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00209\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classCBTreePage_af02f1e8a4f50385c33fc46b6e4e03c56}{Compare}}\ compare;}
+\DoxyCodeLine{00210\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ !compare(a,\ b)\ \&\&\ !compare(b,\ a);}
+\DoxyCodeLine{00211\ \ \ \ \ \}}
+\DoxyCodeLine{00212\ }
+\DoxyCodeLine{00213\ \ \ \ \ \textcolor{comment}{//\ Primera\ posicion\ i\ tal\ que\ !(key[i]\ <\ key),\ es\ decir,\ el\ lower\_bound}}
+\DoxyCodeLine{00214\ \ \ \ \ \textcolor{comment}{//\ bajo\ el\ comparador\ del\ contenedor\ (ascendente\ o\ descendente).}}
+\DoxyCodeLine{00215\ \ \ \ \ \textcolor{keywordtype}{int}\ lowerBound(\textcolor{keyword}{const}\ \mbox{\hyperlink{classCBTreePage_a82e424626839a7004b02296c8f9c1672}{value\_type}}\&\ key)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00216\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ first\ =\ 0;}
+\DoxyCodeLine{00217\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ last\ \ =\ m\_KeyCount;}
+\DoxyCodeLine{00218\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classCBTreePage_af02f1e8a4f50385c33fc46b6e4e03c56}{Compare}}\ compare;}
+\DoxyCodeLine{00219\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{while}\ (first\ <\ last)\ \{}
+\DoxyCodeLine{00220\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ mid\ =\ (first\ +\ last)\ /\ 2;}
+\DoxyCodeLine{00221\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (compare(m\_Keys[mid].getValue(),\ key))}
+\DoxyCodeLine{00222\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ first\ =\ mid\ +\ 1;}
+\DoxyCodeLine{00223\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00224\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ last\ =\ mid;}
+\DoxyCodeLine{00225\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00226\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ first;}
+\DoxyCodeLine{00227\ \ \ \ \ \}}
+\DoxyCodeLine{00228\ }
+\DoxyCodeLine{00229\ \ \ \ \ \textcolor{keywordtype}{void}\ insertKeyAt(\textcolor{keywordtype}{int}\ pos,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}}\&\ node)\ \{}
+\DoxyCodeLine{00230\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ m\_KeyCount;\ i\ >\ pos;\ -\/-\/i)}
+\DoxyCodeLine{00231\ \ \ \ \ \ \ \ \ \ \ \ \ m\_Keys[i]\ =\ m\_Keys[i\ -\/\ 1];}
+\DoxyCodeLine{00232\ \ \ \ \ \ \ \ \ m\_Keys[pos]\ =\ node;}
+\DoxyCodeLine{00233\ \ \ \ \ \ \ \ \ ++m\_KeyCount;}
+\DoxyCodeLine{00234\ \ \ \ \ \}}
+\DoxyCodeLine{00235\ }
+\DoxyCodeLine{00236\ \ \ \ \ \textcolor{keywordtype}{void}\ eraseKeyAt(\textcolor{keywordtype}{int}\ pos)\ \{}
+\DoxyCodeLine{00237\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ pos;\ i\ <\ m\_KeyCount\ -\/\ 1;\ ++i)}
+\DoxyCodeLine{00238\ \ \ \ \ \ \ \ \ \ \ \ \ m\_Keys[i]\ =\ m\_Keys[i\ +\ 1];}
+\DoxyCodeLine{00239\ \ \ \ \ \ \ \ \ -\/-\/m\_KeyCount;}
+\DoxyCodeLine{00240\ \ \ \ \ \}}
+\DoxyCodeLine{00241\ }
+\DoxyCodeLine{00242\ \ \ \ \ \textcolor{keywordtype}{void}\ insertChildAt(\textcolor{keywordtype}{int}\ pos,\ \mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{PagePtr}}\ child)\ \{}
+\DoxyCodeLine{00243\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ m\_KeyCount\ +\ 1;\ i\ >\ pos;\ -\/-\/i)}
+\DoxyCodeLine{00244\ \ \ \ \ \ \ \ \ \ \ \ \ m\_SubPages[i]\ =\ m\_SubPages[i\ -\/\ 1];}
+\DoxyCodeLine{00245\ \ \ \ \ \ \ \ \ m\_SubPages[pos]\ =\ child;}
+\DoxyCodeLine{00246\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (child)\ child-\/>m\_pParent\ =\ \textcolor{keyword}{this};}
+\DoxyCodeLine{00247\ \ \ \ \ \}}
+\DoxyCodeLine{00248\ }
+\DoxyCodeLine{00249\ \ \ \ \ \textcolor{comment}{//\ Se\ usa\ despues\ de\ borrar\ una\ clave\ del\ padre:\ el\ numero\ de\ hijos}}
+\DoxyCodeLine{00250\ \ \ \ \ \textcolor{comment}{//\ validos\ ya\ disminuyo\ en\ uno.}}
+\DoxyCodeLine{00251\ \ \ \ \ \textcolor{keywordtype}{void}\ eraseChildAt(\textcolor{keywordtype}{int}\ pos)\ \{}
+\DoxyCodeLine{00252\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ pos;\ i\ <=\ m\_KeyCount;\ ++i)}
+\DoxyCodeLine{00253\ \ \ \ \ \ \ \ \ \ \ \ \ m\_SubPages[i]\ =\ m\_SubPages[i\ +\ 1];}
+\DoxyCodeLine{00254\ \ \ \ \ \ \ \ \ m\_SubPages[m\_KeyCount\ +\ 1]\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00255\ \ \ \ \ \}}
+\DoxyCodeLine{00256\ }
+\DoxyCodeLine{00257\ \ \ \ \ \textcolor{keywordtype}{void}\ detachChildren(\mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{PagePtr}}\ page)\ \{}
+\DoxyCodeLine{00258\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <=\ page-\/>m\_KeyCount;\ ++i)}
+\DoxyCodeLine{00259\ \ \ \ \ \ \ \ \ \ \ \ \ page-\/>m\_SubPages[i]\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00260\ \ \ \ \ \ \ \ \ page-\/>m\_KeyCount\ =\ 0;}
+\DoxyCodeLine{00261\ \ \ \ \ \}}
+\DoxyCodeLine{00262\ }
+\DoxyCodeLine{00263\ \ \ \ \ \textcolor{comment}{//\ Repone\ una\ pagina\ hija\ que\ quedo\ con\ menos\ de\ m\_MinKeys\ claves.}}
+\DoxyCodeLine{00264\ \ \ \ \ \textcolor{comment}{//\ Primero\ intenta\ prestar\ de\ un\ hermano\ y,\ si\ no\ es\ posible,\ fusiona.}}
+\DoxyCodeLine{00265\ \ \ \ \ \textcolor{keywordtype}{void}\ fixChild(\textcolor{keywordtype}{int}\ pos)\ \{}
+\DoxyCodeLine{00266\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (pos\ <\ 0\ ||\ pos\ >\ m\_KeyCount)\ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00267\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{PagePtr}}\ child\ =\ m\_SubPages[pos];}
+\DoxyCodeLine{00268\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!child\ ||\ child-\/>m\_KeyCount\ >=\ m\_MinKeys)\ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00269\ }
+\DoxyCodeLine{00270\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{PagePtr}}\ left\ \ =\ (pos\ >\ 0)\ ?\ m\_SubPages[pos\ -\/\ 1]\ :\ nullptr;}
+\DoxyCodeLine{00271\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{PagePtr}}\ right\ =\ (pos\ <\ m\_KeyCount)\ ?\ m\_SubPages[pos\ +\ 1]\ :\ nullptr;}
+\DoxyCodeLine{00272\ }
+\DoxyCodeLine{00273\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Prestar\ desde\ el\ hermano\ izquierdo.}}
+\DoxyCodeLine{00274\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (left\ \&\&\ left-\/>m\_KeyCount\ >\ m\_MinKeys)\ \{}
+\DoxyCodeLine{00275\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}}\ up\ =\ left-\/>m\_Keys[left-\/>m\_KeyCount\ -\/\ 1];}
+\DoxyCodeLine{00276\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{PagePtr}}\ movedChild\ =\ left-\/>m\_SubPages[left-\/>m\_KeyCount];}
+\DoxyCodeLine{00277\ }
+\DoxyCodeLine{00278\ \ \ \ \ \ \ \ \ \ \ \ \ child-\/>insertKeyAt(0,\ m\_Keys[pos\ -\/\ 1]);}
+\DoxyCodeLine{00279\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!child-\/>m\_Leaf)}
+\DoxyCodeLine{00280\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ child-\/>insertChildAt(0,\ movedChild);}
+\DoxyCodeLine{00281\ }
+\DoxyCodeLine{00282\ \ \ \ \ \ \ \ \ \ \ \ \ m\_Keys[pos\ -\/\ 1]\ =\ up;}
+\DoxyCodeLine{00283\ \ \ \ \ \ \ \ \ \ \ \ \ left-\/>eraseKeyAt(left-\/>m\_KeyCount\ -\/\ 1);}
+\DoxyCodeLine{00284\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!left-\/>m\_Leaf)}
+\DoxyCodeLine{00285\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ left-\/>m\_SubPages[left-\/>m\_KeyCount\ +\ 1]\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00286\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00287\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00288\ }
+\DoxyCodeLine{00289\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Prestar\ desde\ el\ hermano\ derecho.}}
+\DoxyCodeLine{00290\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (right\ \&\&\ right-\/>m\_KeyCount\ >\ m\_MinKeys)\ \{}
+\DoxyCodeLine{00291\ \ \ \ \ \ \ \ \ \ \ \ \ child-\/>insertKeyAt(child-\/>m\_KeyCount,\ m\_Keys[pos]);}
+\DoxyCodeLine{00292\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!child-\/>m\_Leaf)\ \{}
+\DoxyCodeLine{00293\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{PagePtr}}\ movedChild\ =\ right-\/>m\_SubPages[0];}
+\DoxyCodeLine{00294\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ child-\/>m\_SubPages[child-\/>m\_KeyCount]\ =\ movedChild;}
+\DoxyCodeLine{00295\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (movedChild)\ movedChild-\/>m\_pParent\ =\ child;}
+\DoxyCodeLine{00296\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00297\ }
+\DoxyCodeLine{00298\ \ \ \ \ \ \ \ \ \ \ \ \ m\_Keys[pos]\ =\ right-\/>m\_Keys[0];}
+\DoxyCodeLine{00299\ \ \ \ \ \ \ \ \ \ \ \ \ right-\/>eraseKeyAt(0);}
+\DoxyCodeLine{00300\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!right-\/>m\_Leaf)}
+\DoxyCodeLine{00301\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ right-\/>eraseChildAt(0);}
+\DoxyCodeLine{00302\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00303\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00304\ }
+\DoxyCodeLine{00305\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Fusionar\ con\ el\ hermano\ izquierdo.}}
+\DoxyCodeLine{00306\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (left)\ \{}
+\DoxyCodeLine{00307\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ childKeys\ =\ child-\/>m\_KeyCount;}
+\DoxyCodeLine{00308\ \ \ \ \ \ \ \ \ \ \ \ \ left-\/>insertKeyAt(left-\/>m\_KeyCount,\ m\_Keys[pos\ -\/\ 1]);}
+\DoxyCodeLine{00309\ }
+\DoxyCodeLine{00310\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!left-\/>m\_Leaf)\ \{}
+\DoxyCodeLine{00311\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <=\ childKeys;\ ++i)\ \{}
+\DoxyCodeLine{00312\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{PagePtr}}\ moved\ =\ child-\/>m\_SubPages[i];}
+\DoxyCodeLine{00313\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ left-\/>m\_SubPages[left-\/>m\_KeyCount\ +\ i]\ =\ moved;}
+\DoxyCodeLine{00314\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (moved)\ moved-\/>m\_pParent\ =\ left;}
+\DoxyCodeLine{00315\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00316\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00317\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ childKeys;\ ++i)}
+\DoxyCodeLine{00318\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ left-\/>m\_Keys[left-\/>m\_KeyCount++]\ =\ child-\/>m\_Keys[i];}
+\DoxyCodeLine{00319\ }
+\DoxyCodeLine{00320\ \ \ \ \ \ \ \ \ \ \ \ \ detachChildren(child);}
+\DoxyCodeLine{00321\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}\ child;}
+\DoxyCodeLine{00322\ }
+\DoxyCodeLine{00323\ \ \ \ \ \ \ \ \ \ \ \ \ eraseKeyAt(pos\ -\/\ 1);}
+\DoxyCodeLine{00324\ \ \ \ \ \ \ \ \ \ \ \ \ eraseChildAt(pos);}
+\DoxyCodeLine{00325\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00326\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00327\ }
+\DoxyCodeLine{00328\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Fusionar\ con\ el\ hermano\ derecho.}}
+\DoxyCodeLine{00329\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (right)\ \{}
+\DoxyCodeLine{00330\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ rightKeys\ =\ right-\/>m\_KeyCount;}
+\DoxyCodeLine{00331\ \ \ \ \ \ \ \ \ \ \ \ \ child-\/>insertKeyAt(child-\/>m\_KeyCount,\ m\_Keys[pos]);}
+\DoxyCodeLine{00332\ }
+\DoxyCodeLine{00333\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!child-\/>m\_Leaf)\ \{}
+\DoxyCodeLine{00334\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <=\ rightKeys;\ ++i)\ \{}
+\DoxyCodeLine{00335\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{PagePtr}}\ moved\ =\ right-\/>m\_SubPages[i];}
+\DoxyCodeLine{00336\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ child-\/>m\_SubPages[child-\/>m\_KeyCount\ +\ i]\ =\ moved;}
+\DoxyCodeLine{00337\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (moved)\ moved-\/>m\_pParent\ =\ child;}
+\DoxyCodeLine{00338\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00339\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00340\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ rightKeys;\ ++i)}
+\DoxyCodeLine{00341\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ child-\/>m\_Keys[child-\/>m\_KeyCount++]\ =\ right-\/>m\_Keys[i];}
+\DoxyCodeLine{00342\ }
+\DoxyCodeLine{00343\ \ \ \ \ \ \ \ \ \ \ \ \ detachChildren(right);}
+\DoxyCodeLine{00344\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}\ right;}
+\DoxyCodeLine{00345\ }
+\DoxyCodeLine{00346\ \ \ \ \ \ \ \ \ \ \ \ \ eraseKeyAt(pos);}
+\DoxyCodeLine{00347\ \ \ \ \ \ \ \ \ \ \ \ \ eraseChildAt(pos\ +\ 1);}
+\DoxyCodeLine{00348\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00349\ \ \ \ \ \}}
+\DoxyCodeLine{00350\ }
+\DoxyCodeLine{00351\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00357\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classCBTreePage_ae2b5b262308793cb0f6413b21598c8dd}{CBTreePage}}(\textcolor{keywordtype}{int}\ \mbox{\hyperlink{classCBTreePage_a433a60d10659cb57247f0059ff8fea4e}{maxKeys}},\ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classCBTreePage_a621114d12fb54155d1bac287b47edaf5}{unique}}\ =\ \textcolor{keyword}{true})}
+\DoxyCodeLine{00358\ \ \ \ \ \ \ \ \ :\ m\_MaxKeys(normalizeMaxKeys(\mbox{\hyperlink{classCBTreePage_a433a60d10659cb57247f0059ff8fea4e}{maxKeys}})),}
+\DoxyCodeLine{00359\ \ \ \ \ \ \ \ \ \ \ m\_MinKeys(m\_MaxKeys\ /\ 2),}
+\DoxyCodeLine{00360\ \ \ \ \ \ \ \ \ \ \ m\_Unique(\mbox{\hyperlink{classCBTreePage_a621114d12fb54155d1bac287b47edaf5}{unique}})\ \{}
+\DoxyCodeLine{00361\ \ \ \ \ \ \ \ \ m\_Keys.resize(m\_MaxKeys\ +\ 1);}
+\DoxyCodeLine{00362\ \ \ \ \ \ \ \ \ m\_SubPages.assign(m\_MaxKeys\ +\ 2,\ \textcolor{keyword}{nullptr});}
+\DoxyCodeLine{00363\ \ \ \ \ \}}
+\DoxyCodeLine{00364\ }
+\DoxyCodeLine{00368\ \ \ \ \ \mbox{\hyperlink{classCBTreePage_ae035b322152dcafdfe2623ae41815f8a}{CBTreePage}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classCBTreePage}{CBTreePage}}\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00369\ }
+\DoxyCodeLine{00373\ \ \ \ \ \mbox{\hyperlink{classCBTreePage}{CBTreePage}}\&\ \mbox{\hyperlink{classCBTreePage_af231dd5cc516f0f6e89474fa416b5cfa}{operator=}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classCBTreePage}{CBTreePage}}\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00374\ }
+\DoxyCodeLine{00378\ \ \ \ \ \textcolor{keyword}{virtual}\ \mbox{\hyperlink{classCBTreePage_a1aeee9f78a72366db7b210b1c7a644e1}{\string~CBTreePage}}()\ \{\ \mbox{\hyperlink{classCBTreePage_a00a7873ea0baf8667e1819e50d81e9b3}{reset}}();\ \}}
+\DoxyCodeLine{00379\ }
+\DoxyCodeLine{00381\ \ \ \ \ \textcolor{keywordtype}{int}\ \ \mbox{\hyperlink{classCBTreePage_a433a60d10659cb57247f0059ff8fea4e}{maxKeys}}()\textcolor{keyword}{\ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ m\_MaxKeys;\ \}}
+\DoxyCodeLine{00382\ }
+\DoxyCodeLine{00384\ \ \ \ \ \textcolor{keywordtype}{int}\ \ \mbox{\hyperlink{classCBTreePage_a700abe9cff74059a0f9b726dfe04d492}{minKeys}}()\textcolor{keyword}{\ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ m\_MinKeys;\ \}}
+\DoxyCodeLine{00385\ }
+\DoxyCodeLine{00387\ \ \ \ \ \textcolor{keywordtype}{int}\ \ \mbox{\hyperlink{classCBTreePage_a3f1b450f0548636e7c5c9a068a9ae9e7}{keyCount}}()\textcolor{keyword}{\ \ const\ }\{\ \textcolor{keywordflow}{return}\ m\_KeyCount;\ \}}
+\DoxyCodeLine{00388\ }
+\DoxyCodeLine{00390\ \ \ \ \ \textcolor{keywordtype}{int}\ \ \mbox{\hyperlink{classCBTreePage_a9948f3bc3a6fa64e695c0c248ac69eed}{numberOfKeys}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ m\_KeyCount;\ \}}
+\DoxyCodeLine{00391\ }
+\DoxyCodeLine{00393\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classCBTreePage_a4c2beb04a8d82269b4ee57094ed2487d}{isLeaf}}()\textcolor{keyword}{\ \ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ m\_Leaf;\ \}}
+\DoxyCodeLine{00394\ }
+\DoxyCodeLine{00396\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classCBTreePage_a5311aba2345f0da9dcf2f28953f210c4}{isRoot}}()\textcolor{keyword}{\ \ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ m\_pParent\ ==\ \textcolor{keyword}{nullptr};\ \}}
+\DoxyCodeLine{00397\ }
+\DoxyCodeLine{00399\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classCBTreePage_a621114d12fb54155d1bac287b47edaf5}{unique}}()\textcolor{keyword}{\ \ \ \ const\ }\{\ \textcolor{keywordflow}{return}\ m\_Unique;\ \}}
+\DoxyCodeLine{00400\ }
+\DoxyCodeLine{00402\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classCBTreePage_a1a409ff30fdf4e997568a13aa6f3dd64}{overflow}}()\textcolor{keyword}{\ \ const\ }\{\ \textcolor{keywordflow}{return}\ m\_KeyCount\ >\ m\_MaxKeys;\ \}}
+\DoxyCodeLine{00403\ }
+\DoxyCodeLine{00405\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classCBTreePage_a4928ea6f145fdf9df7c01e3d3508e247}{underflow}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ m\_KeyCount\ <\ m\_MinKeys;\ \}}
+\DoxyCodeLine{00406\ }
+\DoxyCodeLine{00408\ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{PagePtr}}\ \mbox{\hyperlink{classCBTreePage_adc049a2dd2ca87031c04890dea46f424}{parent}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ m\_pParent;\ \}}
+\DoxyCodeLine{00409\ }
+\DoxyCodeLine{00415\ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{PagePtr}}\ \mbox{\hyperlink{classCBTreePage_a687e7a5ace8a812d141831cd28c4a78d}{childAt}}(\textcolor{keywordtype}{int}\ pos)\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ m\_SubPages[pos];\ \}}
+\DoxyCodeLine{00416\ }
+\DoxyCodeLine{00422\ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}}\&\ \ \ \mbox{\hyperlink{classCBTreePage_acd4d0d9eafadf3797037d5a27bb2c2da}{keyAt}}(\textcolor{keywordtype}{int}\ pos)\ \{\ \textcolor{keywordflow}{return}\ m\_Keys[pos];\ \}}
+\DoxyCodeLine{00423\ }
+\DoxyCodeLine{00429\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}}\&\ \mbox{\hyperlink{classCBTreePage_a6709cc9cdda06af368332a6cc54c022e}{keyAt}}(\textcolor{keywordtype}{int}\ pos)\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ m\_Keys[pos];\ \}}
+\DoxyCodeLine{00430\ }
+\DoxyCodeLine{00437\ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{PagePtr}}\ \mbox{\hyperlink{classCBTreePage_aa5c545da4efb5c95629247a50b992c19}{detachChildAt}}(\textcolor{keywordtype}{int}\ pos)\ \{}
+\DoxyCodeLine{00438\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{PagePtr}}\ child\ =\ m\_SubPages[pos];}
+\DoxyCodeLine{00439\ \ \ \ \ \ \ \ \ m\_SubPages[pos]\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00440\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (child)\ child-\/>m\_pParent\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00441\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ child;}
+\DoxyCodeLine{00442\ \ \ \ \ \}}
+\DoxyCodeLine{00443\ }
+\DoxyCodeLine{00449\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{classCBTreePage_a5b17fafa179f393bac21827eb1830ce5}{indexOfChild}}(\mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{PagePtr}}\ child)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00450\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <=\ m\_KeyCount;\ ++i)}
+\DoxyCodeLine{00451\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (m\_SubPages[i]\ ==\ child)\ \textcolor{keywordflow}{return}\ i;}
+\DoxyCodeLine{00452\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ -\/1;}
+\DoxyCodeLine{00453\ \ \ \ \ \}}
+\DoxyCodeLine{00454\ }
+\DoxyCodeLine{00459\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classCBTreePage_a296585b9e11f564a18786635431152a8}{setParent}}(\mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{PagePtr}}\ \mbox{\hyperlink{classCBTreePage_adc049a2dd2ca87031c04890dea46f424}{parent}})\ \{\ m\_pParent\ =\ \mbox{\hyperlink{classCBTreePage_adc049a2dd2ca87031c04890dea46f424}{parent}};\ \}}
+\DoxyCodeLine{00460\ }
+\DoxyCodeLine{00466\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classCBTreePage_a00a7873ea0baf8667e1819e50d81e9b3}{reset}}()\ \{}
+\DoxyCodeLine{00467\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <=\ m\_KeyCount;\ ++i)\ \{}
+\DoxyCodeLine{00468\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{delete}\ m\_SubPages[i];}
+\DoxyCodeLine{00469\ \ \ \ \ \ \ \ \ \ \ \ \ m\_SubPages[i]\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00470\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00471\ \ \ \ \ \ \ \ \ m\_KeyCount\ =\ 0;}
+\DoxyCodeLine{00472\ \ \ \ \ \ \ \ \ m\_Leaf\ \ \ \ \ =\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00473\ \ \ \ \ \}}
+\DoxyCodeLine{00474\ }
+\DoxyCodeLine{00476\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classCBTreePage_a51083a62d31324ab543b4695838fe09d}{clear}}()\ \{\ \mbox{\hyperlink{classCBTreePage_a00a7873ea0baf8667e1819e50d81e9b3}{reset}}();\ \}}
+\DoxyCodeLine{00477\ }
+\DoxyCodeLine{00483\ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{PagePtr}}\ \mbox{\hyperlink{classCBTreePage_a90852be1677c0967d7684fdbb3e4f954}{clone}}(\mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{PagePtr}}\ \mbox{\hyperlink{classCBTreePage_adc049a2dd2ca87031c04890dea46f424}{parent}}\ =\ \textcolor{keyword}{nullptr})\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00484\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{PagePtr}}\ copy\ =\ \textcolor{keyword}{new}\ \mbox{\hyperlink{classCBTreePage_ada6be088e8dd122441566dbfcd4c2945}{Page}}(m\_MaxKeys,\ m\_Unique);}
+\DoxyCodeLine{00485\ \ \ \ \ \ \ \ \ copy-\/>m\_Leaf\ \ \ \ \ =\ m\_Leaf;}
+\DoxyCodeLine{00486\ \ \ \ \ \ \ \ \ copy-\/>m\_KeyCount\ =\ m\_KeyCount;}
+\DoxyCodeLine{00487\ \ \ \ \ \ \ \ \ copy-\/>m\_pParent\ \ =\ \mbox{\hyperlink{classCBTreePage_adc049a2dd2ca87031c04890dea46f424}{parent}};}
+\DoxyCodeLine{00488\ }
+\DoxyCodeLine{00489\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ m\_KeyCount;\ ++i)}
+\DoxyCodeLine{00490\ \ \ \ \ \ \ \ \ \ \ \ \ copy-\/>m\_Keys[i]\ =\ m\_Keys[i];}
+\DoxyCodeLine{00491\ }
+\DoxyCodeLine{00492\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!m\_Leaf)\ \{}
+\DoxyCodeLine{00493\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <=\ m\_KeyCount;\ ++i)}
+\DoxyCodeLine{00494\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (m\_SubPages[i])}
+\DoxyCodeLine{00495\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ copy-\/>m\_SubPages[i]\ =\ m\_SubPages[i]-\/>clone(copy);}
+\DoxyCodeLine{00496\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00497\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ copy;}
+\DoxyCodeLine{00498\ \ \ \ \ \}}
+\DoxyCodeLine{00499\ }
+\DoxyCodeLine{00505\ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}}\&\ \mbox{\hyperlink{classCBTreePage_a7e25b8b9a1166085f41efb94b00928b5}{minNode}}()\ \{}
+\DoxyCodeLine{00506\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (m\_Leaf)\ \textcolor{keywordflow}{return}\ m\_Keys[0];}
+\DoxyCodeLine{00507\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ m\_SubPages[0]-\/>minNode();}
+\DoxyCodeLine{00508\ \ \ \ \ \}}
+\DoxyCodeLine{00509\ }
+\DoxyCodeLine{00515\ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}}\&\ \mbox{\hyperlink{classCBTreePage_a31f530805b032c5b5773b53b56a53dd9}{maxNode}}()\ \{}
+\DoxyCodeLine{00516\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (m\_Leaf)\ \textcolor{keywordflow}{return}\ m\_Keys[m\_KeyCount\ -\/\ 1];}
+\DoxyCodeLine{00517\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ m\_SubPages[m\_KeyCount]-\/>maxNode();}
+\DoxyCodeLine{00518\ \ \ \ \ \}}
+\DoxyCodeLine{00519\ }
+\DoxyCodeLine{00526\ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}}*\ \mbox{\hyperlink{classCBTreePage_a7a675954a8164198883b278ab686fc9a}{findNode}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classCBTreePage_a82e424626839a7004b02296c8f9c1672}{value\_type}}\&\ key,\ \mbox{\hyperlink{classCBTreePage_afb5a21dd2de02ad67eb08168e96fc1c1}{Ref}}*\ ref\ =\ \textcolor{keyword}{nullptr})\ \{}
+\DoxyCodeLine{00527\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ pos\ =\ lowerBound(key);}
+\DoxyCodeLine{00528\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (pos\ <\ m\_KeyCount\ \&\&\ equivalent(m\_Keys[pos].getValue(),\ key))\ \{}
+\DoxyCodeLine{00529\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ref)\ *ref\ =\ m\_Keys[pos].getRef();}
+\DoxyCodeLine{00530\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \&m\_Keys[pos];}
+\DoxyCodeLine{00531\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00532\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (m\_Leaf)\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00533\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ m\_SubPages[pos]-\/>findNode(key,\ ref);}
+\DoxyCodeLine{00534\ \ \ \ \ \}}
+\DoxyCodeLine{00535\ }
+\DoxyCodeLine{00542\ \ \ \ \ \textcolor{keyword}{const}\ \mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}}*\ \mbox{\hyperlink{classCBTreePage_a0e212773a8db9f872809f59945f92405}{findNode}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classCBTreePage_a82e424626839a7004b02296c8f9c1672}{value\_type}}\&\ key,\ \mbox{\hyperlink{classCBTreePage_afb5a21dd2de02ad67eb08168e96fc1c1}{Ref}}*\ ref\ =\ \textcolor{keyword}{nullptr})\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00543\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ pos\ =\ lowerBound(key);}
+\DoxyCodeLine{00544\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (pos\ <\ m\_KeyCount\ \&\&\ equivalent(m\_Keys[pos].getValue(),\ key))\ \{}
+\DoxyCodeLine{00545\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (ref)\ *ref\ =\ m\_Keys[pos].getRef();}
+\DoxyCodeLine{00546\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \&m\_Keys[pos];}
+\DoxyCodeLine{00547\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00548\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (m\_Leaf)\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00549\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ m\_SubPages[pos]-\/>findNode(key,\ ref);}
+\DoxyCodeLine{00550\ \ \ \ \ \}}
+\DoxyCodeLine{00551\ }
+\DoxyCodeLine{00562\ \ \ \ \ \mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0}{bt\_ErrorCode}}\ \mbox{\hyperlink{classCBTreePage_a0e9f48acfd2c554ca3f3be4c05944078}{Insert}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classCBTreePage_a82e424626839a7004b02296c8f9c1672}{value\_type}}\&\ key,\ \mbox{\hyperlink{classCBTreePage_afb5a21dd2de02ad67eb08168e96fc1c1}{Ref}}\ ref)\ \{}
+\DoxyCodeLine{00563\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ pos\ =\ lowerBound(key);}
+\DoxyCodeLine{00564\ }
+\DoxyCodeLine{00565\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (m\_Unique\ \&\&\ pos\ <\ m\_KeyCount\ \&\&}
+\DoxyCodeLine{00566\ \ \ \ \ \ \ \ \ \ \ \ \ equivalent(m\_Keys[pos].getValue(),\ key))}
+\DoxyCodeLine{00567\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0adb0c53517d2f9dea6b19df8c9ce57ac5}{bt\_duplicate}};}
+\DoxyCodeLine{00568\ }
+\DoxyCodeLine{00569\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (m\_Leaf)\ \{}
+\DoxyCodeLine{00570\ \ \ \ \ \ \ \ \ \ \ \ \ insertKeyAt(pos,\ \mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}}(key,\ ref));}
+\DoxyCodeLine{00571\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classCBTreePage_a1a409ff30fdf4e997568a13aa6f3dd64}{overflow}}()\ ?\ \mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0ad6c842fa6ca9ae78897cb82fc05a4900}{bt\_overflow}}\ :\ \mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0a2fa27ed79339aca422a0807812056da5}{bt\_ok}};}
+\DoxyCodeLine{00572\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00573\ }
+\DoxyCodeLine{00574\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0}{bt\_ErrorCode}}\ error\ =\ m\_SubPages[pos]-\/>Insert(key,\ ref);}
+\DoxyCodeLine{00575\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (error\ ==\ \mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0adb0c53517d2f9dea6b19df8c9ce57ac5}{bt\_duplicate}})}
+\DoxyCodeLine{00576\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ error;}
+\DoxyCodeLine{00577\ }
+\DoxyCodeLine{00578\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (m\_SubPages[pos]-\/>\mbox{\hyperlink{classCBTreePage_a1a409ff30fdf4e997568a13aa6f3dd64}{overflow}}())}
+\DoxyCodeLine{00579\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a2ac621ce04df1e393ac709f9cf99ea38}{splitChild}}(pos);}
+\DoxyCodeLine{00580\ }
+\DoxyCodeLine{00581\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \mbox{\hyperlink{classCBTreePage_a1a409ff30fdf4e997568a13aa6f3dd64}{overflow}}()\ ?\ \mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0ad6c842fa6ca9ae78897cb82fc05a4900}{bt\_overflow}}\ :\ \mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0a2fa27ed79339aca422a0807812056da5}{bt\_ok}};}
+\DoxyCodeLine{00582\ \ \ \ \ \}}
+\DoxyCodeLine{00583\ }
+\DoxyCodeLine{00592\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classCBTreePage_a2ac621ce04df1e393ac709f9cf99ea38}{splitChild}}(\textcolor{keywordtype}{int}\ pos)\ \{}
+\DoxyCodeLine{00593\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{PagePtr}}\ child\ =\ m\_SubPages[pos];}
+\DoxyCodeLine{00594\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ mid\ =\ child-\/>m\_KeyCount\ /\ 2;}
+\DoxyCodeLine{00595\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}}\ promoted\ =\ child-\/>m\_Keys[mid];}
+\DoxyCodeLine{00596\ }
+\DoxyCodeLine{00597\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{PagePtr}}\ right\ =\ \textcolor{keyword}{new}\ \mbox{\hyperlink{classCBTreePage_ada6be088e8dd122441566dbfcd4c2945}{Page}}(m\_MaxKeys,\ m\_Unique);}
+\DoxyCodeLine{00598\ \ \ \ \ \ \ \ \ right-\/>m\_Leaf\ =\ child-\/>m\_Leaf;}
+\DoxyCodeLine{00599\ }
+\DoxyCodeLine{00600\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ rightKeys\ =\ child-\/>m\_KeyCount\ -\/\ mid\ -\/\ 1;}
+\DoxyCodeLine{00601\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ rightKeys;\ ++i)}
+\DoxyCodeLine{00602\ \ \ \ \ \ \ \ \ \ \ \ \ right-\/>m\_Keys[i]\ =\ child-\/>m\_Keys[mid\ +\ 1\ +\ i];}
+\DoxyCodeLine{00603\ \ \ \ \ \ \ \ \ right-\/>m\_KeyCount\ =\ rightKeys;}
+\DoxyCodeLine{00604\ }
+\DoxyCodeLine{00605\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!child-\/>m\_Leaf)\ \{}
+\DoxyCodeLine{00606\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <=\ rightKeys;\ ++i)\ \{}
+\DoxyCodeLine{00607\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a47246deaf70b11837389653519a1c5e9}{PagePtr}}\ moved\ =\ child-\/>m\_SubPages[mid\ +\ 1\ +\ i];}
+\DoxyCodeLine{00608\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ right-\/>m\_SubPages[i]\ =\ moved;}
+\DoxyCodeLine{00609\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (moved)\ moved-\/>m\_pParent\ =\ right;}
+\DoxyCodeLine{00610\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ child-\/>m\_SubPages[mid\ +\ 1\ +\ i]\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00611\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00612\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00613\ }
+\DoxyCodeLine{00614\ \ \ \ \ \ \ \ \ child-\/>m\_KeyCount\ =\ mid;}
+\DoxyCodeLine{00615\ }
+\DoxyCodeLine{00616\ \ \ \ \ \ \ \ \ insertChildAt(pos\ +\ 1,\ right);}
+\DoxyCodeLine{00617\ \ \ \ \ \ \ \ \ insertKeyAt(pos,\ promoted);}
+\DoxyCodeLine{00618\ \ \ \ \ \}}
+\DoxyCodeLine{00619\ }
+\DoxyCodeLine{00630\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classCBTreePage_a9e5f8475694340f25ac952e56d082962}{Remove}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classCBTreePage_a82e424626839a7004b02296c8f9c1672}{value\_type}}\&\ key,\ \mbox{\hyperlink{classCBTreePage_afb5a21dd2de02ad67eb08168e96fc1c1}{Ref}}\ ref\ =\ \mbox{\hyperlink{classCBTreePage_afb5a21dd2de02ad67eb08168e96fc1c1}{Ref}}\{\})\ \{}
+\DoxyCodeLine{00631\ \ \ \ \ \ \ \ \ (void)ref;}
+\DoxyCodeLine{00632\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ pos\ =\ lowerBound(key);}
+\DoxyCodeLine{00633\ }
+\DoxyCodeLine{00634\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (pos\ <\ m\_KeyCount\ \&\&\ equivalent(m\_Keys[pos].getValue(),\ key))\ \{}
+\DoxyCodeLine{00635\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (m\_Leaf)\ \{}
+\DoxyCodeLine{00636\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ eraseKeyAt(pos);}
+\DoxyCodeLine{00637\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00638\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00639\ }
+\DoxyCodeLine{00640\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Sustituir\ por\ el\ predecesor\ (maximo\ del\ subarbol\ izquierdo).}}
+\DoxyCodeLine{00641\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}}\ predecessor\ =\ m\_SubPages[pos]-\/>maxNode();}
+\DoxyCodeLine{00642\ \ \ \ \ \ \ \ \ \ \ \ \ m\_Keys[pos]\ =\ predecessor;}
+\DoxyCodeLine{00643\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ removed\ =\ m\_SubPages[pos]-\/>Remove(}
+\DoxyCodeLine{00644\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ predecessor.getValue(),\ predecessor.getRef());}
+\DoxyCodeLine{00645\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (removed\ \&\&\ m\_SubPages[pos]-\/>\mbox{\hyperlink{classCBTreePage_a4928ea6f145fdf9df7c01e3d3508e247}{underflow}}())}
+\DoxyCodeLine{00646\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ fixChild(pos);}
+\DoxyCodeLine{00647\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ removed;}
+\DoxyCodeLine{00648\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00649\ }
+\DoxyCodeLine{00650\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (m\_Leaf)\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00651\ }
+\DoxyCodeLine{00652\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{bool}\ removed\ =\ m\_SubPages[pos]-\/>Remove(key,\ ref);}
+\DoxyCodeLine{00653\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (removed\ \&\&\ m\_SubPages[pos]-\/>\mbox{\hyperlink{classCBTreePage_a4928ea6f145fdf9df7c01e3d3508e247}{underflow}}())}
+\DoxyCodeLine{00654\ \ \ \ \ \ \ \ \ \ \ \ \ fixChild(pos);}
+\DoxyCodeLine{00655\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ removed;}
+\DoxyCodeLine{00656\ \ \ \ \ \}}
+\DoxyCodeLine{00657\ }
+\DoxyCodeLine{00667\ \ \ \ \ \textcolor{keywordtype}{bool}\ \mbox{\hyperlink{classCBTreePage_ad8584905e1fd299aa1cc44e7c9ddd906}{Search}}(\textcolor{keyword}{const}\ \mbox{\hyperlink{classCBTreePage_a82e424626839a7004b02296c8f9c1672}{value\_type}}\&\ key,\ \mbox{\hyperlink{classCBTreePage_afb5a21dd2de02ad67eb08168e96fc1c1}{Ref}}\&\ ref)\ \{}
+\DoxyCodeLine{00668\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classCBTreePage_a555088460c8095d2c7c3edea19340c9f}{Node}}*\ found\ =\ \mbox{\hyperlink{classCBTreePage_a7a675954a8164198883b278ab686fc9a}{findNode}}(key);}
+\DoxyCodeLine{00669\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!found)\ \textcolor{keywordflow}{return}\ \textcolor{keyword}{false};}
+\DoxyCodeLine{00670\ \ \ \ \ \ \ \ \ ref\ =\ found-\/>getRef();}
+\DoxyCodeLine{00671\ \ \ \ \ \ \ \ \ ++found-\/>useCounter();}
+\DoxyCodeLine{00672\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ \textcolor{keyword}{true};}
+\DoxyCodeLine{00673\ \ \ \ \ \}}
+\DoxyCodeLine{00674\ }
+\DoxyCodeLine{00680\ \ \ \ \ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{classCBTreePage_a6c3ab0046fece2c3b794b0f30467046e}{printStructure}}(std::ostream\&\ os,\ \textcolor{keywordtype}{int}\ level\ =\ 0)\textcolor{keyword}{\ const\ }\{}
+\DoxyCodeLine{00681\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ level;\ ++i)\ os\ <<\ \textcolor{stringliteral}{"{}\ \ "{}};}
+\DoxyCodeLine{00682\ \ \ \ \ \ \ \ \ os\ <<\ \textcolor{stringliteral}{"{}["{}};}
+\DoxyCodeLine{00683\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <\ m\_KeyCount;\ ++i)\ \{}
+\DoxyCodeLine{00684\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (i)\ os\ <<\ \textcolor{stringliteral}{"{},\ "{}};}
+\DoxyCodeLine{00685\ \ \ \ \ \ \ \ \ \ \ \ \ os\ <<\ m\_Keys[i].getValue()\ <<\ \textcolor{stringliteral}{"{}:"{}}\ <<\ m\_Keys[i].getRef();}
+\DoxyCodeLine{00686\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00687\ \ \ \ \ \ \ \ \ os\ <<\ \textcolor{stringliteral}{"{}]\(\backslash\)n"{}};}
+\DoxyCodeLine{00688\ }
+\DoxyCodeLine{00689\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!m\_Leaf)}
+\DoxyCodeLine{00690\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keywordtype}{int}\ i\ =\ 0;\ i\ <=\ m\_KeyCount;\ ++i)}
+\DoxyCodeLine{00691\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (m\_SubPages[i])}
+\DoxyCodeLine{00692\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ m\_SubPages[i]-\/>printStructure(os,\ level\ +\ 1);}
+\DoxyCodeLine{00693\ \ \ \ \ \}}
+\DoxyCodeLine{00694\ \};}
+\DoxyCodeLine{00695\ }
+\DoxyCodeLine{00710\ \textcolor{keyword}{template}\ <\textcolor{keyword}{typename}\ Page,\ TX\ Dir>}
+\DoxyCodeLine{00711\ \textcolor{keyword}{class\ }\mbox{\hyperlink{classBTreeIterator}{BTreeIterator}}}
+\DoxyCodeLine{00712\ \ \ \ \ :\ \textcolor{keyword}{public}\ GeneralIterator<BTreeIterator<Page,\ Dir>,\ typename\ Page::Node>\ \{}
+\DoxyCodeLine{00713\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00714\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBTreeIterator_aaaad4728a7d300eeb1f6e26f6244cc02}{Node}}\ \ \ \ \ \ =\ \textcolor{keyword}{typename}\ Page::Node;\ }
+\DoxyCodeLine{00715\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBTreeIterator_a909828783d05d66c3d4d569ef9aed16e}{MySelf}}\ \ \ \ =\ \mbox{\hyperlink{classBTreeIterator}{BTreeIterator<Page,\ Dir>}};\ }
+\DoxyCodeLine{00716\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBTreeIterator_a7315be79ef49ed1110e729ca945ea8f7}{Parent}}\ \ \ \ =\ GeneralIterator<MySelf,\ Node>;\ }
+\DoxyCodeLine{00717\ \ \ \ \ \textcolor{keyword}{using\ }\mbox{\hyperlink{classBTreeIterator_a74b893db6a6600f30ab89cebd18b4ca4}{PagePtr}}\ \ \ =\ Page*;\ }
+\DoxyCodeLine{00718\ }
+\DoxyCodeLine{00719\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00720\ \ \ \ \ \mbox{\hyperlink{classBTreeIterator_a74b893db6a6600f30ab89cebd18b4ca4}{PagePtr}}\ m\_page\ \ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00721\ \ \ \ \ TX\ \ \ \ \ \ m\_index\ =\ -\/1;}
+\DoxyCodeLine{00722\ \ \ \ \ \mbox{\hyperlink{classBTreeIterator_a74b893db6a6600f30ab89cebd18b4ca4}{PagePtr}}\ m\_root\ \ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00723\ }
+\DoxyCodeLine{00724\ \ \ \ \ \textcolor{keywordtype}{void}\ sync()\ \{}
+\DoxyCodeLine{00725\ \ \ \ \ \ \ \ \ Parent::m\_ptr\ =\ (m\_page\ \&\&\ m\_index\ >=\ 0\ \&\&\ m\_index\ <\ m\_page-\/>keyCount())}
+\DoxyCodeLine{00726\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ ?\ \&m\_page-\/>keyAt(m\_index)}
+\DoxyCodeLine{00727\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ :\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00728\ \ \ \ \ \}}
+\DoxyCodeLine{00729\ }
+\DoxyCodeLine{00730\ \ \ \ \ \textcolor{keywordtype}{void}\ seekFirst()\ \{}
+\DoxyCodeLine{00731\ \ \ \ \ \ \ \ \ m\_page\ \ =\ m\_root;}
+\DoxyCodeLine{00732\ \ \ \ \ \ \ \ \ m\_index\ =\ -\/1;}
+\DoxyCodeLine{00733\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!m\_page)\ \{}
+\DoxyCodeLine{00734\ \ \ \ \ \ \ \ \ \ \ \ \ Parent::m\_ptr\ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00735\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00736\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00737\ }
+\DoxyCodeLine{00738\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ \textcolor{keyword}{constexpr}\ (Dir\ ==\ 0)\ \{}
+\DoxyCodeLine{00739\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{while}\ (!m\_page-\/>isLeaf())}
+\DoxyCodeLine{00740\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ m\_page\ =\ m\_page-\/>childAt(0);}
+\DoxyCodeLine{00741\ \ \ \ \ \ \ \ \ \ \ \ \ m\_index\ =\ 0;}
+\DoxyCodeLine{00742\ \ \ \ \ \ \ \ \ \}\ \textcolor{keywordflow}{else}\ \{}
+\DoxyCodeLine{00743\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{while}\ (!m\_page-\/>isLeaf())}
+\DoxyCodeLine{00744\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ m\_page\ =\ m\_page-\/>childAt(m\_page-\/>keyCount());}
+\DoxyCodeLine{00745\ \ \ \ \ \ \ \ \ \ \ \ \ m\_index\ =\ m\_page-\/>keyCount()\ -\/\ 1;}
+\DoxyCodeLine{00746\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00747\ \ \ \ \ \ \ \ \ sync();}
+\DoxyCodeLine{00748\ \ \ \ \ \}}
+\DoxyCodeLine{00749\ }
+\DoxyCodeLine{00750\ \ \ \ \ \textcolor{keywordtype}{void}\ advanceForward()\ \{}
+\DoxyCodeLine{00751\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Si\ la\ clave\ esta\ en\ un\ nodo\ interno,\ su\ sucesor\ es\ la\ clave}}
+\DoxyCodeLine{00752\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ mas\ pequena\ del\ hijo\ derecho.}}
+\DoxyCodeLine{00753\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!m\_page-\/>isLeaf())\ \{}
+\DoxyCodeLine{00754\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBTreeIterator_a74b893db6a6600f30ab89cebd18b4ca4}{PagePtr}}\ page\ =\ m\_page-\/>childAt(m\_index\ +\ 1);}
+\DoxyCodeLine{00755\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{while}\ (page\ \&\&\ !page-\/>isLeaf())}
+\DoxyCodeLine{00756\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ page\ =\ page-\/>childAt(0);}
+\DoxyCodeLine{00757\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (page)\ \{}
+\DoxyCodeLine{00758\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ m\_page\ \ =\ page;}
+\DoxyCodeLine{00759\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ m\_index\ =\ 0;}
+\DoxyCodeLine{00760\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00761\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00762\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00763\ }
+\DoxyCodeLine{00764\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (m\_index\ +\ 1\ <\ m\_page-\/>keyCount())\ \{}
+\DoxyCodeLine{00765\ \ \ \ \ \ \ \ \ \ \ \ \ ++m\_index;}
+\DoxyCodeLine{00766\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00767\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00768\ }
+\DoxyCodeLine{00769\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBTreeIterator_a74b893db6a6600f30ab89cebd18b4ca4}{PagePtr}}\ child\ =\ m\_page;}
+\DoxyCodeLine{00770\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{while}\ (\mbox{\hyperlink{classBTreeIterator_a74b893db6a6600f30ab89cebd18b4ca4}{PagePtr}}\ parent\ =\ child-\/>parent())\ \{}
+\DoxyCodeLine{00771\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ pos\ =\ parent-\/>indexOfChild(child);}
+\DoxyCodeLine{00772\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (pos\ <\ parent-\/>keyCount())\ \{}
+\DoxyCodeLine{00773\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ m\_page\ \ =\ parent;}
+\DoxyCodeLine{00774\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ m\_index\ =\ pos;}
+\DoxyCodeLine{00775\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00776\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00777\ \ \ \ \ \ \ \ \ \ \ \ \ child\ =\ parent;}
+\DoxyCodeLine{00778\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00779\ }
+\DoxyCodeLine{00780\ \ \ \ \ \ \ \ \ m\_page\ \ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00781\ \ \ \ \ \ \ \ \ m\_index\ =\ -\/1;}
+\DoxyCodeLine{00782\ \ \ \ \ \}}
+\DoxyCodeLine{00783\ }
+\DoxyCodeLine{00784\ \ \ \ \ \textcolor{keywordtype}{void}\ advanceBackward()\ \{}
+\DoxyCodeLine{00785\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Si\ la\ clave\ esta\ en\ un\ nodo\ interno,\ su\ predecesor\ es\ la\ clave}}
+\DoxyCodeLine{00786\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ mas\ grande\ del\ hijo\ izquierdo.}}
+\DoxyCodeLine{00787\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!m\_page-\/>isLeaf())\ \{}
+\DoxyCodeLine{00788\ \ \ \ \ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBTreeIterator_a74b893db6a6600f30ab89cebd18b4ca4}{PagePtr}}\ page\ =\ m\_page-\/>childAt(m\_index);}
+\DoxyCodeLine{00789\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{while}\ (page\ \&\&\ !page-\/>isLeaf())}
+\DoxyCodeLine{00790\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ page\ =\ page-\/>childAt(page-\/>keyCount());}
+\DoxyCodeLine{00791\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (page)\ \{}
+\DoxyCodeLine{00792\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ m\_page\ \ =\ page;}
+\DoxyCodeLine{00793\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ m\_index\ =\ page-\/>keyCount()\ -\/\ 1;}
+\DoxyCodeLine{00794\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00795\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00796\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00797\ }
+\DoxyCodeLine{00798\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (m\_index\ >\ 0)\ \{}
+\DoxyCodeLine{00799\ \ \ \ \ \ \ \ \ \ \ \ \ -\/-\/m\_index;}
+\DoxyCodeLine{00800\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00801\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00802\ }
+\DoxyCodeLine{00803\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBTreeIterator_a74b893db6a6600f30ab89cebd18b4ca4}{PagePtr}}\ child\ =\ m\_page;}
+\DoxyCodeLine{00804\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{while}\ (\mbox{\hyperlink{classBTreeIterator_a74b893db6a6600f30ab89cebd18b4ca4}{PagePtr}}\ parent\ =\ child-\/>parent())\ \{}
+\DoxyCodeLine{00805\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{int}\ pos\ =\ parent-\/>indexOfChild(child);}
+\DoxyCodeLine{00806\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (pos\ >\ 0)\ \{}
+\DoxyCodeLine{00807\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ m\_page\ \ =\ parent;}
+\DoxyCodeLine{00808\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ m\_index\ =\ pos\ -\/\ 1;}
+\DoxyCodeLine{00809\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00810\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00811\ \ \ \ \ \ \ \ \ \ \ \ \ child\ =\ parent;}
+\DoxyCodeLine{00812\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00813\ }
+\DoxyCodeLine{00814\ \ \ \ \ \ \ \ \ m\_page\ \ =\ \textcolor{keyword}{nullptr};}
+\DoxyCodeLine{00815\ \ \ \ \ \ \ \ \ m\_index\ =\ -\/1;}
+\DoxyCodeLine{00816\ \ \ \ \ \}}
+\DoxyCodeLine{00817\ }
+\DoxyCodeLine{00818\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00822\ \ \ \ \ \mbox{\hyperlink{classBTreeIterator_a4c65618b1853c4b31e586188cf7a07bd}{BTreeIterator}}()\ :\ \mbox{\hyperlink{classBTreeIterator_a7315be79ef49ed1110e729ca945ea8f7}{Parent}}(nullptr)\ \{\}}
+\DoxyCodeLine{00823\ }
+\DoxyCodeLine{00828\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{classBTreeIterator_a5311bc7b0d347a695cc9be65664e0f02}{BTreeIterator}}(\mbox{\hyperlink{classBTreeIterator_a74b893db6a6600f30ab89cebd18b4ca4}{PagePtr}}\ root)\ :\ \mbox{\hyperlink{classBTreeIterator_a7315be79ef49ed1110e729ca945ea8f7}{Parent}}(nullptr),\ m\_root(root)\ \{}
+\DoxyCodeLine{00829\ \ \ \ \ \ \ \ \ seekFirst();}
+\DoxyCodeLine{00830\ \ \ \ \ \}}
+\DoxyCodeLine{00831\ }
+\DoxyCodeLine{00836\ \ \ \ \ \mbox{\hyperlink{classBTreeIterator_aaaad4728a7d300eeb1f6e26f6244cc02}{Node}}*\ \mbox{\hyperlink{classBTreeIterator_a340d9a0281ae51e1777a61a08a4840ff}{operator-\/>}}()\textcolor{keyword}{\ const\ }\{\ \textcolor{keywordflow}{return}\ Parent::m\_ptr;\ \}}
+\DoxyCodeLine{00837\ }
+\DoxyCodeLine{00842\ \ \ \ \ \mbox{\hyperlink{classBTreeIterator_a909828783d05d66c3d4d569ef9aed16e}{MySelf}}\&\ \mbox{\hyperlink{classBTreeIterator_af0d71370e7653e77b9f2f43036a13774}{operator++}}()\ \{}
+\DoxyCodeLine{00843\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!m\_page)\ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00844\ }
+\DoxyCodeLine{00845\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ \textcolor{keyword}{constexpr}\ (Dir\ ==\ 0)}
+\DoxyCodeLine{00846\ \ \ \ \ \ \ \ \ \ \ \ \ advanceForward();}
+\DoxyCodeLine{00847\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{else}}
+\DoxyCodeLine{00848\ \ \ \ \ \ \ \ \ \ \ \ \ advanceBackward();}
+\DoxyCodeLine{00849\ }
+\DoxyCodeLine{00850\ \ \ \ \ \ \ \ \ sync();}
+\DoxyCodeLine{00851\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00852\ \ \ \ \ \}}
+\DoxyCodeLine{00853\ }
+\DoxyCodeLine{00858\ \ \ \ \ \mbox{\hyperlink{classBTreeIterator_a909828783d05d66c3d4d569ef9aed16e}{MySelf}}\ \mbox{\hyperlink{classBTreeIterator_aaebde50c5a6254bbe171c20590c4704f}{operator++}}(\textcolor{keywordtype}{int})\ \{}
+\DoxyCodeLine{00859\ \ \ \ \ \ \ \ \ \mbox{\hyperlink{classBTreeIterator_a909828783d05d66c3d4d569ef9aed16e}{MySelf}}\ copy\ =\ *\textcolor{keyword}{this};}
+\DoxyCodeLine{00860\ \ \ \ \ \ \ \ \ ++(*this);}
+\DoxyCodeLine{00861\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ copy;}
+\DoxyCodeLine{00862\ \ \ \ \ \}}
+\DoxyCodeLine{00863\ \};}
+\DoxyCodeLine{00864\ }
+\DoxyCodeLine{00865\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ \_\_CB\_TREE\_PAGE\_H\_\_}}
+
+\end{DoxyCode}

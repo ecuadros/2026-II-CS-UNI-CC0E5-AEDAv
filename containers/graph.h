@@ -5,7 +5,7 @@
  * El contenedor asocia a cada vértice un valor, una referencia, una posición
  * tridimensional y una lista de aristas ponderadas. Incluye recorrido por
  * orden de inserción, búsqueda A* y Dijkstra, persistencia en texto y
- * exportación a VTK para su visualización.
+ * exportación a VTK/VTP para su visualización.
  */
 
 #ifndef __GRAPH_H__
@@ -21,6 +21,7 @@
 #include <map>
 #include <mutex>
 #include <queue>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <type_traits>
@@ -325,7 +326,7 @@ using Graph = BaseGraph<Traits, Callable, Applicable, Searchable, Printable, Rea
  * Mantiene un índice valor -> vértice, un vector con el orden de inserción y
  * aristas ponderadas dirigidas o no dirigidas. Los vértices pueden tener una
  * posición tridimensional para usar heurísticas geométricas y para exportar
- * el grafo a VTK.
+ * el grafo a VTK legacy o VTP XML.
  *
  * Los métodos públicos de modificación y consulta toman el mutex recursivo
  * heredado de ContainerCore, de modo que una misma instancia puede
@@ -926,24 +927,226 @@ public:
         return astar(start, goal, [](const Node&, const Node&) { return 0.0; });
     }
 
+private:
     /**
-     * @brief Escribe el grafo en un archivo VTK legacy (POLYDATA).
-     *
-     * El archivo puede abrirse con ParaView. Las aristas y los vértices usan
-     * un escalar `on_path` para resaltar el camino indicado.
-     *
-     * @param filename Ruta del archivo VTK que se desea crear.
-     * @param path Camino que se desea resaltar; por defecto, ninguno.
-     * @throws std::runtime_error Si no se puede abrir @p filename.
+     * @brief Punto de la exportación VTK/VTP.
      */
-    void writeVTK(const std::string& filename, const Path& path = Path{}) const {
-        std::lock_guard lock(this->m_mutex);
+    struct VtkPointInfo {
+        TD x;                   ///< Coordenada X.
+        TD y;                   ///< Coordenada Y.
+        TD z;                   ///< Coordenada Z.
+        TL vertexId;            ///< Índice del vértice, o -1 para un punto auxiliar.
+        TL degree;              ///< Grado total del vértice.
+        TL inDegree;            ///< Grado de entrada.
+        TL outDegree;           ///< Grado de salida.
+        TX onPath;              ///< 1 si el punto pertenece al camino resaltado.
+        std::string label;      ///< Etiqueta del nodo; vacía para puntos auxiliares.
+    };
 
-        std::ofstream out(filename);
-        if (!out)
-            throw std::runtime_error("Graph::writeVTK(): no se pudo abrir " + filename);
+    /**
+     * @brief Celda de la exportación VTK/VTP.
+     */
+    struct VtkCellInfo {
+        TX kind;                ///< 0 vértice, 1 arista, 2 rombo, 3 ciudad, 4 distancia.
+        TD weight;              ///< Peso de la arista, o 0 para otras celdas.
+        TX directed;            ///< 1 si la arista es dirigida.
+        TL edgeId;              ///< Índice de la arista, o -1 para otras celdas.
+        TL edgeFrom;            ///< Vértice origen, o -1 para otras celdas.
+        TL edgeTo;              ///< Vértice destino, o -1 para otras celdas.
+        TX onPath;              ///< 1 si la celda pertenece al camino resaltado.
+        std::string label;      ///< Etiqueta de la celda; vacía para celdas auxiliares.
+    };
 
+    /**
+     * @brief Cuadro de cuatro puntos usado para marcar un nodo o dibujar texto.
+     */
+    struct VtkQuadInfo {
+        TS a;                   ///< Primer punto del cuadro.
+        TS b;                   ///< Segundo punto del cuadro.
+        TS c;                   ///< Tercer punto del cuadro.
+        TS d;                   ///< Cuarto punto del cuadro.
+    };
+
+    /**
+     * @brief Datos comunes a las exportaciones VTK legacy y VTP.
+     */
+    struct VtkExportData {
+        TS vertexCount = 0;                     ///< Número de vértices originales.
+        std::vector<VtkPointInfo> points;       ///< Puntos originales, rombos y glifos.
+        std::vector<std::pair<TS, TS>> lines;   ///< Aristas como pares de índices.
+        std::vector<VtkQuadInfo> markers;       ///< Rombos de los nodos.
+        std::vector<VtkQuadInfo> labelQuads;    ///< Cuadros que forman las etiquetas.
+        std::vector<VtkCellInfo> cells;         ///< Celdas en orden vértices, aristas, rombos y texto.
+        std::vector<TL> refs;                   ///< Referencias por punto si `Ref` es aritmética.
+    };
+
+    /**
+     * @brief Obtiene las filas de bits de un glifo de la fuente 5x7.
+     *
+     * La fuente es deliberadamente pequeña y solo cubre mayúsculas, dígitos y
+     * los signos usados por las etiquetas del grafo. Cada fila emplea los cinco
+     * bits menos significativos, de izquierda a derecha.
+     *
+     * @param ch Carácter que se desea dibujar.
+     * @param rows Filas del glifo, de arriba a abajo.
+     */
+    static void vtkGlyphRows(char ch, unsigned char (&rows)[7]) {
+        static constexpr struct Glyph {
+            char code;
+            unsigned char rows[7];
+        } glyphs[] = {
+            {'A', {0x0E, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11}},
+            {'B', {0x1E, 0x11, 0x11, 0x1E, 0x11, 0x11, 0x1E}},
+            {'C', {0x0E, 0x11, 0x10, 0x10, 0x10, 0x11, 0x0E}},
+            {'D', {0x1E, 0x11, 0x11, 0x11, 0x11, 0x11, 0x1E}},
+            {'E', {0x1F, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x1F}},
+            {'F', {0x1F, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x10}},
+            {'G', {0x0E, 0x11, 0x10, 0x17, 0x11, 0x11, 0x0F}},
+            {'H', {0x11, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11}},
+            {'I', {0x0E, 0x04, 0x04, 0x04, 0x04, 0x04, 0x0E}},
+            {'J', {0x07, 0x02, 0x02, 0x02, 0x02, 0x12, 0x0C}},
+            {'K', {0x11, 0x12, 0x14, 0x18, 0x14, 0x12, 0x11}},
+            {'L', {0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x1F}},
+            {'M', {0x11, 0x1B, 0x15, 0x15, 0x11, 0x11, 0x11}},
+            {'N', {0x11, 0x19, 0x19, 0x15, 0x13, 0x13, 0x11}},
+            {'O', {0x0E, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0E}},
+            {'P', {0x1E, 0x11, 0x11, 0x1E, 0x10, 0x10, 0x10}},
+            {'Q', {0x0E, 0x11, 0x11, 0x11, 0x15, 0x12, 0x0D}},
+            {'R', {0x1E, 0x11, 0x11, 0x1E, 0x14, 0x12, 0x11}},
+            {'S', {0x0F, 0x10, 0x10, 0x0E, 0x01, 0x01, 0x1E}},
+            {'T', {0x1F, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04}},
+            {'U', {0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0E}},
+            {'V', {0x11, 0x11, 0x11, 0x11, 0x11, 0x0A, 0x04}},
+            {'W', {0x11, 0x11, 0x11, 0x15, 0x15, 0x1B, 0x11}},
+            {'X', {0x11, 0x11, 0x0A, 0x04, 0x0A, 0x11, 0x11}},
+            {'Y', {0x11, 0x11, 0x0A, 0x04, 0x04, 0x04, 0x04}},
+            {'Z', {0x1F, 0x01, 0x02, 0x04, 0x08, 0x10, 0x1F}},
+            {'0', {0x0E, 0x11, 0x13, 0x15, 0x19, 0x11, 0x0E}},
+            {'1', {0x04, 0x0C, 0x04, 0x04, 0x04, 0x04, 0x0E}},
+            {'2', {0x0E, 0x11, 0x01, 0x02, 0x04, 0x08, 0x1F}},
+            {'3', {0x1F, 0x02, 0x04, 0x02, 0x01, 0x11, 0x0E}},
+            {'4', {0x02, 0x06, 0x0A, 0x12, 0x1F, 0x02, 0x02}},
+            {'5', {0x1F, 0x10, 0x1E, 0x01, 0x01, 0x11, 0x0E}},
+            {'6', {0x06, 0x08, 0x10, 0x1E, 0x11, 0x11, 0x0E}},
+            {'7', {0x1F, 0x01, 0x02, 0x04, 0x08, 0x08, 0x08}},
+            {'8', {0x0E, 0x11, 0x11, 0x0E, 0x11, 0x11, 0x0E}},
+            {'9', {0x0E, 0x11, 0x11, 0x0F, 0x01, 0x02, 0x0C}},
+            {'_', {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1F}},
+            {'-', {0x00, 0x00, 0x00, 0x1F, 0x00, 0x00, 0x00}},
+            {'+', {0x00, 0x04, 0x04, 0x1F, 0x04, 0x04, 0x00}},
+            {'.', {0x00, 0x00, 0x00, 0x00, 0x00, 0x0C, 0x0C}},
+            {':', {0x00, 0x0C, 0x0C, 0x00, 0x0C, 0x0C, 0x00}},
+            {'/', {0x01, 0x02, 0x02, 0x04, 0x08, 0x08, 0x10}},
+            {' ', {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}},
+        };
+
+        for (auto& row : rows) row = 0;
+        for (const auto& glyph : glyphs) {
+            if (glyph.code != ch) continue;
+            for (TS i = 0; i < 7; ++i) rows[i] = glyph.rows[i];
+            return;
+        }
+    }
+
+    /**
+     * @brief Calcula el ancho de una cadena con la fuente 5x7.
+     * @param text Texto que se desea medir.
+     * @param pixel Lado de un píxel de texto.
+     * @return Ancho total en unidades del grafo.
+     */
+    static TD vtkTextWidth(const std::string& text, TD pixel) {
+        if (text.empty()) return 0.0;
+        return (static_cast<TD>(text.size()) * 6.0 - 1.0) * pixel;
+    }
+
+    /**
+     * @brief Añade a la exportación el texto dibujado como pequeños cuadros.
+     *
+     * Cada píxel encendido del glifo se convierte en un polígono de cuatro
+     * puntos. Así las etiquetas se ven en cualquier visor VTK, sin necesidad
+     * de activar el filtro Label de ParaView. El texto se centra en
+     * (@p centerX, @p centerY) y se sitúa ligeramente por delante del plano
+     * del grafo para evitar el z-fighting.
+     *
+     * @param text Texto que se desea dibujar.
+     * @param centerX Coordenada X del centro del texto.
+     * @param centerY Coordenada Y del centro del texto.
+     * @param z Coordenada Z del texto.
+     * @param pixel Lado de un píxel de texto.
+     * @param kind Tipo de celda: 3 para ciudades, 4 para distancias.
+     * @param edgeId Arista asociada, o -1 para una etiqueta de nodo.
+     * @param edgeFrom Vértice origen asociado, o -1.
+     * @param edgeTo Vértice destino asociado, o -1.
+     * @param weight Peso asociado, o 0 para una etiqueta de nodo.
+     * @param points Puntos de la exportación.
+     * @param quads Cuadros de texto de la exportación.
+     * @param refs Referencias por punto; se añaden ceros si @p trackRefs.
+     * @param cells Celdas de la exportación.
+     * @param trackRefs Indica si se deben mantener las referencias por punto.
+     */
+    static void appendVtkTextGeometry(
+        const std::string& text, TD centerX, TD centerY, TD z, TD pixel,
+        TX kind, TL edgeId, TL edgeFrom, TL edgeTo, TD weight,
+        std::vector<VtkPointInfo>& points, std::vector<VtkQuadInfo>& quads,
+        std::vector<TL>& refs, std::vector<VtkCellInfo>& cells,
+        bool trackRefs) {
+        if (text.empty() || pixel <= 0.0) return;
+
+        const TD width = vtkTextWidth(text, pixel);
+        const TD height = 7.0 * pixel;
+        const TD left = centerX - width * 0.5;
+        const TD top = centerY + height * 0.5;
+
+        for (TS i = 0; i < text.size(); ++i) {
+            char ch = text[i];
+            if (ch >= 'a' && ch <= 'z') ch = static_cast<char>(ch - 'a' + 'A');
+
+            unsigned char rows[7];
+            vtkGlyphRows(ch, rows);
+            const TD charLeft = left + static_cast<TD>(i) * 6.0 * pixel;
+
+            for (TX row = 0; row < 7; ++row) {
+                for (TX col = 0; col < 5; ++col) {
+                    if ((rows[row] & (1u << (4 - col))) == 0) continue;
+
+                    const TD x = charLeft + static_cast<TD>(col) * pixel;
+                    const TD y = top - static_cast<TD>(row + 1) * pixel;
+                    const TS base = points.size();
+
+                    points.push_back({x, y, z, -1, 0, 0, 0, 0, ""});
+                    points.push_back({x + pixel, y, z, -1, 0, 0, 0, 0, ""});
+                    points.push_back({x + pixel, y + pixel, z, -1, 0, 0, 0, 0, ""});
+                    points.push_back({x, y + pixel, z, -1, 0, 0, 0, 0, ""});
+                    quads.push_back({base, base + 1, base + 2, base + 3});
+                    cells.push_back({kind, weight, 0, edgeId, edgeFrom, edgeTo, 0, ""});
+
+                    if (trackRefs) {
+                        refs.push_back(0);
+                        refs.push_back(0);
+                        refs.push_back(0);
+                        refs.push_back(0);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * @brief Reúne la geometría y los metadatos que se exportan a VTK.
+     *
+     * Los puntos originales aparecen primero y después cuatro puntos por nodo
+     * que forman los rombos visuales. Las celdas se ordenan como vértices,
+     * aristas y rombos. Las etiquetas de los puntos auxiliares quedan vacías
+     * para no duplicar los nombres en el filtro Label de ParaView.
+     *
+     * @param path Camino que se desea resaltar; por defecto, ninguno.
+     * @return Datos preparados para escribir en formato legacy o XML.
+     * @note Debe llamarse con el mutex del grafo bloqueado.
+     */
+    VtkExportData buildVtkExportData(const Path& path) const {
+        VtkExportData data;
         const TS vertexCount = m_order.size();
+        data.vertexCount = vertexCount;
         const auto edgeList = edgesUnlocked();
 
         std::map<value_type, TS, Compare> index(m_comp);
@@ -974,56 +1177,486 @@ public:
             return false;
         };
 
+        std::vector<TL> degree(vertexCount, 0);
+        std::vector<TL> inDegree(vertexCount, 0);
+        std::vector<TL> outDegree(vertexCount, 0);
+
         std::vector<std::pair<TS, TS>> lines;
         std::vector<TX> lineOnPath;
+        std::vector<TD> lineWeight;
+        std::vector<TX> lineDirected;
+        std::vector<TL> lineFrom;
+        std::vector<TL> lineTo;
+        std::vector<std::string> lineLabel;
+        lines.reserve(edgeList.size());
+        lineOnPath.reserve(edgeList.size());
+        lineWeight.reserve(edgeList.size());
+        lineDirected.reserve(edgeList.size());
+        lineFrom.reserve(edgeList.size());
+        lineTo.reserve(edgeList.size());
+        lineLabel.reserve(edgeList.size());
+
         for (const auto& edge : edgeList) {
             auto from = index.find(edge.from);
             auto to   = index.find(edge.to);
             if (from == index.end() || to == index.end()) continue;
-            lines.emplace_back(from->second, to->second);
+
+            const TS fromIndex = from->second;
+            const TS toIndex   = to->second;
+
+            lines.emplace_back(fromIndex, toIndex);
             lineOnPath.push_back(isPathEdge(edge) ? 1 : 0);
+            lineWeight.push_back(edge.weight);
+            lineDirected.push_back(edge.directed ? 1 : 0);
+            lineFrom.push_back(static_cast<TL>(fromIndex));
+            lineTo.push_back(static_cast<TL>(toIndex));
+
+            std::ostringstream label;
+            label << edge.from << (edge.directed ? " -> " : " -- ")
+                  << edge.to << " [" << edge.weight << "]";
+            lineLabel.push_back(label.str());
+
+            if (edge.directed) {
+                ++outDegree[fromIndex];
+                ++inDegree[toIndex];
+            } else {
+                // En un grafo no dirigido no hay una orientación real: se
+                // refleja el grado en ambos contadores para que sean útiles.
+                ++outDegree[fromIndex];
+                ++outDegree[toIndex];
+                ++inDegree[fromIndex];
+                ++inDegree[toIndex];
+            }
+            ++degree[fromIndex];
+            ++degree[toIndex];
         }
 
+        TD minX = 0.0, maxX = 0.0;
+        TD minY = 0.0, maxY = 0.0;
+        TD minZ = 0.0, maxZ = 0.0;
+        if (vertexCount > 0) {
+            minX = maxX = m_order[0]->x();
+            minY = maxY = m_order[0]->y();
+            minZ = maxZ = m_order[0]->z();
+            for (auto node : m_order) {
+                minX = std::min(minX, node->x());
+                maxX = std::max(maxX, node->x());
+                minY = std::min(minY, node->y());
+                maxY = std::max(maxY, node->y());
+                minZ = std::min(minZ, node->z());
+                maxZ = std::max(maxZ, node->z());
+            }
+        }
+        const TD span = std::max({maxX - minX, maxY - minY, maxZ - minZ});
+        const TD markerRadius = span > 0.0 ? span * 0.012 : 1.0;
+
+        auto nodeLabel = [](const value_type& value) {
+            std::ostringstream label;
+            label << std::setprecision(17) << value;
+            return label.str();
+        };
+
+        data.points.reserve(vertexCount * 5);
+        data.markers.reserve(vertexCount);
+        data.cells.reserve(vertexCount * 2 + lines.size());
+        if constexpr (std::is_arithmetic_v<Ref>)
+            data.refs.reserve(vertexCount * 5);
+
+        for (TS i = 0; i < vertexCount; ++i) {
+            auto node = m_order[i];
+            data.points.push_back({node->x(), node->y(), node->z(),
+                                   static_cast<TL>(i), degree[i], inDegree[i],
+                                   outDegree[i], pointOnPath[i],
+                                   nodeLabel(node->getValue())});
+            if constexpr (std::is_arithmetic_v<Ref>)
+                data.refs.push_back(static_cast<TL>(node->getRef()));
+        }
+
+        // Cuatro puntos por nodo: derecha, arriba, izquierda y abajo.
+        for (TS i = 0; i < vertexCount; ++i) {
+            auto node = m_order[i];
+            const TS base = vertexCount + i * 4;
+            const TX onPath = pointOnPath[i];
+            data.points.push_back({node->x() + markerRadius, node->y(),
+                                   node->z(), -1, 0, 0, 0, onPath, ""});
+            data.points.push_back({node->x(), node->y() + markerRadius,
+                                   node->z(), -1, 0, 0, 0, onPath, ""});
+            data.points.push_back({node->x() - markerRadius, node->y(),
+                                   node->z(), -1, 0, 0, 0, onPath, ""});
+            data.points.push_back({node->x(), node->y() - markerRadius,
+                                   node->z(), -1, 0, 0, 0, onPath, ""});
+            if constexpr (std::is_arithmetic_v<Ref>) {
+                data.refs.push_back(0);
+                data.refs.push_back(0);
+                data.refs.push_back(0);
+                data.refs.push_back(0);
+            }
+            data.markers.push_back({base, base + 1, base + 2, base + 3});
+        }
+
+        for (TS i = 0; i < vertexCount; ++i) {
+            data.cells.push_back({0, 0.0, 0, -1, -1, -1, pointOnPath[i],
+                                  nodeLabel(m_order[i]->getValue())});
+        }
+        for (TS i = 0; i < lines.size(); ++i) {
+            data.cells.push_back({1, lineWeight[i], lineDirected[i],
+                                  static_cast<TL>(i), lineFrom[i], lineTo[i],
+                                  lineOnPath[i], lineLabel[i]});
+        }
+        for (TS i = 0; i < vertexCount; ++i) {
+            data.cells.push_back({2, 0.0, 0, -1, -1, -1, pointOnPath[i], ""});
+        }
+
+        // Las etiquetas se dibujan como glifos 5x7 para que las ciudades y las
+        // distancias se vean directamente en el archivo, sin depender del
+        // filtro Label de ParaView. El texto se coloca ligeramente por delante
+        // del plano del grafo para evitar el z-fighting.
+        constexpr bool trackRefs = std::is_arithmetic_v<Ref>;
+        const TD labelPixel = markerRadius / 7.0;
+        const TD labelZOffset = markerRadius * 0.15;
+
+        for (TS i = 0; i < vertexCount; ++i) {
+            const std::string label = nodeLabel(m_order[i]->getValue());
+            const TD width = vtkTextWidth(label, labelPixel);
+            const TD centerX = m_order[i]->x() + markerRadius * 1.35 +
+                               width * 0.5;
+            appendVtkTextGeometry(
+                label, centerX, m_order[i]->y(),
+                m_order[i]->z() + labelZOffset, labelPixel, 3, -1, -1, -1,
+                0.0, data.points, data.labelQuads, data.refs, data.cells,
+                trackRefs);
+        }
+
+        for (TS i = 0; i < lines.size(); ++i) {
+            const TS from = lines[i].first;
+            const TS to   = lines[i].second;
+            const auto& a = data.points[from];
+            const auto& b = data.points[to];
+            const TD dx = b.x - a.x;
+            const TD dy = b.y - a.y;
+            const TD length = std::hypot(dx, dy);
+            if (length <= 0.0) continue;
+
+            std::ostringstream label;
+            label << std::setprecision(6) << lineWeight[i];
+
+            // Desplaza el peso hacia un lado de la arista para no taparla.
+            const TD normalX = -dy / length;
+            const TD normalY = dx / length;
+            const TD centerX = (a.x + b.x) * 0.5 +
+                               normalX * markerRadius * 1.25;
+            const TD centerY = (a.y + b.y) * 0.5 +
+                               normalY * markerRadius * 1.25;
+            appendVtkTextGeometry(
+                label.str(), centerX, centerY,
+                (a.z + b.z) * 0.5 + labelZOffset, labelPixel, 4,
+                static_cast<TL>(i), lineFrom[i], lineTo[i], lineWeight[i],
+                data.points, data.labelQuads, data.refs, data.cells,
+                trackRefs);
+        }
+
+        data.lines = std::move(lines);
+        return data;
+    }
+
+public:
+    /**
+     * @brief Escribe el grafo en un archivo VTK legacy (POLYDATA).
+     *
+     * El archivo puede abrirse con ParaView. Además de la geometría, se
+     * exportan arrays para colorear y etiquetar el grafo:
+     *
+     * - En los puntos: `ref` (si es aritmética), `vertex_id`, `degree`,
+     *   `in_degree`, `out_degree`, `on_path` y la etiqueta `node_label`.
+     *   En grafos no dirigidos, `in_degree` y `out_degree` coinciden con el
+     *   número de aristas incidentes.
+     * - En las celdas: `cell_kind`, `weight`, `directed`, `edge_id`,
+     *   `edge_from`, `edge_to`, `on_path` y la etiqueta `edge_label`.
+     *   `cell_kind` vale 0 para los vértices, 1 para las aristas, 2 para
+     *   los pequeños rombos que hacen visibles los nodos, 3 para los glifos
+     *   de las ciudades y 4 para los glifos de las distancias.
+     *
+     * Los nodos se escriben como celdas `VERTICES` y además como pequeños
+     * rombos poligonales. Así se ven tanto en la representación Surface como
+     * en Points de ParaView. Las ciudades se dibujan junto a cada nodo y los
+     * pesos en el centro de cada arista mediante glifos 5x7, de modo que las
+     * etiquetas se ven sin activar ningún filtro. En el filtro Label también
+     * se pueden usar `node_label` o `edge_label`; los escalares permiten
+     * colorear nodos y aristas. El escalar `on_path` resalta el camino
+     * indicado.
+     *
+     * @param filename Ruta del archivo VTK que se desea crear.
+     * @param path Camino que se desea resaltar; por defecto, ninguno.
+     * @throws std::runtime_error Si no se puede abrir @p filename.
+     */
+    void writeVTK(const std::string& filename, const Path& path = Path{}) const {
+        std::lock_guard lock(this->m_mutex);
+        const VtkExportData data = buildVtkExportData(path);
+
+        std::ofstream out(filename);
+        if (!out)
+            throw std::runtime_error("Graph::writeVTK(): no se pudo abrir " + filename);
+
+        out << std::setprecision(17);
         out << "# vtk DataFile Version 3.0\n";
         out << "Graph visualization\n";
         out << "ASCII\n";
         out << "DATASET POLYDATA\n";
-        out << std::setprecision(17);
-        out << "POINTS " << vertexCount << " double\n";
-        for (auto node : m_order)
-            out << node->x() << " " << node->y() << " " << node->z() << "\n";
+        out << "POINTS " << data.points.size() << " double\n";
+        for (const auto& point : data.points)
+            out << point.x << " " << point.y << " " << point.z << "\n";
 
-        out << "VERTICES " << vertexCount << " " << vertexCount * 2 << "\n";
-        for (TS i = 0; i < vertexCount; ++i)
+        out << "VERTICES " << data.vertexCount << " " << data.vertexCount * 2 << "\n";
+        for (TS i = 0; i < data.vertexCount; ++i)
             out << "1 " << i << "\n";
 
-        out << "LINES " << lines.size() << " " << lines.size() * 3 << "\n";
-        for (const auto& line : lines)
+        out << "LINES " << data.lines.size() << " " << data.lines.size() * 3 << "\n";
+        for (const auto& line : data.lines)
             out << "2 " << line.first << " " << line.second << "\n";
 
-        out << "POINT_DATA " << vertexCount << "\n";
-        if constexpr (std::is_arithmetic_v<Ref>) {
-            out << "SCALARS ref long 1\n";
+        const TS quadCount = data.markers.size() + data.labelQuads.size();
+        out << "POLYGONS " << quadCount << " " << quadCount * 5 << "\n";
+        for (const auto& marker : data.markers)
+            out << "4 " << marker.a << " " << marker.b << " "
+                << marker.c << " " << marker.d << "\n";
+        for (const auto& quad : data.labelQuads)
+            out << "4 " << quad.a << " " << quad.b << " "
+                << quad.c << " " << quad.d << "\n";
+
+        if (!data.points.empty()) {
+            out << "POINT_DATA " << data.points.size() << "\n";
+            if constexpr (std::is_arithmetic_v<Ref>) {
+                out << "SCALARS ref long 1\n";
+                out << "LOOKUP_TABLE default\n";
+                for (auto ref : data.refs) out << ref << "\n";
+            }
+
+            out << "SCALARS vertex_id long 1\n";
             out << "LOOKUP_TABLE default\n";
-            for (auto node : m_order)
-                out << static_cast<TL>(node->getRef()) << "\n";
+            for (const auto& point : data.points) out << point.vertexId << "\n";
+
+            out << "SCALARS degree long 1\n";
+            out << "LOOKUP_TABLE default\n";
+            for (const auto& point : data.points) out << point.degree << "\n";
+
+            out << "SCALARS in_degree long 1\n";
+            out << "LOOKUP_TABLE default\n";
+            for (const auto& point : data.points) out << point.inDegree << "\n";
+
+            out << "SCALARS out_degree long 1\n";
+            out << "LOOKUP_TABLE default\n";
+            for (const auto& point : data.points) out << point.outDegree << "\n";
+
+            out << "SCALARS on_path int 1\n";
+            out << "LOOKUP_TABLE default\n";
+            for (const auto& point : data.points) out << point.onPath << "\n";
+
+            out << "FIELD FieldData 1\n";
+            out << "node_label 1 " << data.points.size() << " string\n";
+            for (const auto& point : data.points) out << point.label << "\n";
         }
-        out << "SCALARS on_path int 1\n";
-        out << "LOOKUP_TABLE default\n";
-        for (auto value : pointOnPath)
-            out << value << "\n";
 
-        const TS cellCount = vertexCount + lines.size();
-        out << "CELL_DATA " << cellCount << "\n";
-        out << "SCALARS cell_kind int 1\n";
-        out << "LOOKUP_TABLE default\n";
-        for (TS i = 0; i < vertexCount; ++i) out << "0\n";
-        for (TS i = 0; i < lines.size(); ++i)     out << "1\n";
+        if (!data.cells.empty()) {
+            out << "CELL_DATA " << data.cells.size() << "\n";
+            out << "SCALARS cell_kind int 1\n";
+            out << "LOOKUP_TABLE default\n";
+            for (const auto& cell : data.cells) out << cell.kind << "\n";
 
-        out << "SCALARS on_path int 1\n";
-        out << "LOOKUP_TABLE default\n";
-        for (auto value : pointOnPath) out << value << "\n";
-        for (auto value : lineOnPath)  out << value << "\n";
+            out << "SCALARS weight double 1\n";
+            out << "LOOKUP_TABLE default\n";
+            for (const auto& cell : data.cells) out << cell.weight << "\n";
+
+            out << "SCALARS directed int 1\n";
+            out << "LOOKUP_TABLE default\n";
+            for (const auto& cell : data.cells) out << cell.directed << "\n";
+
+            out << "SCALARS edge_id long 1\n";
+            out << "LOOKUP_TABLE default\n";
+            for (const auto& cell : data.cells) out << cell.edgeId << "\n";
+
+            out << "SCALARS edge_from long 1\n";
+            out << "LOOKUP_TABLE default\n";
+            for (const auto& cell : data.cells) out << cell.edgeFrom << "\n";
+
+            out << "SCALARS edge_to long 1\n";
+            out << "LOOKUP_TABLE default\n";
+            for (const auto& cell : data.cells) out << cell.edgeTo << "\n";
+
+            out << "SCALARS on_path int 1\n";
+            out << "LOOKUP_TABLE default\n";
+            for (const auto& cell : data.cells) out << cell.onPath << "\n";
+
+            out << "FIELD FieldData 1\n";
+            out << "edge_label 1 " << data.cells.size() << " string\n";
+            for (const auto& cell : data.cells) out << cell.label << "\n";
+        }
+    }
+
+    /**
+     * @brief Escribe el grafo en un archivo VTP (XML PolyData).
+     *
+     * El contenido es equivalente al de writeVTK(): incluye los mismos
+     * puntos, aristas, rombos de nodo, glifos de ciudades y distancias,
+     * escalares y etiquetas. El formato XML evita las limitaciones del VTK
+     * legacy y es el recomendado por ParaView.
+     *
+     * @param filename Ruta del archivo VTP que se desea crear.
+     * @param path Camino que se desea resaltar; por defecto, ninguno.
+     * @throws std::runtime_error Si no se puede abrir @p filename.
+     */
+    void writeVTP(const std::string& filename, const Path& path = Path{}) const {
+        std::lock_guard lock(this->m_mutex);
+        const VtkExportData data = buildVtkExportData(path);
+
+        std::ofstream out(filename);
+        if (!out)
+            throw std::runtime_error("Graph::writeVTP(): no se pudo abrir " + filename);
+
+        out << std::setprecision(17);
+        out << "<?xml version=\"1.0\"?>\n";
+        out << "<VTKFile type=\"PolyData\" version=\"1.0\" "
+               "byte_order=\"LittleEndian\" header_type=\"UInt64\">\n";
+        out << "  <PolyData>\n";
+        const TS quadCount = data.markers.size() + data.labelQuads.size();
+        out << "    <Piece NumberOfPoints=\"" << data.points.size()
+            << "\" NumberOfVerts=\"" << data.vertexCount
+            << "\" NumberOfLines=\"" << data.lines.size()
+            << "\" NumberOfStrips=\"0\" NumberOfPolys=\""
+            << quadCount << "\">\n";
+
+        out << "      <PointData Scalars=\"on_path\">\n";
+        if constexpr (std::is_arithmetic_v<Ref>) {
+            out << "        <DataArray type=\"Int64\" Name=\"ref\" "
+                   "format=\"ascii\">\n";
+            for (auto ref : data.refs) out << ref << " ";
+            out << "\n        </DataArray>\n";
+        }
+
+        auto writeInt64PointArray = [&](const char* name, auto member) {
+            out << "        <DataArray type=\"Int64\" Name=\"" << name
+                << "\" format=\"ascii\">\n";
+            for (const auto& point : data.points)
+                out << point.*member << " ";
+            out << "\n        </DataArray>\n";
+        };
+        auto writeInt32PointArray = [&](const char* name, auto member) {
+            out << "        <DataArray type=\"Int32\" Name=\"" << name
+                << "\" format=\"ascii\">\n";
+            for (const auto& point : data.points)
+                out << point.*member << " ";
+            out << "\n        </DataArray>\n";
+        };
+
+        writeInt64PointArray("vertex_id", &VtkPointInfo::vertexId);
+        writeInt64PointArray("degree", &VtkPointInfo::degree);
+        writeInt64PointArray("in_degree", &VtkPointInfo::inDegree);
+        writeInt64PointArray("out_degree", &VtkPointInfo::outDegree);
+        writeInt32PointArray("on_path", &VtkPointInfo::onPath);
+
+        out << "        <DataArray type=\"String\" Name=\"node_label\" "
+               "format=\"ascii\">\n";
+        for (const auto& point : data.points) {
+            for (unsigned char ch : point.label)
+                out << static_cast<unsigned int>(ch) << " ";
+            out << "0\n";
+        }
+        out << "        </DataArray>\n";
+        out << "      </PointData>\n";
+
+        out << "      <CellData Scalars=\"cell_kind\">\n";
+        auto writeInt32CellArray = [&](const char* name, auto member) {
+            out << "        <DataArray type=\"Int32\" Name=\"" << name
+                << "\" format=\"ascii\">\n";
+            for (const auto& cell : data.cells)
+                out << cell.*member << " ";
+            out << "\n        </DataArray>\n";
+        };
+        auto writeInt64CellArray = [&](const char* name, auto member) {
+            out << "        <DataArray type=\"Int64\" Name=\"" << name
+                << "\" format=\"ascii\">\n";
+            for (const auto& cell : data.cells)
+                out << cell.*member << " ";
+            out << "\n        </DataArray>\n";
+        };
+
+        writeInt32CellArray("cell_kind", &VtkCellInfo::kind);
+        out << "        <DataArray type=\"Float64\" Name=\"weight\" "
+               "format=\"ascii\">\n";
+        for (const auto& cell : data.cells) out << cell.weight << " ";
+        out << "\n        </DataArray>\n";
+        writeInt32CellArray("directed", &VtkCellInfo::directed);
+        writeInt64CellArray("edge_id", &VtkCellInfo::edgeId);
+        writeInt64CellArray("edge_from", &VtkCellInfo::edgeFrom);
+        writeInt64CellArray("edge_to", &VtkCellInfo::edgeTo);
+        writeInt32CellArray("on_path", &VtkCellInfo::onPath);
+
+        out << "        <DataArray type=\"String\" Name=\"edge_label\" "
+               "format=\"ascii\">\n";
+        for (const auto& cell : data.cells) {
+            for (unsigned char ch : cell.label)
+                out << static_cast<unsigned int>(ch) << " ";
+            out << "0\n";
+        }
+        out << "        </DataArray>\n";
+        out << "      </CellData>\n";
+
+        out << "      <Points>\n";
+        out << "        <DataArray type=\"Float64\" NumberOfComponents=\"3\" "
+               "Name=\"Points\" format=\"ascii\">\n";
+        for (const auto& point : data.points)
+            out << "          " << point.x << " " << point.y << " "
+                << point.z << "\n";
+        out << "        </DataArray>\n";
+        out << "      </Points>\n";
+
+        if (data.vertexCount > 0) {
+            out << "      <Verts>\n";
+            out << "        <DataArray type=\"Int64\" Name=\"connectivity\" "
+                   "format=\"ascii\">\n";
+            for (TS i = 0; i < data.vertexCount; ++i) out << i << " ";
+            out << "\n        </DataArray>\n";
+            out << "        <DataArray type=\"Int64\" Name=\"offsets\" "
+                   "format=\"ascii\">\n";
+            for (TS i = 1; i <= data.vertexCount; ++i) out << i << " ";
+            out << "\n        </DataArray>\n";
+            out << "      </Verts>\n";
+        }
+
+        if (!data.lines.empty()) {
+            out << "      <Lines>\n";
+            out << "        <DataArray type=\"Int64\" Name=\"connectivity\" "
+                   "format=\"ascii\">\n";
+            for (const auto& line : data.lines)
+                out << line.first << " " << line.second << " ";
+            out << "\n        </DataArray>\n";
+            out << "        <DataArray type=\"Int64\" Name=\"offsets\" "
+                   "format=\"ascii\">\n";
+            for (TS i = 1; i <= data.lines.size(); ++i) out << i * 2 << " ";
+            out << "\n        </DataArray>\n";
+            out << "      </Lines>\n";
+        }
+
+        if (quadCount > 0) {
+            out << "      <Polys>\n";
+            out << "        <DataArray type=\"Int64\" Name=\"connectivity\" "
+                   "format=\"ascii\">\n";
+            for (const auto& marker : data.markers)
+                out << marker.a << " " << marker.b << " " << marker.c << " "
+                    << marker.d << " ";
+            for (const auto& quad : data.labelQuads)
+                out << quad.a << " " << quad.b << " " << quad.c << " "
+                    << quad.d << " ";
+            out << "\n        </DataArray>\n";
+            out << "        <DataArray type=\"Int64\" Name=\"offsets\" "
+                   "format=\"ascii\">\n";
+            for (TS i = 1; i <= quadCount; ++i) out << i * 4 << " ";
+            out << "\n        </DataArray>\n";
+            out << "      </Polys>\n";
+        }
+
+        out << "    </Piece>\n";
+        out << "  </PolyData>\n";
+        out << "</VTKFile>\n";
     }
 
     /**

@@ -1,0 +1,96 @@
+\doxysection{containers/cb\+\_\+tree\+\_\+page.h File Reference}
+\hypertarget{cb__tree__page_8h}{}\label{cb__tree__page_8h}\index{containers/cb\_tree\_page.h@{containers/cb\_tree\_page.h}}
+
+
+Página, nodo e iterador internos de un B Tree clásico.  
+
+
+{\ttfamily \#include $<$algorithm$>$}\newline
+{\ttfamily \#include $<$cstddef$>$}\newline
+{\ttfamily \#include $<$functional$>$}\newline
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$utility$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include "{}../types.\+h"{}}\newline
+{\ttfamily \#include "{}General\+Container.\+h"{}}\newline
+{\ttfamily \#include "{}General\+Node.\+h"{}}\newline
+{\ttfamily \#include "{}General\+Iterator.\+h"{}}\newline
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+class \mbox{\hyperlink{classBTreeNode}{BTree\+Node$<$ T, \+\_\+\+Ref $>$}}
+\begin{DoxyCompactList}\small\item\em Elemento almacenado en una página del B Tree. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structBTreeBaseTraits}{BTree\+Base\+Traits$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$}}
+\begin{DoxyCompactList}\small\item\em Tipos base de página e iteradores de un B Tree. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structBTreeTraits}{BTree\+Traits$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$}}
+\begin{DoxyCompactList}\small\item\em Traits completos de un B Tree con orden por defecto. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structBTreeAscTraits}{BTree\+Asc\+Traits$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$}}
+\begin{DoxyCompactList}\small\item\em Traits de un B Tree con orden ascendente. \end{DoxyCompactList}\item 
+struct \mbox{\hyperlink{structBTreeDescTraits}{BTree\+Desc\+Traits$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$}}
+\begin{DoxyCompactList}\small\item\em Traits de un B Tree con orden descendente. \end{DoxyCompactList}\item 
+class \mbox{\hyperlink{classCBTreePage}{CBTree\+Page$<$ T, \+\_\+\+Ref, \+\_\+\+Compare $>$}}
+\begin{DoxyCompactList}\small\item\em Página de un B Tree clásico. \end{DoxyCompactList}\item 
+class \mbox{\hyperlink{classBTreeIterator}{BTree\+Iterator$<$ Page, Dir $>$}}
+\begin{DoxyCompactList}\small\item\em Iterador in-\/order sobre las claves de un B Tree. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Enumerations}
+\begin{DoxyCompactItemize}
+\item 
+enum \mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0}{bt\+\_\+\+Error\+Code}} \{ \newline
+\mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0a2fa27ed79339aca422a0807812056da5}{bt\+\_\+ok}}
+, \mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0ad6c842fa6ca9ae78897cb82fc05a4900}{bt\+\_\+overflow}}
+, \mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0a544bda0bbca84bb5184ac369c86d6945}{bt\+\_\+underflow}}
+, \mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0adb0c53517d2f9dea6b19df8c9ce57ac5}{bt\+\_\+duplicate}}
+, \newline
+\mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0acc03c7c51b11881e275a0a92f641756c}{bt\+\_\+nofound}}
+, \mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0a789d7a89b04a5147e48a8cd4293c269f}{bt\+\_\+rootmerged}}
+ \}
+\begin{DoxyCompactList}\small\item\em Códigos de error internos conservados por la interfaz clásica. \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Página, nodo e iterador internos de un B Tree clásico. 
+
+Este archivo contiene las piezas de bajo nivel usadas por \doxylink{classBaseBTree}{Base\+BTree}. Una página mantiene hasta un máximo de claves ordenadas y, si no es hoja, un hijo por cada intervalo. La implementación separa estas operaciones de la interfaz pública para que \doxylink{b__tree_8h}{b\+\_\+tree.\+h} se encargue de la concurrencia, la persistencia y la copia/movimiento.
+
+\begin{DoxySeeAlso}{See also}
+\doxylink{classBaseBTree}{Base\+BTree}, \doxylink{classBTreeNode}{BTree\+Node}, \doxylink{classCBTreePage}{CBTree\+Page}, \doxylink{classBTreeIterator}{BTree\+Iterator} 
+\end{DoxySeeAlso}
+
+
+\doxysubsection{Enumeration Type Documentation}
+\Hypertarget{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0}\label{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0} 
+\index{cb\_tree\_page.h@{cb\_tree\_page.h}!bt\_ErrorCode@{bt\_ErrorCode}}
+\index{bt\_ErrorCode@{bt\_ErrorCode}!cb\_tree\_page.h@{cb\_tree\_page.h}}
+\doxysubsubsection{\texorpdfstring{bt\_ErrorCode}{bt\_ErrorCode}}
+{\footnotesize\ttfamily enum \mbox{\hyperlink{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0}{bt\+\_\+\+Error\+Code}}}
+
+
+
+Códigos de error internos conservados por la interfaz clásica. 
+
+La implementación actual utiliza principalmente bt\+\_\+ok, bt\+\_\+overflow y bt\+\_\+duplicate. Los demás valores se conservan por compatibilidad con la interfaz original. \begin{DoxyEnumFields}{Enumerator}
+\raisebox{\heightof{T}}[0pt][0pt]{\index{bt\_ok@{bt\_ok}!cb\_tree\_page.h@{cb\_tree\_page.h}}\index{cb\_tree\_page.h@{cb\_tree\_page.h}!bt\_ok@{bt\_ok}}}\Hypertarget{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0a2fa27ed79339aca422a0807812056da5}\label{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0a2fa27ed79339aca422a0807812056da5} 
+bt\+\_\+ok&Operación completada correctamente. \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{bt\_overflow@{bt\_overflow}!cb\_tree\_page.h@{cb\_tree\_page.h}}\index{cb\_tree\_page.h@{cb\_tree\_page.h}!bt\_overflow@{bt\_overflow}}}\Hypertarget{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0ad6c842fa6ca9ae78897cb82fc05a4900}\label{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0ad6c842fa6ca9ae78897cb82fc05a4900} 
+bt\+\_\+overflow&La página superó su máximo de claves. \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{bt\_underflow@{bt\_underflow}!cb\_tree\_page.h@{cb\_tree\_page.h}}\index{cb\_tree\_page.h@{cb\_tree\_page.h}!bt\_underflow@{bt\_underflow}}}\Hypertarget{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0a544bda0bbca84bb5184ac369c86d6945}\label{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0a544bda0bbca84bb5184ac369c86d6945} 
+bt\+\_\+underflow&La página quedó por debajo de su mínimo. \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{bt\_duplicate@{bt\_duplicate}!cb\_tree\_page.h@{cb\_tree\_page.h}}\index{cb\_tree\_page.h@{cb\_tree\_page.h}!bt\_duplicate@{bt\_duplicate}}}\Hypertarget{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0adb0c53517d2f9dea6b19df8c9ce57ac5}\label{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0adb0c53517d2f9dea6b19df8c9ce57ac5} 
+bt\+\_\+duplicate&La clave ya existe y el árbol es único. \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{bt\_nofound@{bt\_nofound}!cb\_tree\_page.h@{cb\_tree\_page.h}}\index{cb\_tree\_page.h@{cb\_tree\_page.h}!bt\_nofound@{bt\_nofound}}}\Hypertarget{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0acc03c7c51b11881e275a0a92f641756c}\label{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0acc03c7c51b11881e275a0a92f641756c} 
+bt\+\_\+nofound&La clave no fue encontrada. \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{bt\_rootmerged@{bt\_rootmerged}!cb\_tree\_page.h@{cb\_tree\_page.h}}\index{cb\_tree\_page.h@{cb\_tree\_page.h}!bt\_rootmerged@{bt\_rootmerged}}}\Hypertarget{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0a789d7a89b04a5147e48a8cd4293c269f}\label{cb__tree__page_8h_a58732915d1f3b97c501b684138dfd4e0a789d7a89b04a5147e48a8cd4293c269f} 
+bt\+\_\+rootmerged&Código heredado para la fusión o el colapso de la raíz. \\
+\hline
+
+\end{DoxyEnumFields}

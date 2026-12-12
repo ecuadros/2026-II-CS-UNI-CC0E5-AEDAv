@@ -81,7 +81,6 @@ $(function() {
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &lt;iostream&gt;</code><br />
 <code>#include &lt;fstream&gt;</code><br />
-<code>#include &lt;cmath&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;thread&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
@@ -93,7 +92,7 @@ $(function() {
 <code>#include &quot;containers/hashtable.h&quot;</code><br />
 <code>#include &quot;<a class="el" href="graph_8h_source.html">containers/graph.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="rtree_8h_source.html">containers/rtree.h</a>&quot;</code><br />
-<code>#include &quot;containers/b_tree.h&quot;</code><br />
+<code>#include &quot;<a class="el" href="b__tree_8h_source.html">containers/b_tree.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="bplus__tree_8h_source.html">containers/bplus_tree.h</a>&quot;</code><br />
 <code>#include &quot;utilities/printcolored.h&quot;</code><br />
 <code>#include &quot;Demos.h&quot;</code><br />
@@ -195,7 +194,7 @@ const TX&#160;</td><td class="memItemRight" valign="bottom"><b>NThreads</b> = 5<
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Implementación de las demostraciones de los contenedores. </p>
-<p>Cada función <code>Demo...</code> construye uno o más contenedores, ejercita sus operaciones principales y muestra los resultados por la salida estándar. Varias demostraciones también verifican persistencia en archivos de texto, copia/movimiento, concurrencia y exportación a VTK. </p>
+<p>Cada función <code>Demo...</code> construye uno o más contenedores, ejercita sus operaciones principales y muestra los resultados por la salida estándar. Varias demostraciones también verifican persistencia en archivos de texto, copia/movimiento, concurrencia y exportación a VTK/VTP. </p>
 </div><h2 class="groupheader">Function Documentation</h2>
 <a id="ab21e2b677b6bed75a5a6e14c408f48be" name="ab21e2b677b6bed75a5a6e14c408f48be"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab21e2b677b6bed75a5a6e14c408f48be">&#9670;&#160;</a></span>AddOne()</h2>
@@ -315,7 +314,7 @@ template&lt;typename T , typename _Ref &gt; </div>
 
 <p>Demuestra las operaciones del B Tree. </p>
 <p>Cubre inserción con divisiones de página, búsqueda, eliminación con préstamos/fusiones, aplicación de funciones, persistencia, copia, movimiento e inserción concurrente.</p>
-<dl class="section see"><dt>See also</dt><dd>BTree </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="b__tree_8h.html#ad8d087295ea717e259f40da3e06912b1" title="B Tree con los mixins estándar del proyecto.">BTree</a> </dd></dl>
 
 </div>
 </div>
@@ -335,7 +334,7 @@ template&lt;typename T , typename _Ref &gt; </div>
 </div><div class="memdoc">
 
 <p>Demuestra el grafo con el mapa de Rumania de Russell &amp; Norvig. </p>
-<p>Construye el mapa de carreteras, calcula caminos con A* y Dijkstra, serializa el grafo, genera una visualización VTK y comprueba la inserción concurrente de vértices y aristas.</p>
+<p>Construye el mapa de carreteras, calcula caminos con A* y Dijkstra, serializa el grafo, genera visualizaciones VTK/VTP y comprueba la inserción concurrente de vértices y aristas.</p>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classBaseGraph.html" title="Grafo con lista de adyacencia.">BaseGraph</a> </dd></dl>
 
 </div>

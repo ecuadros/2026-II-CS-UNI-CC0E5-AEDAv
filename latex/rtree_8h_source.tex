@@ -666,81 +666,83 @@
 \DoxyCodeLine{01054\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ index\ :\ centers)}
 \DoxyCodeLine{01055\ \ \ \ \ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}1\ "{}}\ <<\ index\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
 \DoxyCodeLine{01056\ }
-\DoxyCodeLine{01057\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}LINES\ "{}}\ <<\ lines.size()\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ lines.size()\ *\ 5\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
-\DoxyCodeLine{01058\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ line\ :\ lines)}
-\DoxyCodeLine{01059\ \ \ \ \ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}5\ "{}}\ <<\ line.a\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ line.b\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ line.c}
-\DoxyCodeLine{01060\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ line.d\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ line.e\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
-\DoxyCodeLine{01061\ }
-\DoxyCodeLine{01062\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!points.empty())\ \{}
-\DoxyCodeLine{01063\ \ \ \ \ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}POINT\_DATA\ "{}}\ <<\ points.size()\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
-\DoxyCodeLine{01064\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ \textcolor{keyword}{constexpr}\ (std::is\_arithmetic\_v<Ref>)\ \{}
-\DoxyCodeLine{01065\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}SCALARS\ ref\ long\ 1\(\backslash\)n"{}};}
-\DoxyCodeLine{01066\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}LOOKUP\_TABLE\ default\(\backslash\)n"{}};}
-\DoxyCodeLine{01067\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ ref\ :\ pointRefs)\ out\ <<\ ref\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
-\DoxyCodeLine{01068\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{01069\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{01070\ }
-\DoxyCodeLine{01071\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TS\ cellCount\ =\ centers.size()\ +\ lines.size();}
-\DoxyCodeLine{01072\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}CELL\_DATA\ "{}}\ <<\ cellCount\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
-\DoxyCodeLine{01073\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}SCALARS\ cell\_kind\ int\ 1\(\backslash\)n"{}};}
-\DoxyCodeLine{01074\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}LOOKUP\_TABLE\ default\(\backslash\)n"{}};}
-\DoxyCodeLine{01075\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (TS\ i\ =\ 0;\ i\ <\ centers.size();\ ++i)\ out\ <<\ \textcolor{stringliteral}{"{}2\(\backslash\)n"{}};}
-\DoxyCodeLine{01076\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ box\ :\ boxes)\ out\ <<\ box.kind\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
-\DoxyCodeLine{01077\ }
-\DoxyCodeLine{01078\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}SCALARS\ level\ int\ 1\(\backslash\)n"{}};}
-\DoxyCodeLine{01079\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}LOOKUP\_TABLE\ default\(\backslash\)n"{}};}
-\DoxyCodeLine{01080\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (TS\ i\ =\ 0;\ i\ <\ centers.size();\ ++i)\ out\ <<\ \textcolor{stringliteral}{"{}0\(\backslash\)n"{}};}
-\DoxyCodeLine{01081\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ box\ :\ boxes)\ out\ <<\ box.level\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
-\DoxyCodeLine{01082\ \ \ \ \ \}}
-\DoxyCodeLine{01083\ }
-\DoxyCodeLine{01094\ \ \ \ \ \textcolor{keyword}{friend}\ std::ostream\&\ \mbox{\hyperlink{classBaseRTree_a882898d59ebd675b9e09fa366c717124}{operator<<}}(std::ostream\&\ os,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classBaseRTree}{MySelf}}\&\ tree)\ \{}
-\DoxyCodeLine{01095\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(tree.m\_mutex);}
-\DoxyCodeLine{01096\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ oldPrecision\ =\ os.precision();}
-\DoxyCodeLine{01097\ \ \ \ \ \ \ \ \ os\ <<\ std::setprecision(17);}
-\DoxyCodeLine{01098\ \ \ \ \ \ \ \ \ os\ <<\ \textcolor{stringliteral}{"{}RTree\ "{}}\ <<\ tree.\mbox{\hyperlink{classBaseRTree_a6587c04f1fe3a271046cd8442cc3eb06}{m\_entries}}.size()\ <<\ \textcolor{stringliteral}{"{}\ "{}}}
-\DoxyCodeLine{01099\ \ \ \ \ \ \ \ \ \ \ \ <<\ tree.\mbox{\hyperlink{classBaseRTree_a4c7f14789b08752abf116c3f6d533605}{m\_maxEntries}}\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ tree.\mbox{\hyperlink{classBaseRTree_a6fd0f81f9de47d5cb0db956e5abec6a5}{m\_minEntries}}\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
-\DoxyCodeLine{01100\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ entry\ :\ tree.\mbox{\hyperlink{classBaseRTree_a6587c04f1fe3a271046cd8442cc3eb06}{m\_entries}})\ \{}
-\DoxyCodeLine{01101\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ rect\ =\ entry-\/>getRect();}
-\DoxyCodeLine{01102\ \ \ \ \ \ \ \ \ \ \ \ \ os\ <<\ \textcolor{stringliteral}{"{}E\ "{}}\ <<\ entry-\/>getValue()\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ entry-\/>getRef()\ <<\ \textcolor{stringliteral}{"{}\ "{}}}
-\DoxyCodeLine{01103\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ rect.xmin\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ rect.ymin\ <<\ \textcolor{stringliteral}{"{}\ "{}}}
-\DoxyCodeLine{01104\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ rect.xmax\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ rect.ymax\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
-\DoxyCodeLine{01105\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{01106\ \ \ \ \ \ \ \ \ os.precision(oldPrecision);}
-\DoxyCodeLine{01107\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ os;}
-\DoxyCodeLine{01108\ \ \ \ \ \}}
-\DoxyCodeLine{01109\ }
-\DoxyCodeLine{01120\ \ \ \ \ \textcolor{keyword}{friend}\ std::istream\&\ \mbox{\hyperlink{classBaseRTree_a0db51a64818430ee9f258f5578c2a6f3}{operator>>}}(std::istream\&\ is,\ \mbox{\hyperlink{classBaseRTree}{MySelf}}\&\ tree)\ \{}
-\DoxyCodeLine{01121\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(tree.m\_mutex);}
-\DoxyCodeLine{01122\ \ \ \ \ \ \ \ \ tree.\mbox{\hyperlink{classBaseRTree_a3398da6bb5e3f1a392a083bb03745944}{clearUnlocked}}();}
-\DoxyCodeLine{01123\ }
-\DoxyCodeLine{01124\ \ \ \ \ \ \ \ \ std::string\ tag;}
-\DoxyCodeLine{01125\ \ \ \ \ \ \ \ \ TS\ count\ =\ 0;}
-\DoxyCodeLine{01126\ \ \ \ \ \ \ \ \ TS\ maxEntries\ =\ 4;}
-\DoxyCodeLine{01127\ \ \ \ \ \ \ \ \ TS\ minEntries\ =\ 0;}
-\DoxyCodeLine{01128\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!(is\ >>\ tag\ >>\ count\ >>\ maxEntries\ >>\ minEntries)\ ||\ tag\ !=\ \textcolor{stringliteral}{"{}RTree"{}})\ \{}
-\DoxyCodeLine{01129\ \ \ \ \ \ \ \ \ \ \ \ \ is.setstate(std::ios::failbit);}
-\DoxyCodeLine{01130\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ is;}
-\DoxyCodeLine{01131\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{01132\ }
-\DoxyCodeLine{01133\ \ \ \ \ \ \ \ \ tree.\mbox{\hyperlink{classBaseRTree_a4c7f14789b08752abf116c3f6d533605}{m\_maxEntries}}\ =\ normalizeMax(maxEntries);}
-\DoxyCodeLine{01134\ \ \ \ \ \ \ \ \ tree.\mbox{\hyperlink{classBaseRTree_a6fd0f81f9de47d5cb0db956e5abec6a5}{m\_minEntries}}\ =\ normalizeMin(tree.\mbox{\hyperlink{classBaseRTree_a4c7f14789b08752abf116c3f6d533605}{m\_maxEntries}},\ minEntries);}
-\DoxyCodeLine{01135\ }
-\DoxyCodeLine{01136\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (TS\ i\ =\ 0;\ i\ <\ count;\ ++i)\ \{}
-\DoxyCodeLine{01137\ \ \ \ \ \ \ \ \ \ \ \ \ TC\ kind;}
-\DoxyCodeLine{01138\ \ \ \ \ \ \ \ \ \ \ \ \ value\_type\ value;}
-\DoxyCodeLine{01139\ \ \ \ \ \ \ \ \ \ \ \ \ Ref\ ref;}
-\DoxyCodeLine{01140\ \ \ \ \ \ \ \ \ \ \ \ \ TD\ xmin,\ ymin,\ xmax,\ ymax;}
-\DoxyCodeLine{01141\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!(is\ >>\ kind\ >>\ value\ >>\ ref\ >>\ xmin\ >>\ ymin\ >>\ xmax\ >>\ ymax)\ ||}
-\DoxyCodeLine{01142\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ (kind\ !=\ \textcolor{charliteral}{'E'}\ \&\&\ kind\ !=\ \textcolor{charliteral}{'e'}))\ \{}
-\DoxyCodeLine{01143\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ is.setstate(std::ios::failbit);}
-\DoxyCodeLine{01144\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ is;}
-\DoxyCodeLine{01145\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{01146\ \ \ \ \ \ \ \ \ \ \ \ \ tree.\mbox{\hyperlink{classBaseRTree_a921bb568a5434c878392360a9b266b3a}{insertUnlocked}}(value,\ ref,\ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}(xmin,\ ymin,\ xmax,\ ymax));}
-\DoxyCodeLine{01147\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{01148\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ is;}
-\DoxyCodeLine{01149\ \ \ \ \ \}}
-\DoxyCodeLine{01150\ \};}
-\DoxyCodeLine{01151\ }
-\DoxyCodeLine{01152\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ \_\_RTREE\_H\_\_}}
+\DoxyCodeLine{01057\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Cada\ rectangulo\ se\ escribe\ como\ una\ celda\ de\ 5\ puntos:\ el}}
+\DoxyCodeLine{01058\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ indicador\ de\ cantidad\ (5)\ mas\ los\ cinco\ indices\ a,\ b,\ c,\ d\ y\ e.}}
+\DoxyCodeLine{01059\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}LINES\ "{}}\ <<\ lines.size()\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ lines.size()\ *\ 6\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01060\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ line\ :\ lines)}
+\DoxyCodeLine{01061\ \ \ \ \ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}5\ "{}}\ <<\ line.a\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ line.b\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ line.c}
+\DoxyCodeLine{01062\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ line.d\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ line.e\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01063\ }
+\DoxyCodeLine{01064\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!points.empty())\ \{}
+\DoxyCodeLine{01065\ \ \ \ \ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}POINT\_DATA\ "{}}\ <<\ points.size()\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01066\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ \textcolor{keyword}{constexpr}\ (std::is\_arithmetic\_v<Ref>)\ \{}
+\DoxyCodeLine{01067\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}SCALARS\ ref\ long\ 1\(\backslash\)n"{}};}
+\DoxyCodeLine{01068\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}LOOKUP\_TABLE\ default\(\backslash\)n"{}};}
+\DoxyCodeLine{01069\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ ref\ :\ pointRefs)\ out\ <<\ ref\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01070\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01071\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01072\ }
+\DoxyCodeLine{01073\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ TS\ cellCount\ =\ centers.size()\ +\ lines.size();}
+\DoxyCodeLine{01074\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}CELL\_DATA\ "{}}\ <<\ cellCount\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01075\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}SCALARS\ cell\_kind\ int\ 1\(\backslash\)n"{}};}
+\DoxyCodeLine{01076\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}LOOKUP\_TABLE\ default\(\backslash\)n"{}};}
+\DoxyCodeLine{01077\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (TS\ i\ =\ 0;\ i\ <\ centers.size();\ ++i)\ out\ <<\ \textcolor{stringliteral}{"{}2\(\backslash\)n"{}};}
+\DoxyCodeLine{01078\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ box\ :\ boxes)\ out\ <<\ box.kind\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01079\ }
+\DoxyCodeLine{01080\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}SCALARS\ level\ int\ 1\(\backslash\)n"{}};}
+\DoxyCodeLine{01081\ \ \ \ \ \ \ \ \ out\ <<\ \textcolor{stringliteral}{"{}LOOKUP\_TABLE\ default\(\backslash\)n"{}};}
+\DoxyCodeLine{01082\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (TS\ i\ =\ 0;\ i\ <\ centers.size();\ ++i)\ out\ <<\ \textcolor{stringliteral}{"{}0\(\backslash\)n"{}};}
+\DoxyCodeLine{01083\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ box\ :\ boxes)\ out\ <<\ box.level\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01084\ \ \ \ \ \}}
+\DoxyCodeLine{01085\ }
+\DoxyCodeLine{01096\ \ \ \ \ \textcolor{keyword}{friend}\ std::ostream\&\ \mbox{\hyperlink{classBaseRTree_a882898d59ebd675b9e09fa366c717124}{operator<<}}(std::ostream\&\ os,\ \textcolor{keyword}{const}\ \mbox{\hyperlink{classBaseRTree}{MySelf}}\&\ tree)\ \{}
+\DoxyCodeLine{01097\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(tree.m\_mutex);}
+\DoxyCodeLine{01098\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\ oldPrecision\ =\ os.precision();}
+\DoxyCodeLine{01099\ \ \ \ \ \ \ \ \ os\ <<\ std::setprecision(17);}
+\DoxyCodeLine{01100\ \ \ \ \ \ \ \ \ os\ <<\ \textcolor{stringliteral}{"{}RTree\ "{}}\ <<\ tree.\mbox{\hyperlink{classBaseRTree_a6587c04f1fe3a271046cd8442cc3eb06}{m\_entries}}.size()\ <<\ \textcolor{stringliteral}{"{}\ "{}}}
+\DoxyCodeLine{01101\ \ \ \ \ \ \ \ \ \ \ \ <<\ tree.\mbox{\hyperlink{classBaseRTree_a4c7f14789b08752abf116c3f6d533605}{m\_maxEntries}}\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ tree.\mbox{\hyperlink{classBaseRTree_a6fd0f81f9de47d5cb0db956e5abec6a5}{m\_minEntries}}\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01102\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\textcolor{keyword}{auto}\ entry\ :\ tree.\mbox{\hyperlink{classBaseRTree_a6587c04f1fe3a271046cd8442cc3eb06}{m\_entries}})\ \{}
+\DoxyCodeLine{01103\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keyword}{auto}\&\ rect\ =\ entry-\/>getRect();}
+\DoxyCodeLine{01104\ \ \ \ \ \ \ \ \ \ \ \ \ os\ <<\ \textcolor{stringliteral}{"{}E\ "{}}\ <<\ entry-\/>getValue()\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ entry-\/>getRef()\ <<\ \textcolor{stringliteral}{"{}\ "{}}}
+\DoxyCodeLine{01105\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ rect.xmin\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ rect.ymin\ <<\ \textcolor{stringliteral}{"{}\ "{}}}
+\DoxyCodeLine{01106\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ <<\ rect.xmax\ <<\ \textcolor{stringliteral}{"{}\ "{}}\ <<\ rect.ymax\ <<\ \textcolor{stringliteral}{"{}\(\backslash\)n"{}};}
+\DoxyCodeLine{01107\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01108\ \ \ \ \ \ \ \ \ os.precision(oldPrecision);}
+\DoxyCodeLine{01109\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ os;}
+\DoxyCodeLine{01110\ \ \ \ \ \}}
+\DoxyCodeLine{01111\ }
+\DoxyCodeLine{01122\ \ \ \ \ \textcolor{keyword}{friend}\ std::istream\&\ \mbox{\hyperlink{classBaseRTree_a0db51a64818430ee9f258f5578c2a6f3}{operator>>}}(std::istream\&\ is,\ \mbox{\hyperlink{classBaseRTree}{MySelf}}\&\ tree)\ \{}
+\DoxyCodeLine{01123\ \ \ \ \ \ \ \ \ std::lock\_guard\ lock(tree.m\_mutex);}
+\DoxyCodeLine{01124\ \ \ \ \ \ \ \ \ tree.\mbox{\hyperlink{classBaseRTree_a3398da6bb5e3f1a392a083bb03745944}{clearUnlocked}}();}
+\DoxyCodeLine{01125\ }
+\DoxyCodeLine{01126\ \ \ \ \ \ \ \ \ std::string\ tag;}
+\DoxyCodeLine{01127\ \ \ \ \ \ \ \ \ TS\ count\ =\ 0;}
+\DoxyCodeLine{01128\ \ \ \ \ \ \ \ \ TS\ maxEntries\ =\ 4;}
+\DoxyCodeLine{01129\ \ \ \ \ \ \ \ \ TS\ minEntries\ =\ 0;}
+\DoxyCodeLine{01130\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!(is\ >>\ tag\ >>\ count\ >>\ maxEntries\ >>\ minEntries)\ ||\ tag\ !=\ \textcolor{stringliteral}{"{}RTree"{}})\ \{}
+\DoxyCodeLine{01131\ \ \ \ \ \ \ \ \ \ \ \ \ is.setstate(std::ios::failbit);}
+\DoxyCodeLine{01132\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ is;}
+\DoxyCodeLine{01133\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01134\ }
+\DoxyCodeLine{01135\ \ \ \ \ \ \ \ \ tree.\mbox{\hyperlink{classBaseRTree_a4c7f14789b08752abf116c3f6d533605}{m\_maxEntries}}\ =\ normalizeMax(maxEntries);}
+\DoxyCodeLine{01136\ \ \ \ \ \ \ \ \ tree.\mbox{\hyperlink{classBaseRTree_a6fd0f81f9de47d5cb0db956e5abec6a5}{m\_minEntries}}\ =\ normalizeMin(tree.\mbox{\hyperlink{classBaseRTree_a4c7f14789b08752abf116c3f6d533605}{m\_maxEntries}},\ minEntries);}
+\DoxyCodeLine{01137\ }
+\DoxyCodeLine{01138\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (TS\ i\ =\ 0;\ i\ <\ count;\ ++i)\ \{}
+\DoxyCodeLine{01139\ \ \ \ \ \ \ \ \ \ \ \ \ TC\ kind;}
+\DoxyCodeLine{01140\ \ \ \ \ \ \ \ \ \ \ \ \ value\_type\ value;}
+\DoxyCodeLine{01141\ \ \ \ \ \ \ \ \ \ \ \ \ Ref\ ref;}
+\DoxyCodeLine{01142\ \ \ \ \ \ \ \ \ \ \ \ \ TD\ xmin,\ ymin,\ xmax,\ ymax;}
+\DoxyCodeLine{01143\ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!(is\ >>\ kind\ >>\ value\ >>\ ref\ >>\ xmin\ >>\ ymin\ >>\ xmax\ >>\ ymax)\ ||}
+\DoxyCodeLine{01144\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ (kind\ !=\ \textcolor{charliteral}{'E'}\ \&\&\ kind\ !=\ \textcolor{charliteral}{'e'}))\ \{}
+\DoxyCodeLine{01145\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ is.setstate(std::ios::failbit);}
+\DoxyCodeLine{01146\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ is;}
+\DoxyCodeLine{01147\ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01148\ \ \ \ \ \ \ \ \ \ \ \ \ tree.\mbox{\hyperlink{classBaseRTree_a921bb568a5434c878392360a9b266b3a}{insertUnlocked}}(value,\ ref,\ \mbox{\hyperlink{structRTreeRect}{RTreeRect}}(xmin,\ ymin,\ xmax,\ ymax));}
+\DoxyCodeLine{01149\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{01150\ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ is;}
+\DoxyCodeLine{01151\ \ \ \ \ \}}
+\DoxyCodeLine{01152\ \};}
+\DoxyCodeLine{01153\ }
+\DoxyCodeLine{01154\ \textcolor{preprocessor}{\#endif\ }\textcolor{comment}{//\ \_\_RTREE\_H\_\_}}
 
 \end{DoxyCode}
