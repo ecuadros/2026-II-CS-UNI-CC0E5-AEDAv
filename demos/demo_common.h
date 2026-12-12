@@ -139,19 +139,20 @@ void TestPersistenceByTag(const Container& src, const std::string& filename, con
 
 /** @brief Prueba generica de insercion concurrente multihilo para contenedores compatibles. */
 template <demo::ConcurrentInsertable TreeContainer>
-void TestConcurrentInsertByTag(TreeContainer& container, int numThreads, int itemsPerThread, const std::string& label) {
+void TestConcurrentInsertByTag(TreeContainer& container, size_t numThreads, size_t itemsPerThread, const std::string& label) {
+    using ValueT = typename TreeContainer::value_type;
     std::vector<std::thread> workers;
-    for (int t = 0; t < numThreads; ++t) {
+    for (size_t t = 0; t < numThreads; ++t) {
         workers.emplace_back([&container, t, itemsPerThread]() {
-            for (int k = 0; k < itemsPerThread; ++k) {
-                const TX val = static_cast<TX>(t * 1000 + k);
+            for (size_t k = 0; k < itemsPerThread; ++k) {
+                const ValueT val = static_cast<ValueT>(t * 1000 + k);
                 container.insert(val, static_cast<Ref>(val));
             }
         });
     }
     for (auto& w : workers) w.join();
 
-    const size_t expected = static_cast<size_t>(numThreads * itemsPerThread);
+    const size_t expected = numThreads * itemsPerThread;
     assert(container.size() == expected);
     if constexpr (demo::BalancedTreeLike<TreeContainer>) {
         assert(container.isBalanced());

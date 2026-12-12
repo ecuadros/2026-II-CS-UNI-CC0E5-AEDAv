@@ -90,10 +90,14 @@ void DemoGraph() {
     PrintColored(cout, "\n[Prueba 5 - Concurrencia en Graph] Insercion paralela (4 hilos x 25 vertices):", Color::Red);
     UndirectedGraph<TX> concurrentGraph;
     vector<thread> workers;
-    for (int tId = 0; tId < 4; ++tId) {
+    for (size_t tId = 0; tId < 4; ++tId) {
         workers.emplace_back([&, tId]() {
-            for (int k = 0; k < 25; ++k) {
-                concurrentGraph.addVertex(tId * 100 + k, double(tId), double(k), 0.0, k);
+            for (size_t k = 0; k < 25; ++k) {
+                concurrentGraph.addVertex(static_cast<TX>(tId * 100 + k),
+                                          static_cast<Real>(tId),
+                                          static_cast<Real>(k),
+                                          Real{0.0},
+                                          static_cast<Ref>(k));
             }
         });
     }
@@ -103,13 +107,13 @@ void DemoGraph() {
 
     PrintColored(cout, "\n[Prueba 6 - Grafo 3D Grande y VTK] Malla 4x4x3, ruta optima A* y graph_3d_large.vtk:", Color::Red);
     UndirectedGraph<TX> largeGraph;
-    constexpr int nx = 4, ny = 4, nz = 3;
-    auto idxOf = [&](int x, int y, int z) -> size_t {
-        return static_cast<size_t>((z * ny + y) * nx + x);
+    constexpr size_t nx = 4, ny = 4, nz = 3;
+    auto idxOf = [&](size_t x, size_t y, size_t z) -> size_t {
+        return (z * ny + y) * nx + x;
     };
-    for (int z = 0; z < nz; ++z) {
-        for (int y = 0; y < ny; ++y) {
-            for (int x = 0; x < nx; ++x) {
+    for (size_t z = 0; z < nz; ++z) {
+        for (size_t y = 0; y < ny; ++y) {
+            for (size_t x = 0; x < nx; ++x) {
                 const Real px = static_cast<Real>(x) * 2.0;
                 const Real py = static_cast<Real>(y) * 2.0;
                 const Real pz = static_cast<Real>(z) * 2.5 + 0.45 * std::sin(px * 0.7 + py * 0.5);
@@ -125,9 +129,9 @@ void DemoGraph() {
         const Real dz = va.z - vb.z;
         return std::sqrt(dx * dx + dy * dy + dz * dz);
     };
-    for (int z = 0; z < nz; ++z) {
-        for (int y = 0; y < ny; ++y) {
-            for (int x = 0; x < nx; ++x) {
+    for (size_t z = 0; z < nz; ++z) {
+        for (size_t y = 0; y < ny; ++y) {
+            for (size_t x = 0; x < nx; ++x) {
                 const size_t u = idxOf(x, y, z);
                 if (x + 1 < nx) largeGraph.addEdge(u, idxOf(x + 1, y, z), dist3D(u, idxOf(x + 1, y, z)) * (1.0 + 0.1 * ((x + y) % 3)));
                 if (y + 1 < ny) largeGraph.addEdge(u, idxOf(x, y + 1, z), dist3D(u, idxOf(x, y + 1, z)) * (1.0 + 0.15 * ((y + z) % 2)));
