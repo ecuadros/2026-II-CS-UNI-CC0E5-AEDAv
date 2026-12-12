@@ -228,11 +228,11 @@ public:
      * y el grafo sin cambios.
      */
     friend std::istream& operator>>(std::istream& is, BaseGraph& graph) {
-        int directed = 0;
+        size_t directed = 0;   // 0 = no dirigido, 1 = dirigido
         typename Node::Delim d;
         BaseGraph staged(false);
         size_t read = 0;
-        bool ok = (is >> directed >> d) && d == '[' && (is >> d);
+        bool ok = (is >> directed >> d) && directed <= 1 && d == '[' && (is >> d);
         if (ok && d != ']') {
             is.unget();
             ok = false;
@@ -253,7 +253,7 @@ public:
             is.setstate(std::ios::failbit);
             return is;
         }
-        staged.m_directed = directed != 0;
+        staged.m_directed = directed == 1;
         graph = std::move(staged);
         return is;
     }

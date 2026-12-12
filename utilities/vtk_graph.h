@@ -403,7 +403,7 @@ void DrawGraphVtk(const Graph& graph, const std::string& title, const std::strin
     renderer->GetActiveCamera()->Zoom(0.9);
     AddVtkNote(renderer, title, 14, 670, 20);
     AddVtkNote(renderer, note, 14, 645, 14);
-    for (int k = 0; k < 5; ++k)   // leyenda: sin visitar, frontera, cerrado, camino, arista revisada
+    for (size_t k = 0; k < 5; ++k)   // leyenda: sin visitar, frontera, cerrado, camino, arista revisada
         AddVtkNote(renderer, kVtkStateName[k], 14, 14 + 20 * (5 - k), 14, kVtkState[k]);
     AddVtkNote(renderer, "halo gris: inicio y fin", 14, 14, 14, kVtkState[kUnseen]);
 

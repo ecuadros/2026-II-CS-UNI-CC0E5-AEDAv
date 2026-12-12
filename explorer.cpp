@@ -753,7 +753,7 @@ public:
         for (size_t r = 0; r < rows; r += rh)                // puntos de la malla en cada entero
             for (size_t c = 0; c < cols; c += cw) put(r, c, '+', 'g');
         // Carreteras primero (el camino encima), luego ciudades y nombres.
-        for (int pass = 0; pass < 2; ++pass)
+        for (size_t pass = 0; pass < 2; ++pass)
             for (size_t i = 0; i < m_graph.size(); ++i) {
                 const string& u = m_graph.vertex(i);
                 Point a{0, 0}, b{0, 0};
