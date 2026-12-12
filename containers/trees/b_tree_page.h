@@ -14,16 +14,16 @@
 template <typename T>
 class BTreePage {
 public:
-    using value_type = T;
-    using Node       = GeneralNode<T>;
-    using MySelf     = BTreePage<T>;
+    using value_type = T;                ///< Tipo de la clave.
+    using Node       = GeneralNode<T>;   ///< Clave con su `ref`.
+    using MySelf     = BTreePage<T>;     ///< Esta página.
 private:
-    size_t   m_capacity = 3;
-    size_t   m_size     = 0;
-    Node*    m_keys     = nullptr;
-    MySelf** m_children = nullptr;
-    MySelf*  m_parent   = nullptr;
-    MySelf*  m_next     = nullptr;
+    size_t   m_capacity = 3;          ///< Orden m: cabe una clave extra para desbordarse antes del split.
+    size_t   m_size     = 0;          ///< Claves usadas.
+    Node*    m_keys     = nullptr;    ///< Claves ordenadas (arreglo de `m_capacity`).
+    MySelf** m_children = nullptr;    ///< `m_size + 1` hijos; todos nulos en una hoja. La página es su dueña.
+    MySelf*  m_parent   = nullptr;    ///< Página padre; nula en la raíz.
+    MySelf*  m_next     = nullptr;    ///< B+: hoja siguiente a la derecha (no es dueña).
 
     /** @brief Pone `page` como hijo `i` y actualiza su padre. */
     void link(size_t i, MySelf* page) {
@@ -32,12 +32,13 @@ private:
     }
 
 public:
+    /** @brief Página vacía con espacio para `capacity` claves y `capacity + 1` hijos. */
     BTreePage(size_t capacity) : m_capacity(capacity) {
         m_keys     = new Node[m_capacity];
         m_children = new MySelf*[m_capacity + 1]();
     }
 
-    /** @brief Libera la página y sus subárboles. */
+    /** @brief Libera la página y, en cascada, sus subárboles (no sigue `m_next`). */
     ~BTreePage() {
         for (size_t i = 0; i <= m_size; ++i)
             delete m_children[i];
@@ -45,18 +46,18 @@ public:
         delete[] m_keys;
     }
 
-    size_t size()     const { return m_size; }
-    size_t capacity() const { return m_capacity; }
-    bool   empty()  const { return m_size == 0; }
-    bool   isLeaf() const { return m_children[0] == nullptr; }
+    size_t size()     const { return m_size; }                ///< Claves usadas.
+    size_t capacity() const { return m_capacity; }            ///< Claves que caben.
+    bool   empty()  const { return m_size == 0; }             ///< `true` si no tiene claves.
+    bool   isLeaf() const { return m_children[0] == nullptr; } ///< `true` si no tiene hijos.
 
-    Node&       key(size_t i)         { return m_keys[i]; }
-    const Node& key(size_t i)   const { return m_keys[i]; }
-    MySelf*     child(size_t i) const { return m_children[i]; }
-    MySelf*     parent()        const { return m_parent; }
-    void        setChild(size_t i, MySelf* page) { link(i, page); }
-    void        setParent(MySelf* page)          { m_parent = page; }
-    MySelf*     next()          const { return m_next; }
+    Node&       key(size_t i)         { return m_keys[i]; }       ///< Clave `i`.
+    const Node& key(size_t i)   const { return m_keys[i]; }       ///< Clave `i`.
+    MySelf*     child(size_t i) const { return m_children[i]; }   ///< Hijo `i` (de 0 a `size()`).
+    MySelf*     parent()        const { return m_parent; }        ///< Página padre; nula en la raíz.
+    void        setChild(size_t i, MySelf* page) { link(i, page); }   ///< Pone `page` como hijo `i`.
+    void        setParent(MySelf* page)          { m_parent = page; } ///< Cambia el padre.
+    MySelf*     next()          const { return m_next; }          ///< B+: hoja siguiente; nula en la última.
 
     /** @brief Posición de `page` entre los hijos. */
     size_t childIndex(const MySelf* page) const {
@@ -240,8 +241,8 @@ public:
 template <typename T>
 class BTreeIterator : public GeneralIterator<BTreeIterator<T>, GeneralNode<T>> {
 public:
-    using Parent = GeneralIterator<BTreeIterator<T>, GeneralNode<T>>;
-    using Page   = BTreePage<T>;
+    using Parent = GeneralIterator<BTreeIterator<T>, GeneralNode<T>>;   ///< Iterador base.
+    using Page   = BTreePage<T>;                                       ///< Página que recorre.
     using Parent::m_ptr;
 private:
     Page*  m_page  = nullptr;
@@ -288,10 +289,11 @@ public:
     }
 };
 
+/** @brief Rasgos comunes del Árbol B: tipo de nodo e iterador. */
 template <typename T>
 struct BTreeTraits {
-    using Node            = GeneralNode<T>;
-    using ForwardIterator = BTreeIterator<T>;
+    using Node            = GeneralNode<T>;     ///< Nodo `(clave, ref)`.
+    using ForwardIterator = BTreeIterator<T>;   ///< Recorre las claves en orden.
 };
 
 template <typename T>

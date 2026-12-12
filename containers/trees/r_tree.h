@@ -26,26 +26,30 @@ using RTree = BaseRTree<Traits, Callable, Searchable, Applicable, Printable, Rea
 
 /**
  * @brief R-Tree: índice espacial de rectángulos (o puntos) con un valor asociado.
- * @tparam Traits `RTreeTraits<V, T>`.
+ * @tparam Traits `RTreeTraits<V, T, D>` (D = 2 rectángulos, D = 3 cubos).
  * @tparam Mixins Mixins del contenedor.
  */
 template <typename Traits, template <typename> typename... Mixins>
 class BaseRTree : public GeneralContainer<Traits, Mixins...> {
 public:
-    using Parent = GeneralContainer<Traits, Mixins...>;
-    using typename Parent::value_type;          // RTreeEntry<V, T>
+    using Parent = GeneralContainer<Traits, Mixins...>;          ///< Contenedor base.
+    /** @brief `RTreeEntry<V, T, D>`. */
+    using typename Parent::value_type;
+    /** @brief Nodo que guarda una entrada. */
     using typename Parent::Node;
+    /** @brief Recorre los datos de las hojas. */
     using typename Parent::ForwardIterator;
-    using Value  = typename Traits::Value;
-    using Coord  = typename Traits::Coord;
-    using Box    = Rect<Coord>;
-    using Page   = RTreePage<Value, Coord>;
+    using Value  = typename Traits::Value;                       ///< Tipo del valor guardado.
+    using Coord  = typename Traits::Coord;                       ///< Tipo de las coordenadas.
+    using Box    = Rect<Coord, Traits::dimension>;               ///< Caja: rectángulo en 2D, cubo en 3D.
+    using Page   = RTreePage<Value, Coord, Traits::dimension>;   ///< Página (nodo) del árbol.
 protected:
     using Parent::m_mutex;
-    size_t m_max   = 4;
-    size_t m_count = 0;
-    Page*  m_pRoot = nullptr;
+    size_t m_max   = 4;          ///< M: máximo de entradas por página.
+    size_t m_count = 0;          ///< Datos guardados.
+    Page*  m_pRoot = nullptr;    ///< Raíz; nula si está vacío.
 
+    /** @brief m: mínimo de entradas por página (salvo la raíz), `M / 2`. */
     size_t minFill() const { return m_max / 2; }
 
     /** @brief Baja desde la raíz hasta una página de nivel `level`, por el hijo que menos crece. */
@@ -53,16 +57,22 @@ protected:
     /** @brief Sube desde `page`: hace split si se desbordó y actualiza los MBR hasta la raíz. */
     void adjustTree(Page* page);
 
+    /** @brief Búsqueda recursiva: solo baja por las cajas que cruzan `area`. */
     template <typename Func, typename... Args>
     void search(const Page* page, const Box& area, Func& func, Args&... args) const;
+    /** @brief Escribe `page` y sus hijos como árbol de texto (`├──`, `└──`). */
     void printPage(std::ostream& os, const Page* page, const std::string& prefix, bool last, bool root) const;
 
 public:
+    /** @brief Árbol vacío con M = `maxEntries` (mínimo 2). */
     BaseRTree(size_t maxEntries = 4) : m_max(maxEntries < 2 ? 2 : maxEntries) {}
+    /** @brief Copia: reinserta los datos de `other`. */
     BaseRTree(const BaseRTree& other) : m_max(other.m_max) { this->copy_from(other); }
+    /** @brief Mueve las páginas de `other`; `other` queda vacío. */
     BaseRTree(BaseRTree&& other) noexcept : m_max(other.m_max) { *this = std::move(other); }
     virtual ~BaseRTree() { clear(); }
 
+    /** @brief Copia: reinserta los datos de `other`. */
     BaseRTree& operator=(const BaseRTree& other) {
         if (this != &other) {
             m_max = other.m_max;
@@ -70,6 +80,7 @@ public:
         }
         return *this;
     }
+    /** @brief Mueve las páginas de `other`; `other` queda vacío. */
     BaseRTree& operator=(BaseRTree&& other) noexcept {
         this->move_from(other, [&] {
             m_max   = other.m_max;
@@ -116,8 +127,10 @@ public:
     /** @brief Reinserta todo tras `ApplyFunction` (los rectángulos pudieron cambiar). */
     void rebuild() override;
 
-    size_t size()       const { std::lock_guard lock(m_mutex); return m_count; }
-    size_t maxEntries() const { return m_max; }
+    size_t size()       const { std::lock_guard lock(m_mutex); return m_count; }   ///< Datos guardados.
+    size_t maxEntries() const { return m_max; }                                   ///< M.
+    /** @brief Mínimo de entradas por página (salvo la raíz). */
+    size_t minEntries() const { return minFill(); }
     /** @brief Número de niveles. */
     size_t height() const {
         std::lock_guard lock(m_mutex);

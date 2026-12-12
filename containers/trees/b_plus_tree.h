@@ -7,6 +7,13 @@
  * Las páginas internas guardan copias de claves para guiar la búsqueda.
  * Orden `m`: máximo `m - 1` claves por página y mínimo `(m + 1) / 2 - 1` (salvo la raíz).
  * Claves únicas.
+ *
+ * - Construir: `push_back` inserta en la hoja; si una página se desborda se parte (split) y,
+ *   si se parte la raíz, el árbol crece un nivel.
+ * - Destruir: `remove` borra de la hoja; si queda con pocas claves pide prestado o fusiona,
+ *   y si la raíz queda vacía el árbol baja un nivel. `clear` y el destructor liberan todas las páginas.
+ * - Persistencia: `save`/`load` (mixins `Printable`/`Readable`) escriben y leen `[(clave,ref),...]`;
+ *   al leer, cada clave se reinserta con `push_back`.
  */
 
 #ifndef __B_PLUS_TREE_H__
@@ -23,12 +30,12 @@
 template <typename T>
 class BPlusTreeIterator : public GeneralIterator<BPlusTreeIterator<T>, GeneralNode<T>> {
 public:
-    using Parent = GeneralIterator<BPlusTreeIterator<T>, GeneralNode<T>>;
-    using Page   = BTreePage<T>;
+    using Parent = GeneralIterator<BPlusTreeIterator<T>, GeneralNode<T>>;   ///< Iterador base.
+    using Page   = BTreePage<T>;                                           ///< Página (hoja) que recorre.
     using Parent::m_ptr;
 private:
-    Page*  m_page  = nullptr;
-    size_t m_index = 0;
+    Page*  m_page  = nullptr;   ///< Hoja actual; nula al terminar.
+    size_t m_index = 0;         ///< Posición dentro de la hoja.
 
     /** @brief Apunta `m_ptr` a la clave actual. */
     void update() {
@@ -58,15 +65,18 @@ public:
     }
 };
 
+/** @brief Rasgos comunes del Árbol B+: tipo de nodo e iterador. */
 template <typename T>
 struct BPlusTreeTraits {
-    using Node            = GeneralNode<T>;
-    using ForwardIterator = BPlusTreeIterator<T>;
+    using Node            = GeneralNode<T>;          ///< Nodo `(valor, ref)`.
+    using ForwardIterator = BPlusTreeIterator<T>;    ///< Recorre las hojas en orden.
 };
 
+/** @brief Rasgos del Árbol B+ ascendente. */
 template <typename T>
 struct BPlusTreeAscTraits : public AscendingTraits<T>, public BPlusTreeTraits<T> {};
 
+/** @brief Rasgos del Árbol B+ descendente. */
 template <typename T>
 struct BPlusTreeDescTraits : public DescendingTraits<T>, public BPlusTreeTraits<T> {};
 
@@ -85,42 +95,72 @@ using BPlusTree = BaseBPlusTree<Traits, Callable, Applicable, Searchable, Printa
 template <typename Traits, template <typename> typename... Mixins>
 class BaseBPlusTree : public GeneralContainer<Traits, Mixins...> {
 public:
-    using MySelf  = BaseBPlusTree;
-    using Parent  = GeneralContainer<Traits, Mixins...>;
+    using MySelf  = BaseBPlusTree;                       ///< Este árbol.
+    using Parent  = GeneralContainer<Traits, Mixins...>; ///< Contenedor base.
+    /** @brief Tipo de la clave. */
     using typename Parent::value_type;
+    /** @brief Nodo `(clave, ref)`. */
     using typename Parent::Node;
+    /** @brief Recorre las hojas en orden. */
     using typename Parent::ForwardIterator;
-    using Compare = typename Traits::Compare;
-    using Page    = BTreePage<value_type>;
+    using Compare = typename Traits::Compare;            ///< Orden de las claves.
+    using Page    = BTreePage<value_type>;               ///< Página (interna u hoja).
 protected:
-    using Parent::m_mutex;
-    size_t m_order = 3;
-    size_t m_count = 0;
-    Page*  m_pRoot = nullptr;
+    using Parent::m_mutex;       // mutex recursivo heredado: cada operación pública lo toma
+    size_t m_order = 3;          ///< Orden m: máximo de hijos por página.
+    size_t m_count = 0;          ///< Claves guardadas.
+    Page*  m_pRoot = nullptr;    ///< Raíz; nula si está vacío.
 
+    /** @brief `true` si `a` y `b` son la misma clave según `Compare`. */
     static bool equal(const value_type& a, const value_type& b) {
         return !Compare()(a, b) && !Compare()(b, a);
     }
 
-    /** @brief Máximo de claves: `m - 1`. */
-    size_t maxKeys() const { return m_order - 1; }
-    /** @brief Mínimo de claves: `(m + 1) / 2 - 1`. */
-    size_t minKeys() const { return (m_order + 1) / 2 - 1; }
-
-    /** @brief Hoja donde está o estaría `value`. */
+    /** @brief Hoja donde está o estaría `value`: baja desde la raíz eligiendo el hijo con `upperPlace`. */
     Page* findLeaf(const value_type& value) const;
+    /**
+     * @brief Inserta recursivamente bajo `page`.
+     *
+     * En una hoja inserta en orden. Al volver de un hijo, si este quedó con `m` claves lo parte:
+     * una hoja copia su primera clave derecha al padre (`splitLeaf`); una interna la sube (`split`).
+     * @return `false` si la clave ya existía (no inserta nada).
+     */
     bool insert(Page* page, const value_type& value, Ref ref);
+    /**
+     * @brief Borra recursivamente bajo `page`; al volver arregla el hijo con `fixUnderflow`.
+     * @return `false` si la clave no existía.
+     */
     bool remove(Page* page, const value_type& value);
-    /** @brief Arregla un hijo con pocas claves (borrow o merge). */
+    /**
+     * @brief Arregla el hijo `i` de `parent` si quedó con menos de `minKeys()` claves.
+     *
+     * Orden de intento: pedir prestada una clave al hermano izquierdo, luego al derecho;
+     * si ninguno puede prestar, fusiona con un hermano (el padre pierde una clave).
+     */
     void fixUnderflow(Page* parent, size_t i);
+    /** @brief Escribe `page` y sus hijos como árbol de texto (`├──`, `└──`). */
     void printPage(std::ostream& os, const Page* page, const std::string& prefix, bool last, bool root) const;
 
 public:
+    /** @brief Árbol vacío de orden `order` (mínimo 3); no reserva páginas hasta el primer `push_back`. */
     BaseBPlusTree(size_t order = 3) : m_order(order < 3 ? 3 : order) {}
+    /**
+     * @brief Copia profunda: reinserta en orden cada `(clave, ref)` de `other` (`copy_from`).
+     *
+     * Las páginas son nuevas; los dos árboles no comparten memoria.
+     */
     BaseBPlusTree(const BaseBPlusTree& other) : m_order(other.m_order) { this->copy_from(other); }
+    /** @brief Mueve las páginas de `other` sin copiarlas; `other` queda vacío. */
     BaseBPlusTree(BaseBPlusTree&& other) noexcept : m_order(other.m_order) { *this = std::move(other); }
+    /**
+     * @brief Destructor: libera todas las páginas con `clear()`.
+     *
+     * Borrar la raíz borra en cascada sus hijos (`~BTreePage`); los enlaces `next()` entre hojas
+     * no son dueños, así que ninguna hoja se libera dos veces.
+     */
     virtual ~BaseBPlusTree() { clear(); }
 
+    /** @brief Copia profunda; protegido contra `a = a`. */
     BaseBPlusTree& operator=(const BaseBPlusTree& other) {
         if (this != &other) {
             m_order = other.m_order;
@@ -128,6 +168,7 @@ public:
         }
         return *this;
     }
+    /** @brief Libera lo propio y toma las páginas de `other` (`std::exchange`); `other` queda vacío. */
     BaseBPlusTree& operator=(BaseBPlusTree&& other) noexcept {
         this->move_from(other, [&] {
             m_order = other.m_order;
@@ -137,10 +178,19 @@ public:
         return *this;
     }
 
-    /** @brief Inserta `(value, ref)`; ignora claves repetidas. */
+    /**
+     * @brief Inserta `(value, ref)`; ignora claves repetidas.
+     *
+     * Crea la raíz si el árbol está vacío. Si la raíz se desborda, crea una raíz nueva encima
+     * y la parte: es la única forma en que el árbol gana altura.
+     * @param value Clave a insertar.
+     * @param ref Dato asociado (por ejemplo, la posición del registro en un archivo).
+     */
     void push_back(const value_type& value, Ref ref = 0) override;
     /**
      * @brief Elimina `value` de su hoja; si queda con pocas claves, pide prestado o fusiona.
+     *
+     * Si la raíz queda sin claves, su único hijo pasa a ser la raíz: el árbol pierde un nivel.
      * @param value Clave a eliminar.
      * @return `true` si existía y se eliminó; `false` si no estaba.
      */
@@ -152,6 +202,7 @@ public:
      * @return `true` si la encontró.
      */
     bool find(const value_type& value, Ref& ref) const;
+    /** @brief `true` si la clave está en el árbol. */
     bool contains(const value_type& value) const { Ref ref; return find(value, ref); }
 
     /**
@@ -172,26 +223,36 @@ public:
     template <typename Func, typename... Args>
     size_t range(const value_type& from, const value_type& to, Func func, Args&&... args) const;
 
-    /** @brief Vacía el árbol. */
+    /** @brief Vacía el árbol: borra la raíz (y con ella todas las páginas) y deja `size() == 0`. */
     void clear() override {
         std::lock_guard lock(m_mutex);
         delete m_pRoot;
         m_pRoot = nullptr;
         m_count = 0;
     }
-    /** @brief Reordena el árbol tras `ApplyFunction`. */
+    /**
+     * @brief Reconstruye el árbol tras `ApplyFunction`.
+     *
+     * `ApplyFunction` puede cambiar las claves y romper el orden; se copian, se vacía y se reinsertan.
+     */
     void rebuild() override;
 
-    size_t size()  const { std::lock_guard lock(m_mutex); return m_count; }
-    size_t order() const { return m_order; }
-    /** @brief Número de niveles. */
+    size_t size()  const { std::lock_guard lock(m_mutex); return m_count; }   ///< Claves guardadas.
+    size_t order() const { return m_order; }                                  ///< Orden m.
+    /** @brief Máximo de claves por página: `m - 1`. */
+    size_t maxKeys() const { return m_order - 1; }
+    /** @brief Mínimo de claves por página (salvo la raíz): `(m + 1) / 2 - 1`. */
+    size_t minKeys() const { return (m_order + 1) / 2 - 1; }
+    /** @brief Raíz (para recorrer las páginas, por ejemplo al dibujar o verificar invariantes). */
+    const Page* root() const { return m_pRoot; }
+    /** @brief Número de niveles (0 si está vacío); todas las hojas están a la misma altura. */
     size_t height() const;
 
-    /** @brief Dibuja las páginas del árbol y la lista de hojas. */
+    /** @brief Dibuja las páginas como árbol de texto y debajo la lista enlazada de hojas. */
     std::ostream& print_tree(std::ostream& os) const;
 
-    ForwardIterator begin() const override { return ForwardIterator(m_pRoot); }
-    ForwardIterator end()   const override { return ForwardIterator(nullptr); }
+    ForwardIterator begin() const override { return ForwardIterator(m_pRoot); }   ///< Primera clave (hoja de más a la izquierda).
+    ForwardIterator end()   const override { return ForwardIterator(nullptr); }   ///< Después de la última clave.
 };
 
 template <typename Traits, template <typename> typename... Mixins>

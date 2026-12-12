@@ -1,7 +1,7 @@
 /**
  * @file r_tree_page.h
  * @ingroup trees
- * @brief Rectángulo, entrada y página del R-Tree, su iterador y sus Traits.
+ * @brief Caja (2D o 3D), entrada y página del R-Tree, su iterador y sus Traits.
  */
 
 #ifndef __R_TREE_PAGE_H__
@@ -12,62 +12,101 @@
 #include "../core/general_iterator.h"
 #include "../core/general_container.h"
 
-/** @brief Rectángulo 2D alineado a los ejes; un punto es un rectángulo de área 0. */
-template <typename T>
+/**
+ * @brief Caja alineada a los ejes en `D` dimensiones: un rectángulo en 2D, un cubo en 3D.
+ *
+ * `lo[d]` y `hi[d]` son el mínimo y el máximo en el eje `d` (0 = x, 1 = y, 2 = z).
+ * Un punto es una caja de tamaño 0.
+ * @tparam T Tipo de las coordenadas.
+ * @tparam D Número de dimensiones.
+ */
+template <typename T, size_t D = 2>
 struct Rect {
-    T minX{}, minY{}, maxX{}, maxY{};
+    static constexpr size_t dimension = D;   ///< Número de ejes.
+    T lo[D]{};                               ///< Mínimo en cada eje.
+    T hi[D]{};                               ///< Máximo en cada eje.
 
     Rect() = default;
-    Rect(T x, T y) : minX(x), minY(y), maxX(x), maxY(y) {}
-    Rect(T x1, T y1, T x2, T y2) : minX(x1), minY(y1), maxX(x2), maxY(y2) {}
+    /** @brief Punto (x, y). */
+    Rect(T x, T y) requires (D == 2) : lo{x, y}, hi{x, y} {}
+    /** @brief Rectángulo de (x1, y1) a (x2, y2). */
+    Rect(T x1, T y1, T x2, T y2) requires (D == 2) : lo{x1, y1}, hi{x2, y2} {}
+    /** @brief Punto (x, y, z). */
+    Rect(T x, T y, T z) requires (D == 3) : lo{x, y, z}, hi{x, y, z} {}
+    /** @brief Cubo de (x1, y1, z1) a (x2, y2, z2). */
+    Rect(T x1, T y1, T z1, T x2, T y2, T z2) requires (D == 3) : lo{x1, y1, z1}, hi{x2, y2, z2} {}
 
-    T area() const { return (maxX - minX) * (maxY - minY); }
-
-    /** @brief Rectángulo mínimo que contiene a los dos (MBR). */
-    Rect join(const Rect& o) const {
-        return Rect(minX < o.minX ? minX : o.minX, minY < o.minY ? minY : o.minY,
-                    maxX > o.maxX ? maxX : o.maxX, maxY > o.maxY ? maxY : o.maxY);
+    /** @brief Área en 2D, volumen en 3D: el producto de los lados. */
+    T area() const {
+        T out = 1;
+        for (size_t d = 0; d < D; ++d) out *= hi[d] - lo[d];
+        return out;
     }
-    /** @brief Cuánto crece el área si se incluye `o`. */
+
+    /** @brief Caja mínima que contiene a las dos (MBR). */
+    Rect join(const Rect& o) const {
+        Rect out;
+        for (size_t d = 0; d < D; ++d) {
+            out.lo[d] = lo[d] < o.lo[d] ? lo[d] : o.lo[d];
+            out.hi[d] = hi[d] > o.hi[d] ? hi[d] : o.hi[d];
+        }
+        return out;
+    }
+    /** @brief Cuánto crece el área (o volumen) si se incluye `o`. */
     T enlargement(const Rect& o) const { return join(o).area() - area(); }
 
+    /** @brief Se cruzan si se cruzan en todos los ejes. */
     bool intersects(const Rect& o) const {
-        return minX <= o.maxX && o.minX <= maxX && minY <= o.maxY && o.minY <= maxY;
+        for (size_t d = 0; d < D; ++d)
+            if (lo[d] > o.hi[d] || o.lo[d] > hi[d]) return false;
+        return true;
     }
+    /** @brief `true` si `o` queda completamente dentro. */
     bool contains(const Rect& o) const {
-        return minX <= o.minX && o.maxX <= maxX && minY <= o.minY && o.maxY <= maxY;
+        for (size_t d = 0; d < D; ++d)
+            if (o.lo[d] < lo[d] || hi[d] < o.hi[d]) return false;
+        return true;
     }
+    /** @brief Mismas coordenadas en todos los ejes. */
     bool operator==(const Rect& o) const {
-        return minX == o.minX && minY == o.minY && maxX == o.maxX && maxY == o.maxY;
+        for (size_t d = 0; d < D; ++d)
+            if (lo[d] != o.lo[d] || hi[d] != o.hi[d]) return false;
+        return true;
     }
 
-    /** @brief Formato `{minX,minY,maxX,maxY}`. */
+    /** @brief Formato `{lo..., hi...}`: en 2D `{minX,minY,maxX,maxY}`, en 3D `{x1,y1,z1,x2,y2,z2}`. */
     friend std::ostream& operator<<(std::ostream& os, const Rect& r) {
-        return os << "{" << r.minX << "," << r.minY << "," << r.maxX << "," << r.maxY << "}";
+        os << "{";
+        for (size_t k = 0; k < 2 * D; ++k) os << (k ? "," : "") << (k < D ? r.lo[k] : r.hi[k - D]);
+        return os << "}";
     }
-    /** @brief Lee `{minX,minY,maxX,maxY}`; falla si un delimitador no coincide o si min > max. */
+    /** @brief Lee `{lo..., hi...}`; falla si un delimitador no coincide o si un mínimo supera a su máximo. */
     friend std::istream& operator>>(std::istream& is, Rect& r) {
-        if (readDelim(is, '{') && is >> r.minX && readDelim(is, ',') && is >> r.minY && readDelim(is, ',') &&
-            is >> r.maxX && readDelim(is, ',') && is >> r.maxY && readDelim(is, '}') &&
-            (r.minX > r.maxX || r.minY > r.maxY))
-            is.setstate(std::ios::failbit);
+        if (!readDelim(is, '{')) return is;
+        for (size_t k = 0; k < 2 * D; ++k)
+            if ((k && !readDelim(is, ',')) || !(is >> (k < D ? r.lo[k] : r.hi[k - D]))) return is;
+        if (!readDelim(is, '}')) return is;
+        for (size_t d = 0; d < D; ++d)
+            if (r.lo[d] > r.hi[d]) is.setstate(std::ios::failbit);
         return is;
     }
 };
 
 /** @brief Dato guardado en el R-Tree: su rectángulo y su valor. */
-template <typename V, typename T>
+template <typename V, typename T, size_t D = 2>
 struct RTreeEntry {
-    Rect<T> box;
-    V       value{};
+    Rect<T, D> box;     ///< Caja del dato (un punto si tiene tamaño 0).
+    V       value{};    ///< Valor asociado (por ejemplo, el nombre del lugar).
 
     RTreeEntry() = default;
-    RTreeEntry(const Rect<T>& b, const V& v) : box(b), value(v) {}
+    /** @brief Entrada con caja `b` y valor `v`. */
+    RTreeEntry(const Rect<T, D>& b, const V& v) : box(b), value(v) {}
 
-    /** @brief Formato `{minX,minY,maxX,maxY} valor`. */
+    /** @brief Formato `{caja} valor`. */
     friend std::ostream& operator<<(std::ostream& os, const RTreeEntry& e) {
         return os << e.box << " " << streamValue(e.value);
     }
+    /** @brief Lee el formato de `<<`. */
     friend std::istream& operator>>(std::istream& is, RTreeEntry& e) {
         return is >> e.box >> streamValue(e.value);
     }
@@ -79,13 +118,13 @@ struct RTreeEntry {
  * Nivel 0 = hoja (guarda datos); nivel k = sus hijos tienen nivel k-1.
  * Tiene un espacio extra para poder desbordarse antes del split; las reglas de llenado las decide el árbol.
  */
-template <typename V, typename T>
+template <typename V, typename T, size_t D = 2>
 class RTreePage {
 public:
-    using Entry  = RTreeEntry<V, T>;
-    using Node   = GeneralNode<Entry>;
-    using Box    = Rect<T>;
-    using MySelf = RTreePage<V, T>;
+    using Entry  = RTreeEntry<V, T, D>;   ///< Dato de una hoja.
+    using Node   = GeneralNode<Entry>;    ///< Nodo que guarda un dato.
+    using Box    = Rect<T, D>;            ///< Caja (MBR o caja del dato).
+    using MySelf = RTreePage<V, T, D>;    ///< Esta página.
 private:
     size_t   m_capacity = 4;
     size_t   m_size     = 0;
@@ -123,18 +162,18 @@ public:
         delete[] m_boxes;
     }
 
-    size_t size()   const { return m_size; }
-    size_t level()  const { return m_level; }
-    bool   empty()  const { return m_size == 0; }
-    bool   isLeaf() const { return m_level == 0; }
+    size_t size()   const { return m_size; }        ///< Entradas usadas.
+    size_t level()  const { return m_level; }       ///< 0 = hoja.
+    bool   empty()  const { return m_size == 0; }   ///< `true` si no tiene entradas.
+    bool   isLeaf() const { return m_level == 0; }  ///< `true` si guarda datos.
 
-    const Box&  box(size_t i)   const { return m_boxes[i]; }
-    void        setBox(size_t i, const Box& b) { m_boxes[i] = b; }
-    Node&       entry(size_t i)       { return m_entries[i]; }
-    const Node& entry(size_t i) const { return m_entries[i]; }
-    MySelf*     child(size_t i) const { return m_children[i]; }
-    MySelf*     parent()        const { return m_parent; }
-    void        setParent(MySelf* page) { m_parent = page; }
+    const Box&  box(size_t i)   const { return m_boxes[i]; }        ///< Caja de la entrada `i`.
+    void        setBox(size_t i, const Box& b) { m_boxes[i] = b; }  ///< Cambia la caja `i`.
+    Node&       entry(size_t i)       { return m_entries[i]; }      ///< Dato `i` (solo en hojas).
+    const Node& entry(size_t i) const { return m_entries[i]; }      ///< Dato `i` (solo en hojas).
+    MySelf*     child(size_t i) const { return m_children[i]; }     ///< Hijo `i` (solo en internas).
+    MySelf*     parent()        const { return m_parent; }          ///< Página padre; nula en la raíz.
+    void        setParent(MySelf* page) { m_parent = page; }        ///< Cambia el padre.
 
     /** @brief Posición de `page` entre los hijos. */
     size_t childIndex(const MySelf* page) const {
@@ -234,11 +273,11 @@ public:
 };
 
 /** @brief Iterador por los datos de las hojas: guarda solo la página y el índice actuales. */
-template <typename V, typename T>
-class RTreeIterator : public GeneralIterator<RTreeIterator<V, T>, GeneralNode<RTreeEntry<V, T>>> {
+template <typename V, typename T, size_t D = 2>
+class RTreeIterator : public GeneralIterator<RTreeIterator<V, T, D>, GeneralNode<RTreeEntry<V, T, D>>> {
 public:
-    using Parent = GeneralIterator<RTreeIterator<V, T>, GeneralNode<RTreeEntry<V, T>>>;
-    using Page   = RTreePage<V, T>;
+    using Parent = GeneralIterator<RTreeIterator<V, T, D>, GeneralNode<RTreeEntry<V, T, D>>>;   ///< Iterador base.
+    using Page   = RTreePage<V, T, D>;                                                         ///< Página que recorre.
     using Parent::m_ptr;
 private:
     Page*  m_page  = nullptr;
@@ -285,13 +324,15 @@ public:
  * @brief Rasgos del R-Tree.
  * @tparam V Tipo del valor guardado.
  * @tparam T Tipo de las coordenadas.
+ * @tparam D Dimensiones: 2 = rectángulos, 3 = cubos.
  */
-template <typename V, typename T = double>
-struct RTreeTraits : public AscendingTraits<RTreeEntry<V, T>> {
-    using Value           = V;
-    using Coord           = T;
-    using Node            = GeneralNode<RTreeEntry<V, T>>;
-    using ForwardIterator = RTreeIterator<V, T>;
+template <typename V, typename T = double, size_t D = 2>
+struct RTreeTraits : public AscendingTraits<RTreeEntry<V, T, D>> {
+    using Value           = V;                                  ///< Tipo del valor.
+    using Coord           = T;                                  ///< Tipo de las coordenadas.
+    static constexpr size_t dimension = D;                      ///< 2 = rectángulos, 3 = cubos.
+    using Node            = GeneralNode<RTreeEntry<V, T, D>>;   ///< Nodo que guarda un dato.
+    using ForwardIterator = RTreeIterator<V, T, D>;             ///< Recorre los datos de las hojas.
 };
 
 #endif // __R_TREE_PAGE_H__

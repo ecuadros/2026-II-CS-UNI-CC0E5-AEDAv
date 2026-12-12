@@ -1,7 +1,7 @@
 /**
  * @file explorer.cpp
  * @ingroup demos
- * @brief Estudio interactivo de pantalla completa (`./main --explorar`): Árbol B+, grafo con A*, R-Tree y archivos.
+ * @brief Estudio interactivo de pantalla completa (`make explorar`): Árbol B+, grafo con A*, R-Tree y archivos.
  *
  * Se maneja con el teclado: ←/→ o 1-4 cambian de módulo, ↑/↓ eligen una acción, Enter la ejecuta,
  * PgUp/PgDn desplazan la vista y q sale. Cada operación muestra su resultado, su tiempo y resalta
@@ -24,7 +24,7 @@
 #include "containers/trees/b_plus_tree.h"
 #include "containers/graphs/graph.h"
 #include "containers/trees/r_tree.h"
-#include "demos.h"
+#include "demos/demos.h"
 
 using namespace std;
 
@@ -43,6 +43,8 @@ const string kOrange = "\033[38;2;255;112;67m";   // lo que tocó la última ope
 const string kRed    = "\033[38;2;229;57;53m";
 const string kGreen  = "\033[38;2;102;187;106m";
 const string kGray   = "\033[38;2;140;140;140m";
+const string kBlue   = "\033[38;2;66;135;245m";    // R-Tree: MBR de las hojas
+const string kPurple = "\033[38;2;171;71;188m";    // R-Tree: MBR de niveles altos
 
 /** @brief Corta `text` a `width` columnas (sin contar los códigos ANSI) y rellena con espacios. */
 string Fit(const string& text, size_t width) {
@@ -107,7 +109,7 @@ string SortedItems(const Container& container) {
 }
 
 /** @brief Teclas que entiende el estudio. */
-enum class Key { None, Up, Down, Left, Right, Enter, Escape, Backspace, PageUp, PageDown, Quit, Char };
+enum class Key { None, Up, Down, Left, Right, Enter, Escape, Backspace, PageUp, PageDown, F5, Quit, Char };
 
 /** @brief Pone la terminal en modo crudo y pantalla alterna; el destructor la deja como estaba. */
 class Terminal {
@@ -165,6 +167,11 @@ public:
         if (b == 'D') return Key::Left;
         if ((b == '5' || b == '6') && ::read(STDIN_FILENO, &t, 1) == 1 && t == '~')
             return b == '5' ? Key::PageUp : Key::PageDown;
+        char u = 0;
+        if (b == '1' && ::read(STDIN_FILENO, &t, 1) == 1 && t == '5' && ::read(STDIN_FILENO, &u, 1) == 1 && u == '~')
+            return Key::F5;    // ESC [ 1 5 ~ (xterm, VS Code)
+        if (b == '[' && ::read(STDIN_FILENO, &t, 1) == 1 && t == 'E')
+            return Key::F5;    // ESC [ [ E (consola de Linux)
         return Key::None;
     }
 };
@@ -208,19 +215,55 @@ public:
     virtual string run(size_t i, const string& input) = 0;
     virtual string view(size_t width) const = 0;
     virtual string metrics() const = 0;
+    /** @brief Invariantes de la estructura, verificados en cada redibujo: una línea ✓/✗ por regla. */
+    virtual string invariants() const { return ""; }
 };
+
+/** @brief Lienzo de caracteres con un "tipo" por celda; al imprimir, el tipo decide el trazo y el color. */
+struct Grid {
+    size_t rows, cols;
+    string cells, kind;
+    Grid(size_t r, size_t c) : rows(r), cols(c), cells(r * c, ' '), kind(r * c, ' ') {}
+    void put(size_t r, size_t c, char glyph, char k) {
+        if (r >= rows || c >= cols) return;
+        cells[r * cols + c] = glyph;
+        kind[r * cols + c] = k;
+    }
+    char at(size_t r, size_t c) const { return r < rows && c < cols ? cells[r * cols + c] : ' '; }
+    void text(size_t r, size_t c, const string& s, char k) {
+        for (size_t i = 0; i < s.size(); ++i) put(r, c + i, s[i], k);
+    }
+};
+
+/** @brief Junta las reglas verificadas: `error` vacío = se cumple (✓); si no, ✗ y el motivo debajo. */
+struct Checks {
+    string out;
+    void add(const string& rule, const string& error) {
+        if (error.empty()) out += kGreen + "✓ " + kReset + rule + "\n";
+        else out += kRed + kBold + "✗ " + rule + kReset + "\n" + kRed + "  " + error + kReset + "\n";
+    }
+};
+
+/** @brief Guarda solo el primer error de cada regla (el resto sería ruido). */
+void FirstError(string& slot, const string& message) {
+    if (slot.empty()) slot = message;
+}
 
 const Action kBPlusActions[] = {
     {"Insertar", "Clave a insertar"},        {"Eliminar", "Clave a eliminar"},
     {"Buscar", "Clave a buscar"},            {"Rango", "Desde y hasta (ej. 25 60)"},
     {"Guardar", ""},                         {"Cargar lo guardado", ""},
-    {"Cargar registros", "Archivo con lineas valor,ref"}, {"Reiniciar", ""}};
+    {"Cargar registros", "Archivo con lineas valor,ref"}, {"Cambiar vista (arbol/texto)", ""}, {"Reiniciar", ""}};
 
+/** @brief Módulo 1: Árbol B+ (insertar, borrar, buscar, rango, guardar y cargar) con sus invariantes. */
 class BPlusModule : public Module {
 public:
     using Tree = BPlusTree<BPlusTreeAscTraits<TX>>;
+    using Page = Tree::Page;
 private:
+    static constexpr size_t kGap = 4;   // espacio entre páginas hermanas: ahí cabe el enlace " ◄► "
     Tree   m_tree{4};
+    bool   m_graphic = true;   // true = árbol dibujado; false = texto de print_tree
     string m_marked;   // claves de la última operación, entre espacios: " 25 30 "
     string m_summary;
     string m_file = "output/estudio_bplus.txt";
@@ -247,6 +290,159 @@ private:
             i = j;
         }
         return out;
+    }
+    bool marked(TX key) const { return m_marked.find(" " + to_string(key) + " ") != string::npos; }
+    static string pageText(const Page* p) {
+        string s = "[";
+        for (size_t i = 0; i < p->size(); ++i) s += (i ? " " : "") + to_string(p->key(i).getValue());
+        return s + "]";
+    }
+    static size_t labelWidth(const Page* p) {
+        size_t w = 2;
+        for (size_t i = 0; i < p->size(); ++i) w += to_string(p->key(i).getValue()).size() + (i ? 1 : 0);
+        return w;
+    }
+    /** @brief Columnas que ocupa el subárbol: lo que sea más ancho, la etiqueta o sus hijos lado a lado. */
+    static size_t subtreeWidth(const Page* p) {
+        size_t w = labelWidth(p);
+        if (p->isLeaf()) return w;
+        size_t sum = 0;
+        for (size_t i = 0; i <= p->size(); ++i) sum += subtreeWidth(p->child(i)) + (i ? kGap : 0);
+        return sum > w ? sum : w;
+    }
+    /** @brief Escribe `[a|b|c]`: separadores internos en teal, claves de hoja en negrita, marcadas en naranja. */
+    void label(Grid& g, size_t row, size_t col, const Page* p) const {
+        g.put(row, col++, '[', 's');
+        for (size_t i = 0; i < p->size(); ++i) {
+            if (i) g.put(row, col++, '|', 's');
+            TX key = p->key(i).getValue();
+            string text = to_string(key);
+            g.text(row, col, text, marked(key) ? 'h' : p->isLeaf() ? 'k' : 'i');
+            col += text.size();
+        }
+        g.put(row, col, ']', 's');
+    }
+    /** @brief Última hoja dibujada, para unirla con la siguiente. */
+    struct LeafCursor {
+        const Page* prev = nullptr;
+        size_t      end  = 0;   // primera columna libre después de su ']'
+    };
+    /**
+     * @brief Dibuja `p` en las columnas [left, left + subtreeWidth(p)) y la fila `2 * depth`.
+     *
+     * Las hojas se unen con ◄─► solo si `next()` apunta de verdad a la hoja de al lado; si no, el enlace sale en rojo.
+     * @return Columna del centro de la etiqueta (de ahí sube el trazo hacia el padre).
+     */
+    size_t place(Grid& g, const Page* p, size_t left, size_t depth, LeafCursor& cur) const {
+        size_t w = subtreeWidth(p), lw = labelWidth(p), row = depth * 2;
+        if (p->isLeaf()) {
+            size_t start = left + (w - lw) / 2;
+            label(g, row, start, p);
+            if (cur.prev) {
+                char k = cur.prev->next() == p ? 'l' : 'x';
+                g.put(row, cur.end + 1, '<', k);
+                for (size_t c = cur.end + 2; c + 2 < start; ++c) g.put(row, c, '-', k);
+                g.put(row, start - 2, '>', k);
+            }
+            cur.prev = p;
+            cur.end = start + lw;
+            return start + lw / 2;
+        }
+        size_t total = 0;
+        for (size_t i = 0; i <= p->size(); ++i) total += subtreeWidth(p->child(i)) + (i ? kGap : 0);
+        size_t x = left + (w - total) / 2, first = 0, last = 0;
+        for (size_t i = 0; i <= p->size(); ++i) {
+            size_t c = place(g, p->child(i), x, depth + 1, cur);
+            g.put(row + 1, c, 'v', 'l');
+            if (i == 0) first = c;
+            last = c;
+            x += subtreeWidth(p->child(i)) + kGap;
+        }
+        for (size_t c = first + 1; c < last; ++c)
+            if (g.at(row + 1, c) != 'v') g.put(row + 1, c, '-', 'l');
+        g.put(row + 1, first, '(', 'l');
+        g.put(row + 1, last, ')', 'l');
+        size_t mid = (first + last) / 2, start = mid > left + lw / 2 ? mid - lw / 2 : left;
+        if (start + lw > left + w) start = left + w - lw;
+        label(g, row, start, p);
+        size_t center = start + lw / 2;
+        g.put(row + 1, center, g.at(row + 1, center) == '-' ? '^' : '+', 'l');
+        return center;
+    }
+    /** @brief El árbol completo como texto con colores ANSI. */
+    string drawTree() const {
+        const Page* root = m_tree.root();
+        if (!root || root->empty()) return kGray + "(vacio)" + kReset + "\n";
+        Grid g(m_tree.height() * 2 - 1, subtreeWidth(root));
+        LeafCursor cur;
+        place(g, root, 0, 0, cur);
+        string out;
+        for (size_t r = 0; r < g.rows; ++r) {
+            for (size_t c = 0; c < g.cols; ++c) {
+                char k = g.kind[r * g.cols + c], ch = g.cells[r * g.cols + c];
+                string glyph(1, ch);
+                if (k == 'l' || k == 'x') {
+                    switch (ch) {
+                        case '-': glyph = "─"; break;
+                        case 'v': glyph = "┬"; break;
+                        case '^': glyph = "┴"; break;
+                        case '+': glyph = "┼"; break;
+                        case '(': glyph = "┌"; break;
+                        case ')': glyph = "┐"; break;
+                        case '<': glyph = "◄"; break;
+                        case '>': glyph = "►"; break;
+                    }
+                    out += (k == 'x' ? kRed + kBold : kGray) + glyph + kReset;
+                } else if (k == 's') out += kGray + (ch == '|' ? string("│") : glyph) + kReset;
+                else if (k == 'i') out += kTeal + glyph + kReset;
+                else if (k == 'k') out += kBold + glyph + kReset;
+                else if (k == 'h') out += kOrange + kBold + glyph + kReset;
+                else out += glyph;
+            }
+            out += "\n";
+        }
+        return out;
+    }
+
+    /** @brief Lo que encontró el recorrido de verificación: el primer error de cada regla. */
+    struct Audit {
+        string order, fill, depth, bounds, parents, chain;
+        size_t leafDepth = 0, keys = 0;
+        bool   sawLeaf = false;
+        const Page* prevLeaf = nullptr;
+    };
+    /** @brief Recorre en orden: cada clave de `p` debe estar en [lo, hi) (los separadores del padre). */
+    void audit(const Page* p, size_t depth, bool hasLo, TX lo, bool hasHi, TX hi, Audit& a) const {
+        Tree::Compare before;
+        for (size_t i = 1; i < p->size(); ++i)
+            if (!before(p->key(i - 1).getValue(), p->key(i).getValue())) FirstError(a.order, pageText(p) + " desordenada");
+        bool root = p == m_tree.root();
+        size_t least = root ? 1 : m_tree.minKeys();
+        if (p->size() < least || p->size() > m_tree.maxKeys())
+            FirstError(a.fill, pageText(p) + " tiene " + to_string(p->size()) + " claves");
+        for (size_t i = 0; i < p->size(); ++i) {
+            TX k = p->key(i).getValue();
+            if ((hasLo && before(k, lo)) || (hasHi && !before(k, hi)))
+                FirstError(a.bounds, to_string(k) + " fuera de [" + (hasLo ? to_string(lo) : "-inf") + ", " +
+                                         (hasHi ? to_string(hi) : "+inf") + ")");
+        }
+        if (p->isLeaf()) {
+            if (!a.sawLeaf) a.leafDepth = depth, a.sawLeaf = true;
+            else if (depth != a.leafDepth)
+                FirstError(a.depth, pageText(p) + " en nivel " + to_string(depth) + ", otras en " + to_string(a.leafDepth));
+            if (a.prevLeaf && a.prevLeaf->next() != p)
+                FirstError(a.chain, "next() de " + pageText(a.prevLeaf) + " no va a " + pageText(p));
+            a.prevLeaf = p;
+            a.keys += p->size();
+            return;
+        }
+        for (size_t i = 0; i <= p->size(); ++i) {
+            const Page* child = p->child(i);
+            if (!child) { FirstError(a.fill, pageText(p) + " sin hijo " + to_string(i)); continue; }
+            if (child->parent() != p) FirstError(a.parents, "padre de " + pageText(child) + " incorrecto");
+            audit(child, depth + 1, i ? true : hasLo, i ? p->key(i - 1).getValue() : lo,
+                  i < p->size() ? true : hasHi, i < p->size() ? p->key(i).getValue() : hi, a);
+        }
     }
 public:
     BPlusModule() { seed(); }
@@ -285,19 +481,51 @@ public:
         if (i == 4) { m_tree.save(m_file); return "guardado en " + m_file; }
         if (i == 5) { m_tree.load(m_file); return "cargado desde " + m_file; }
         if (i == 6) return to_string(m_tree.loadRecords(Trim(input))) + " registros cargados desde " + Trim(input);
+        if (i == 7) {
+            m_graphic = !m_graphic;
+            return m_graphic ? "vista de arbol (paginas, trazos y hojas enlazadas)" : "vista de texto (print_tree)";
+        }
         seed();
         return "arbol reiniciado con las 10 claves de la demo";
     }
 
-    string view(size_t) const override {
-        ostringstream os;
-        m_tree.print_tree(os);
-        Lines lines = SplitLines(os.str());
+    string view(size_t width) const override {
         string out;
-        for (size_t i = 0; i < lines.size(); ++i) out += highlight(lines[i].getValue()) + "\n";
+        if (m_graphic) {
+            out = drawTree();
+            size_t need = m_tree.root() && !m_tree.root()->empty() ? subtreeWidth(m_tree.root()) : 0;
+            if (need > width)
+                out += kGray + "(el arbol mide " + to_string(need) + " columnas y caben " + to_string(width) +
+                       ": agranda la terminal o usa 'Cambiar vista')" + kReset + "\n";
+            out += "\n" + kTeal + "teal" + kGray + " separadores (copias) · " + kReset + kBold + "negrita" + kReset + kGray +
+                   " datos en hojas · ◄─► next() entre hojas · " + kRed + "rojo" + kGray + " enlace roto" + kReset + "\n";
+        } else {
+            ostringstream os;
+            m_tree.print_tree(os);
+            Lines lines = SplitLines(os.str());
+            for (size_t i = 0; i < lines.size(); ++i) out += highlight(lines[i].getValue()) + "\n";
+            out += "\n" + kGray + "Las claves de arriba son copias (separadores); los datos estan en las hojas." + kReset + "\n";
+        }
         if (!m_summary.empty()) out += "\n" + kOrange + m_summary + kReset + "\n";
-        out += "\n" + kGray + "Las claves de arriba son copias (separadores); los datos estan en las hojas." + kReset;
         return out;
+    }
+    string invariants() const override {
+        const Page* root = m_tree.root();
+        if (!root || root->empty()) return kGray + "(arbol vacio)" + kReset;
+        Audit a;
+        audit(root, 0, false, 0, false, 0, a);
+        if (root->parent()) FirstError(a.parents, "la raiz tiene padre");
+        if (a.prevLeaf && a.prevLeaf->next()) FirstError(a.chain, "la ultima hoja tiene next()");
+        string count = a.keys == m_tree.size() ? "" : to_string(a.keys) + " en hojas, size() = " + to_string(m_tree.size());
+        Checks c;
+        c.add("Claves ordenadas por pagina", a.order);
+        c.add("Claves/pagina " + to_string(m_tree.minKeys()) + ".." + to_string(m_tree.maxKeys()) + " (raiz 1..)", a.fill);
+        c.add("Hojas a igual profundidad", a.depth);
+        c.add("Separadores acotan hijos", a.bounds);
+        c.add("Puntero al padre", a.parents);
+        c.add("Hojas enlazadas por next()", a.chain);
+        c.add("Claves en hojas = size()", count);
+        return c.out;
     }
     string metrics() const override {
         return "Claves     " + to_string(m_tree.size()) + "\nAltura     " + to_string(m_tree.height()) +
@@ -305,7 +533,10 @@ public:
     }
 };
 
-/** @brief Posición en km de una ciudad, para la heurística en línea recta. */
+const long kKmPerCell = 100;   // escala de la malla del grafo
+const long kGridMax   = 20;    // casillas por eje, para que la malla quepa en pantalla
+
+/** @brief Casilla entera (x, y) de una ciudad en la malla, para la heurística en línea recta. */
 struct Point {
     double x, y;
 };
@@ -313,17 +544,18 @@ struct Point {
 const Action kGraphActions[] = {
     {"Camino Dijkstra vs A*", "Origen y destino (ej. Lima Puno)"},
     {"Agregar arista", "Origen destino km (ej. Puno \"San Martin\" 1500)"},
-    {"Agregar ciudad", "Nombre de la ciudad"},
+    {"Agregar ciudad", "Nombre x y enteros (ej. Iquitos 4 14); 1 cuadro = 100 km"},
     {"Recorrido BFS", "Ciudad inicial"}, {"Recorrido DFS", "Ciudad inicial"},
     {"Guardar", ""}, {"Cargar lo guardado", ""}, {"Reiniciar", ""}};
 
+/** @brief Módulo 2: grafo de ciudades en una malla, con A* contra Dijkstra, BFS y DFS. */
 class GraphModule : public Module {
 public:
     using G = Graph<GraphTraits<string, TX>>;
 private:
     G      m_graph;
-    HashTable<HashTableTraits<string, Point>> m_pos;
     Lines  m_path;
+    Lines  m_tree;    // aristas del árbol de BFS/DFS, de dos en dos: padre, hijo
     TX     m_cost = 0;
     size_t m_dijkstra = 0, m_astar = 0;
     string m_traversal;
@@ -339,9 +571,27 @@ private:
         m_graph.addEdge("Arequipa", "Puno", 290);
         m_graph.addEdge("Cusco", "Puno", 390);
         m_graph.addVertex("San Martin");
+        // Malla del primer cuadrante: 1 cuadro = 100 km (posiciones aproximadas del mapa real).
+        m_graph.place("Lima", 0, 5);
+        m_graph.place("Ica", 1, 3);
+        m_graph.place("Huancayo", 2, 5);
+        m_graph.place("Arequipa", 6, 0);
+        m_graph.place("Cusco", 6, 3);
+        m_graph.place("Puno", 8, 1);
+        m_graph.place("San Martin", 1, 11);
         m_path = Lines();
+        m_tree = Lines();
         m_dijkstra = m_astar = 0;
         m_traversal.clear();
+    }
+    /** @brief Casilla de `v` en la malla; `false` si no tiene posición. */
+    bool at(const string& v, Point& p) const { return m_graph.position(v, p.x, p.y); }
+    bool adjacent(const string& u, const string& v) const {
+        size_t i = 0, j = 0;
+        if (!m_graph.indexOf(u, i) || !m_graph.indexOf(v, j)) return false;
+        for (const auto& edge : m_graph.edgesOf(i))
+            if ((size_t)edge.getRef() == j) return true;
+        return false;
     }
     bool onPath(const string& u, const string& v) const {
         for (size_t k = 0; k + 1 < m_path.size(); ++k) {
@@ -349,11 +599,18 @@ private:
             const string& b = m_path[k + 1].getValue();
             if ((a == u && b == v) || (a == v && b == u)) return true;
         }
+        for (size_t k = 0; k + 1 < m_tree.size(); k += 2) {
+            const string& a = m_tree[k].getValue();
+            const string& b = m_tree[k + 1].getValue();
+            if ((a == u && b == v) || (a == v && b == u)) return true;
+        }
         return false;
     }
     bool inPath(const string& v) const {
         for (size_t k = 0; k < m_path.size(); ++k)
             if (m_path[k].getValue() == v) return true;
+        for (size_t k = 0; k < m_tree.size(); ++k)
+            if (m_tree[k].getValue() == v) return true;
         return false;
     }
     string bar(const string& name, size_t value, size_t max, const string& color) const {
@@ -362,16 +619,26 @@ private:
     }
 public:
     GraphModule() {
-        m_pos["Lima"]       = Point{-77.04 * 108.6, -12.05 * 111};
-        m_pos["Ica"]        = Point{-75.73 * 108.6, -14.07 * 111};
-        m_pos["Huancayo"]   = Point{-75.21 * 108.6, -12.07 * 111};
-        m_pos["Arequipa"]   = Point{-71.54 * 108.6, -16.41 * 111};
-        m_pos["Cusco"]      = Point{-71.97 * 108.6, -13.53 * 111};
-        m_pos["Puno"]       = Point{-70.02 * 108.6, -15.84 * 111};
-        m_pos["San Martin"] = Point{-76.36 * 108.6,  -6.49 * 111};
         seed();
     }
     G& graph() { return m_graph; }
+
+    /** @brief Distancia en línea recta en km; 0 si alguna ciudad no tiene coordenadas (sigue siendo admisible). */
+    TX straightKm(const string& a, const string& b) const {
+        Point p{0, 0}, q{0, 0};
+        if (!at(a, p) || !at(b, q)) return 0;
+        double dx = p.x - q.x, dy = p.y - q.y;
+        return (TX)(kKmPerCell * std::sqrt(dx * dx + dy * dy));
+    }
+
+    /** @brief Ciudad que ya ocupa la casilla (x, y), o "" si está libre. */
+    string cityAt(double x, double y) const {
+        for (size_t i = 0; i < m_graph.size(); ++i) {
+            Point p{0, 0};
+            if (at(m_graph.vertex(i), p) && p.x == x && p.y == y) return m_graph.vertex(i);
+        }
+        return "";
+    }
     string title() const override { return "Grafo y A*"; }
     string color() const override { return kPink; }
     size_t count() const override { return sizeof(kGraphActions) / sizeof(Action); }
@@ -385,18 +652,15 @@ public:
             if (!(in >> quoted(from) >> quoted(to))) return "escribe origen y destino";
             auto identity = [](const TX& e) { return e; };
             auto zero     = [](const string&, const string&) { return TX(0); };
-            auto straight = [this](const string& a, const string& b) -> TX {
-                Point p{0, 0}, q{0, 0};
-                if (!m_pos.find(a, p) || !m_pos.find(b, q)) return 0;   // sin coordenadas: 0, sigue siendo admisible
-                double dx = p.x - q.x, dy = p.y - q.y;
-                return (TX)std::sqrt(dx * dx + dy * dy);
-            };
+            auto straight = [this](const string& a, const string& b) { return straightKm(a, b); };
             Lines dijkstraPath, astarPath;
             TX dijkstraCost = 0;
             m_dijkstra = m_astar = 0;
             bool found = m_graph.aStar(from, to, identity, zero, dijkstraPath, dijkstraCost, &m_dijkstra);
             m_graph.aStar(from, to, identity, straight, astarPath, m_cost, &m_astar);
             m_path = astarPath;
+            m_tree = Lines();
+            m_traversal.clear();
             if (!found) return "no hay camino de " + from + " a " + to;
             return "camino de " + to_string(m_path.size()) + " ciudades, costo " + to_string(m_cost) +
                    " (Dijkstra expandio " + to_string(m_dijkstra) + ", A* " + to_string(m_astar) + ")";
@@ -404,19 +668,51 @@ public:
         if (i == 1) {
             if (!(in >> quoted(from) >> quoted(to) >> km)) return "escribe origen destino km";
             m_graph.addEdge(from, to, km);
-            return "arista " + from + " - " + to + " (" + to_string(km) + " km) agregada";
+            string result = "arista " + from + " - " + to + " (" + to_string(km) + " km) agregada";
+            TX line = straightKm(from, to);
+            if (km < line)   // la heurística sobreestimaría: A* podría no dar el camino óptimo
+                result += kAmber + "  aviso: es menor que la linea recta (" + to_string(line) + " km)" + kReset;
+            return result;
         }
         if (i == 2) {
-            string name = Trim(input);
-            if (name.empty()) return "escribe un nombre";
-            return m_graph.addVertex(name) ? name + " agregada" : name + " ya existia";
+            string name;
+            long x = 0, y = 0;
+            if (!(in >> quoted(name)) || name.empty()) return "escribe nombre x y (ej. Iquitos 4 14)";
+            bool hasCoords = static_cast<bool>(in >> x >> y);
+            if (hasCoords && (x < 0 || y < 0 || x > kGridMax || y > kGridMax))
+                return "x e y deben ser enteros entre 0 y " + to_string(kGridMax) + " (primer cuadrante)";
+            if (hasCoords) {
+                string other = cityAt((double)x, (double)y);
+                if (!other.empty() && other != name)
+                    return "(" + to_string(x) + ", " + to_string(y) + ") ya es de " + other + ": elige otra casilla";
+            }
+            bool added = m_graph.addVertex(name);
+            if (hasCoords) m_graph.place(name, (double)x, (double)y);
+            string result = name + (added ? " agregada" : " movida");
+            if (hasCoords) return result + " en (" + to_string(x) + ", " + to_string(y) + "): ya aparece en la malla";
+            return result + kGray + "  (sin x y: no se dibuja y A* usa h = 0 para ella)" + kReset;
         }
         if (i == 3 || i == 4) {
             from = Trim(input);
             string order;
-            auto visit = [&](const string& v) { order += (order.empty() ? "" : " → ") + v; };
+            Lines seen, tree;
+            // Padre de v: en BFS el primer visitado adyacente; en DFS el último (el tope de la pila).
+            auto visit = [&](const string& v) {
+                order += (order.empty() ? "" : " → ") + v;
+                for (size_t k = 0; k < seen.size(); ++k) {
+                    const string& u = seen[i == 3 ? k : seen.size() - 1 - k].getValue();
+                    if (!adjacent(u, v)) continue;
+                    tree.push_back(u);
+                    tree.push_back(v);
+                    break;
+                }
+                seen.push_back(v);
+            };
             bool ok = i == 3 ? m_graph.bfs(from, visit) : m_graph.dfs(from, visit);
             if (!ok) return from + " no existe";
+            m_path = Lines();
+            m_tree = tree;
+            if (tree.size() == 0) { m_tree.push_back(from); m_tree.push_back(from); }   // sin vecinos: solo se pinta el inicio
             m_traversal = (i == 3 ? "BFS: " : "DFS: ") + order;
             return m_traversal;
         }
@@ -426,8 +722,105 @@ public:
         return "grafo reiniciado";
     }
 
-    string view(size_t) const override {
+    /** @brief Malla del primer cuadrante: o = ciudad, . = carretera, * = camino encontrado (naranja). */
+    string map(size_t width) const {
+        long maxX = 0, maxY = 0;
+        string missing;
+        for (size_t i = 0; i < m_graph.size(); ++i) {
+            Point p{0, 0};
+            if (!at(m_graph.vertex(i), p)) {
+                missing += (missing.empty() ? "" : ", ") + m_graph.vertex(i);
+                continue;
+            }
+            if ((long)p.x > maxX) maxX = (long)p.x;
+            if ((long)p.y > maxY) maxY = (long)p.y;
+        }
+        size_t cw = (width - 6) / (size_t)(maxX + 4);      // columnas por unidad (+3 deja sitio al nombre)
+        if (cw > 6) cw = 6;
+        if (cw < 2) cw = 2;
+        size_t rh = cw >= 4 ? 2 : 1;                         // filas por unidad: una celda es el doble de alta que ancha
+        size_t cols = (size_t)(maxX + 3) * cw + 1, rows = (size_t)maxY * rh + 1;
+        string cells(rows * cols, ' '), kind(rows * cols, ' ');   // kind: g = malla, e = carretera, p = camino, c/o = ciudad
+        auto cell = [&](const Point& p, size_t& r, size_t& c) {
+            c = (size_t)p.x * cw;
+            r = (size_t)(maxY - (long)p.y) * rh;
+        };
+        auto put = [&](size_t r, size_t c, char glyph, char k) {
+            if (r >= rows || c >= cols) return;
+            cells[r * cols + c] = glyph;
+            kind[r * cols + c] = k;
+        };
+        for (size_t r = 0; r < rows; r += rh)                // puntos de la malla en cada entero
+            for (size_t c = 0; c < cols; c += cw) put(r, c, '+', 'g');
+        // Carreteras primero (el camino encima), luego ciudades y nombres.
+        for (int pass = 0; pass < 2; ++pass)
+            for (size_t i = 0; i < m_graph.size(); ++i) {
+                const string& u = m_graph.vertex(i);
+                Point a{0, 0}, b{0, 0};
+                if (!at(u, a)) continue;
+                for (const auto& edge : m_graph.edgesOf(i)) {
+                    const string& v = m_graph.vertex((size_t)edge.getRef());
+                    if (onPath(u, v) != (pass == 1) || !at(v, b)) continue;
+                    size_t r1, c1, r2, c2;
+                    cell(a, r1, c1);
+                    cell(b, r2, c2);
+                    double dr = (double)r2 - (double)r1, dc = (double)c2 - (double)c1;
+                    long steps = (long)std::max(std::fabs(dr), std::fabs(dc));
+                    for (long k = 1; k < steps; ++k)
+                        put((size_t)std::lround(r1 + dr * k / steps), (size_t)std::lround(c1 + dc * k / steps),
+                            pass ? '*' : '.', pass ? 'p' : 'e');
+                }
+            }
+        for (size_t i = 0; i < m_graph.size(); ++i) {
+            const string& name = m_graph.vertex(i);
+            Point p{0, 0};
+            if (!at(name, p)) continue;
+            size_t r, c;
+            cell(p, r, c);
+            char k = inPath(name) ? 'o' : 'c';
+            put(r, c, 'o', k);
+            for (size_t j = 0; j < name.size(); ++j) put(r, c + 1 + j, name[j], k);
+        }
         string out;
+        for (size_t r = 0; r < rows; ++r) {
+            string label = r % rh == 0 ? to_string(maxY - (long)(r / rh)) : "";
+            out += kGray + string(3 - label.size(), ' ') + label + (r % rh == 0 ? " ┤" : " │") + kReset;
+            for (size_t c = 0; c < cols; ++c) {
+                char k = kind[r * cols + c];
+                string glyph(1, cells[r * cols + c]);
+                if (k == 'o' || k == 'p') out += kOrange + kBold + glyph + kReset;
+                else if (k == 'c') out += kPink + kBold + glyph + kReset;
+                else if (k == 'e' || k == 'g') out += kGray + glyph + kReset;
+                else out += glyph;
+            }
+            out += "\n";
+        }
+        string axis = "    └", ticks = "     ";
+        for (size_t c = 0; c < cols; ++c) {
+            axis += c % cw == 0 ? "┬" : "─";
+            string n = to_string(c / cw);
+            if (c % cw == 0 && ticks.size() <= 5 + c) ticks += string(5 + c - ticks.size(), ' ') + n;
+        }
+        out += kGray + axis + "\n" + ticks + "  x" + kReset + "\n";
+        out += kGray + "o ciudad · ... carretera · " + kOrange + "***" + kGray + " camino · 1 cuadro = " +
+               to_string(kKmPerCell) + " km · h = distancia recta en la malla" + kReset + "\n";
+        if (!missing.empty()) out += kGray + "Sin x y (no se dibujan): " + missing + kReset + "\n";
+        return out;
+    }
+
+    string view(size_t width) const override {
+        string out;
+        if (m_path.size() > 0) {
+            out += "\n" + kOrange + kBold + "Camino: ";
+            for (size_t k = 0; k < m_path.size(); ++k) out += (k ? " → " : "") + m_path[k].getValue();
+            out += "  = " + to_string(m_cost) + " km" + kReset + "\n\nVertices expandidos (cuanto trabajo hizo cada uno):\n";
+            size_t max = m_dijkstra > m_astar ? m_dijkstra : m_astar;
+            out += bar("Dijkstra (h = 0)    ", m_dijkstra, max, kGray) + "\n";
+            out += bar("A* (linea recta)    ", m_astar, max, kPink) + "\n";
+        }
+        if (!m_traversal.empty()) out += "\n" + m_traversal + "\n";
+        if (!out.empty()) out = out.substr(1) + "\n";   // sin la línea en blanco inicial
+        out += map(width) + "\n" + kBold + "Lista de adyacencia:" + kReset + "\n";
         for (size_t i = 0; i < m_graph.size(); ++i) {
             const string& name = m_graph.vertex(i);
             out += (inPath(name) ? kOrange + kBold + name + kReset : kBold + name + kReset) + kGray + " → " + kReset;
@@ -438,16 +831,30 @@ public:
             }
             out += "\n";
         }
-        if (m_path.size() > 0) {
-            out += "\n" + kOrange + kBold + "Camino: ";
-            for (size_t k = 0; k < m_path.size(); ++k) out += (k ? " → " : "") + m_path[k].getValue();
-            out += "  = " + to_string(m_cost) + " km" + kReset + "\n\nVertices expandidos (cuanto trabajo hizo cada uno):\n";
-            size_t max = m_dijkstra > m_astar ? m_dijkstra : m_astar;
-            out += bar("Dijkstra (h = 0)    ", m_dijkstra, max, kGray) + "\n";
-            out += bar("A* (linea recta)    ", m_astar, max, kPink) + "\n";
-        }
-        if (!m_traversal.empty()) out += "\n" + m_traversal + "\n";
         return out;
+    }
+    string invariants() const override {
+        string refs, symmetric, index;
+        for (size_t i = 0; i < m_graph.size(); ++i) {
+            size_t j = 0;
+            if (!m_graph.indexOf(m_graph.vertex(i), j) || j != i)
+                FirstError(index, m_graph.vertex(i) + " no esta en el indice " + to_string(i));
+            for (const auto& edge : m_graph.edgesOf(i)) {
+                size_t v = (size_t)edge.getRef();
+                if (v >= m_graph.size()) { FirstError(refs, m_graph.vertex(i) + " apunta a " + to_string(v)); continue; }
+                if (m_graph.directed()) continue;
+                bool back = false;
+                for (const auto& other : m_graph.edgesOf(v))
+                    back = back || ((size_t)other.getRef() == i && other.getValue() == edge.getValue());
+                if (!back) FirstError(symmetric, "falta " + m_graph.vertex(v) + " -> " + m_graph.vertex(i));
+            }
+        }
+        Checks c;
+        c.add("Aristas a vertices validos", refs);
+        if (m_graph.directed()) c.out += kGray + "– Dirigido: sin simetria" + kReset + "\n";
+        else c.add("Simetria (no dirigido)", symmetric);
+        c.add("Indice hash = posicion", index);
+        return c.out;
     }
     string metrics() const override {
         return "Ciudades   " + to_string(m_graph.size()) + "\nAristas    " + to_string(m_graph.edges()) +
@@ -456,9 +863,10 @@ public:
 };
 
 const Action kRTreeActions[] = {
-    {"Buscar zona", "x1 y1 x2 y2 (ej. 0 50 50 100)"}, {"Insertar lugar", "x y nombre (ej. 12 12 Mi Casa)"},
+    {"Buscar zona", "x1 y1 x2 y2 (ej. 0 0 50 60)"}, {"Insertar lugar", "x y codigo  o  x1 y1 x2 y2 codigo (ej. 90 60 PCL)"},
     {"Guardar", ""}, {"Cargar lo guardado", ""}, {"Reiniciar", ""}};
 
+/** @brief Módulo 3: R-Tree de ciudades; dibuja las cajas del árbol, busca por zona e inserta. */
 class RTreeModule : public Module {
 public:
     using Tree = RTree<RTreeTraits<string, double>>;
@@ -470,22 +878,54 @@ private:
     string m_found;   // nombres encontrados entre '|'
     string m_file = "output/estudio_rtree.txt";
 
-    void seed() {
+    void seed() {   // 11 ciudades del Perú (código de 3 letras), ubicadas como en el mapa
         m_tree.clear();
-        const char* names[] = {"Colegio", "Hospital", "Mercado", "Banco", "Comisaria", "Biblioteca", "Cine",
-                               "Farmacia", "Grifo", "Panaderia", "Museo", "Plaza", "Iglesia", "Teatro", "Hotel"};
-        double xy[][2] = {{10, 80}, {25, 70}, {40, 85}, {15, 55}, {70, 80}, {85, 90}, {60, 60},
-                          {90, 65}, {20, 20}, {35, 30}, {75, 25}, {50, 75}, {55, 78}, {30, 50}, {80, 10}};
-        for (size_t i = 0; i < 15; ++i) m_tree.insert(Box(xy[i][0], xy[i][1]), names[i]);
-        m_tree.insert(Box(50, 5, 70, 20), "Estadio");
-        m_tree.insert(Box(45, 35, 60, 50), "Parque");
-        m_tree.insert(Box(5, 30, 18, 45), "Lago");
-        m_tree.insert(Box(78, 40, 95, 55), "Universidad");
-        m_tree.insert(Box(88, 5, 99, 30), "Aeropuerto");
+        const char* code[] = {"PIU", "CIX", "TRU", "IQT", "LIM", "HYO", "ICA", "CUZ", "AQP", "PUN", "TCQ"};
+        double xy[][2] = {{8, 90}, {12, 78}, {20, 68}, {70, 92}, {24, 45}, {38, 48},
+                          {30, 28}, {64, 36}, {58, 12}, {84, 22}, {76, 4}};
+        for (size_t i = 0; i < 11; ++i) m_tree.insert(Box(xy[i][0], xy[i][1]), code[i]);
         m_hasZone = false;
         m_found.clear();
     }
     bool found(const string& name) const { return m_found.find("|" + name + "|") != string::npos; }
+
+    using Page = Tree::Page;
+    static string boxText(const Box& b) {
+        ostringstream os;
+        os << b;
+        return os.str();
+    }
+    /** @brief Lo que encontró el recorrido de verificación: el primer error de cada regla. */
+    struct Audit {
+        string contains, tight, levels, fill;
+        size_t entries = 0;
+    };
+    /** @brief Verifica `p` contra la caja que su padre guarda para él (`parentBox`, nula en la raíz). */
+    void audit(const Page* p, const Box* parentBox, Audit& a) const {
+        bool root = p == m_tree.root();
+        size_t least = root ? (p->isLeaf() ? 1 : 2) : m_tree.minEntries();
+        if (p->size() < least || p->size() > m_tree.maxEntries())
+            FirstError(a.fill, "pagina de nivel " + to_string(p->level()) + " con " + to_string(p->size()));
+        Box all{0, 0};
+        for (size_t i = 0; i < p->size(); ++i) {
+            const Box& b = p->isLeaf() ? p->entry(i).value().box : p->box(i);
+            all = i ? all.join(b) : b;
+            if (parentBox && !parentBox->contains(b))
+                FirstError(a.contains, boxText(*parentBox) + " no cubre " + boxText(b));
+        }
+        if (parentBox && p->size() && !(all == *parentBox))
+            FirstError(a.tight, boxText(*parentBox) + " deberia ser " + boxText(all));
+        if (p->isLeaf()) {
+            a.entries += p->size();
+            return;
+        }
+        for (size_t i = 0; i < p->size(); ++i) {
+            const Page* child = p->child(i);
+            if (child->level() + 1 != p->level())
+                FirstError(a.levels, "hijo de nivel " + to_string(child->level()) + " bajo nivel " + to_string(p->level()));
+            audit(child, &p->box(i), a);
+        }
+    }
 public:
     RTreeModule() { seed(); }
     Tree& tree() { return m_tree; }
@@ -508,66 +948,123 @@ public:
         }
         if (i == 1) {
             string name;
-            if (!(in >> x1 >> y1) || !getline(in, name) || Trim(name).empty()) return "escribe x y nombre";
-            m_tree.insert(Box(x1, y1), Trim(name));
-            m_found = "|" + Trim(name) + "|";
+            if (!(in >> x1 >> y1)) return "escribe x y nombre  o  x1 y1 x2 y2 nombre";
+            auto at = in.tellg();
+            bool area = (bool)(in >> x2 >> y2);   // si siguen dos números, es un rectángulo
+            if (!area) {
+                in.clear();
+                in.seekg(at);
+                x2 = x1;
+                y2 = y1;
+            }
+            if (!getline(in, name) || Trim(name).empty()) return "falta el nombre";
+            if (x1 > x2 || y1 > y2) return "el rectangulo debe tener x1 <= x2 e y1 <= y2";
+            if (x1 < 0 || y1 < 0 || x2 > 100 || y2 > 100) return "el mapa va de 0 a 100 en cada eje";
+            name = Trim(name);
+            m_tree.insert(Box(x1, y1, x2, y2), name);
+            m_found = "|" + name + "|";
             m_hasZone = false;
-            return Trim(name) + " insertado en (" + to_string((int)x1) + ", " + to_string((int)y1) + ")";
+            ostringstream box;
+            box << Box(x1, y1, x2, y2);
+            return name + " insertado en " + box.str() + " (naranja en el mapa y en las paginas)";
         }
         if (i == 2) { m_tree.save(m_file); return "guardado en " + m_file; }
         if (i == 3) { m_tree.load(m_file); return "cargado desde " + m_file; }
         seed();
-        return "R-Tree reiniciado con los 20 lugares";
+        return "R-Tree reiniciado con las 11 ciudades";
     }
 
-    /** @brief Mapa de 0 a 100 en cada eje: letras = lugares, rojo = zona buscada, naranja = encontrados. */
+    /** @brief Llama a `f(caja, nivel)` por cada caja guardada en las páginas internas (los MBR del árbol). */
+    template <typename F>
+    void walkPages(const Page* p, F& f) const {
+        if (!p || p->isLeaf()) return;
+        for (size_t i = 0; i < p->size(); ++i) {
+            f(p->box(i), p->level());
+            walkPages(p->child(i), f);
+        }
+    }
+
+    /**
+     * @brief Mapa de 0 a 100 en cada eje: los lugares con su nombre corto y las cajas (MBR) del árbol.
+     *
+     * Azul = MBR de cada hoja; morado = MBR de los niveles de arriba; verde punteado = lugar con área.
+     */
     string map(size_t width) const {
         size_t cols = width < 62 ? width - 2 : 60, rows = cols * 2 / 5;
-        string cells(rows * cols, ' '), kind(rows * cols, ' ');   // kind: z = zona, a = área, f = encontrado, p = punto
+        // kind: 'u' = MBR alto, 'l' = MBR de hoja, 'a' = área, 'z' = zona, 'f' = encontrado, 'p' = nombre
+        string cells(rows * cols, ' '), kind(rows * cols, ' ');
         auto cell = [&](double x, double y, size_t& r, size_t& c) {
             c = (size_t)(x * (cols - 1) / 100.0);
             r = (size_t)((100.0 - y) * (rows - 1) / 100.0);
         };
-        auto rect = [&](const Box& b, char glyph, char k) {
+        auto rect = [&](const Box& b, char glyph, char k, size_t pad = 0) {   // glyph 0 = líneas; pad = celdas de margen
             size_t r1, c1, r2, c2;
-            cell(b.minX, b.maxY, r1, c1);
-            cell(b.maxX, b.minY, r2, c2);
+            cell(b.lo[0], b.hi[1], r1, c1);
+            cell(b.hi[0], b.lo[1], r2, c2);
+            r1 = r1 > pad ? r1 - pad : 0;
+            c1 = c1 > 2 * pad ? c1 - 2 * pad : 0;
+            r2 = r2 + pad < rows ? r2 + pad : rows - 1;
+            size_t right = pad ? 2 * pad + 3 : 0;   // cajas del árbol: +3 para que el código quede adentro
+            c2 = c2 + right < cols ? c2 + right : cols - 1;
             for (size_t r = r1; r <= r2; ++r)
-                for (size_t c = c1; c <= c2; ++c)
-                    if (r == r1 || r == r2 || c == c1 || c == c2) {
-                        cells[r * cols + c] = glyph;
-                        kind[r * cols + c] = k;
+                for (size_t c = c1; c <= c2; ++c) {
+                    if (r != r1 && r != r2 && c != c1 && c != c2) continue;
+                    char g = glyph;
+                    if (!g) {   // esquinas a b / c d, bordes - y |
+                        bool top = r == r1, bottom = r == r2, left = c == c1, right = c == c2;
+                        g = top && left ? 'a' : top && right ? 'b' : bottom && left ? 'c' : bottom && right ? 'd'
+                          : top || bottom ? '-' : '|';
                     }
+                    cells[r * cols + c] = g;
+                    kind[r * cols + c] = k;
+                }
         };
+        auto mbr = [&](const Box& b, size_t level) { if (level > 1) rect(b, 0, 'u', level); };   // margen: afuera de sus hijos
+        auto leaf = [&](const Box& b, size_t level) { if (level == 1) rect(b, 0, 'l', 1); };
+        walkPages(m_tree.root(), mbr);    // primero los grandes, encima los de las hojas
+        walkPages(m_tree.root(), leaf);
         for (const auto& node : m_tree) {
             const auto& e = node.getValue();
             if (e.box.area() > 0) rect(e.box, '.', found(e.value) ? 'f' : 'a');
         }
-        if (m_hasZone) rect(m_zone, '+', 'z');
-        for (const auto& node : m_tree) {
+        if (m_hasZone) rect(m_zone, 0, 'z');   // marco rojo
+        for (const auto& node : m_tree) {   // código de 3 letras en la posición del lugar
             const auto& e = node.getValue();
+            string tag;
+            for (char ch : e.value)
+                if (ch != ' ' && tag.size() < 3) tag += (char)toupper((unsigned char)ch);
             size_t r, c;
-            cell((e.box.minX + e.box.maxX) / 2, (e.box.minY + e.box.maxY) / 2, r, c);
-            cells[r * cols + c] = e.value.empty() ? '?' : e.value[0];
-            kind[r * cols + c] = found(e.value) ? 'f' : 'p';
+            cell((e.box.lo[0] + e.box.hi[0]) / 2, (e.box.lo[1] + e.box.hi[1]) / 2, r, c);
+            if (e.box.area() > 0) c = c > tag.size() / 2 ? c - tag.size() / 2 : 0;   // en un área, centrado
+            for (size_t k = 0; k < tag.size() && c + k < cols; ++k) {
+                cells[r * cols + c + k] = tag[k];
+                kind[r * cols + c + k] = found(e.value) ? 'f' : 'p';
+            }
         }
         string out = kGray + "┌" + Repeat("─", cols) + "┐  (100, 100)" + kReset + "\n";
         for (size_t r = 0; r < rows; ++r) {
             out += kGray + "│" + kReset;
             for (size_t c = 0; c < cols; ++c) {
-                char k = kind[r * cols + c];
-                string glyph(1, cells[r * cols + c]);
+                char k = kind[r * cols + c], g = cells[r * cols + c];
+                string glyph(1, g);
+                if (k == 'u' || k == 'l' || k == 'z')   // líneas de caja
+                    glyph = g == '-' ? "─" : g == '|' ? "│" : g == 'a' ? "┌" : g == 'b' ? "┐" : g == 'c' ? "└" : "┘";
                 if (k == 'f') out += kOrange + kBold + glyph + kReset;
                 else if (k == 'z') out += kRed + glyph + kReset;
                 else if (k == 'a') out += kGreen + glyph + kReset;
-                else if (k == 'p') out += kIndigo + kBold + glyph + kReset;
+                else if (k == 'l') out += kBlue + glyph + kReset;
+                else if (k == 'u') out += kPurple + glyph + kReset;
+                else if (k == 'p') out += kBold + glyph + kReset;
                 else out += glyph;
             }
             out += kGray + "│" + kReset + "\n";
         }
         out += kGray + "└" + Repeat("─", cols) + "┘" + kReset + "\n";
-        out += kGray + "(0,0)  " + kIndigo + "A" + kGray + " inicial del lugar · " + kGreen + "..." + kGray + " con area · " +
-               kRed + "+++" + kGray + " zona · " + kOrange + "naranja" + kGray + " encontrado" + kReset + "\n";
+        out += kGray + "PIU Piura · CIX Chiclayo · TRU Trujillo · IQT Iquitos · LIM Lima · HYO Huancayo\n"
+               "ICA Ica · CUZ Cusco · AQP Arequipa · PUN Puno · TCQ Tacna" + kReset + "\n";
+        out += kGray + "(0,0)  " + kBlue + "──" + kGray + " MBR de una hoja · " + kPurple + "──" + kGray +
+               " MBR de nivel 1 · " + kGreen + "..." + kGray + " lugar con area\n       " + kRed + "──" + kGray +
+               " zona buscada · " + kOrange + "naranja" + kGray + " encontrado o nuevo" + kReset + "\n";
         return out;
     }
 
@@ -590,6 +1087,20 @@ public:
         }
         return out;
     }
+    string invariants() const override {
+        const Page* root = m_tree.root();
+        if (!root || root->empty()) return kGray + "(arbol vacio)" + kReset;
+        Audit a;
+        audit(root, nullptr, a);
+        string count = a.entries == m_tree.size() ? "" : to_string(a.entries) + " en hojas, size() = " + to_string(m_tree.size());
+        Checks c;
+        c.add("MBR cubre a sus hijos", a.contains);
+        c.add("MBR minimo (ajustado)", a.tight);
+        c.add("Niveles consistentes", a.levels);
+        c.add("Entradas/pagina " + to_string(m_tree.minEntries()) + ".." + to_string(m_tree.maxEntries()), a.fill);
+        c.add("Entradas en hojas = size()", count);
+        return c.out;
+    }
     string metrics() const override {
         size_t n = 0;
         for (size_t i = 0; i < m_found.size(); ++i) n += m_found[i] == '|';
@@ -602,6 +1113,7 @@ const Action kFileActions[] = {
     {"Verificar persistencia", ""}, {"Probar archivo corrupto", ""},
     {"Listar output/", ""}, {"Ver archivo", "Ruta del archivo"}};
 
+/** @brief Módulo 4: verifica la persistencia de los tres módulos (guardar, leer y comparar). */
 class FilesModule : public Module {
     BPlusModule& m_bplus;
     GraphModule& m_graph;
@@ -704,11 +1216,13 @@ struct State {
     string log[5];   // últimas 5 líneas, la más reciente al final
 };
 
+/** @brief Agrega una línea al registro de resultados; conserva las 5 últimas. */
 void AddLog(State& state, const string& line) {
     for (size_t i = 0; i + 1 < 5; ++i) state.log[i] = state.log[i + 1];
     state.log[4] = line;
 }
 
+/** @brief Arma la pantalla completa (pestañas, acciones, vista, invariantes y resultados) de `rows` x `cols`. */
 string Draw(Module* modules[], const State& state, size_t rows, size_t cols) {
     Screen screen;
     if (rows < 26 || cols < 96) {
@@ -742,8 +1256,24 @@ string Draw(Module* modules[], const State& state, size_t rows, size_t cols) {
     }
     // Métricas
     size_t metricsTop = viewTop + actionsHeight, metricsHeight = viewHeight - actionsHeight;
-    screen.box(metricsTop, 1, metricsHeight, left, "Metricas", color);
-    Lines metrics = SplitLines(m.metrics());
+    string inv = m.invariants(), panel = m.metrics();
+    if (!inv.empty()) {
+        Lines checks = SplitLines(inv), base = SplitLines(panel);
+        if (base.size() + checks.size() + 2 <= metricsHeight - 2) {
+            panel += "\n\n" + kBold + "Invariantes (en vivo)" + kReset + "\n" + inv;
+        } else {   // no caben: una línea con el total y la primera regla que falla
+            size_t ok = 0, bad = 0;
+            string firstBad;
+            for (size_t i = 0; i < checks.size(); ++i) {
+                const string& line = checks[i].getValue();
+                if (line.find("✓") != string::npos) ++ok;
+                if (line.find("✗") != string::npos && bad++ == 0) firstBad = line;
+            }
+            panel += "\n" + (bad ? firstBad : kGreen + "✓ " + kReset + "Invariantes " + to_string(ok) + "/" + to_string(ok));
+        }
+    }
+    screen.box(metricsTop, 1, metricsHeight, left, inv.empty() ? "Metricas" : "Metricas e invariantes", color);
+    Lines metrics = SplitLines(panel);
     for (size_t r = 1; r + 1 < metricsHeight; ++r)
         screen.text(metricsTop + r, 2, left - 2, " " + (r - 1 < metrics.size() ? metrics[r - 1].getValue() : string()));
 
@@ -769,7 +1299,7 @@ string Draw(Module* modules[], const State& state, size_t rows, size_t cols) {
         screen.text(rows, 1, cols, color + kBold + "› " + m.action(state.selected[state.tab]).prompt + ": " + kReset +
                                        state.input + "█" + kGray + "    Enter aceptar · Esc cancelar" + kReset);
     else
-        screen.text(rows, 1, cols, kGray + " ←/→ o 1-4 modulo · ↑/↓ accion · Enter ejecutar · PgUp/PgDn desplazar · q salir" + kReset);
+        screen.text(rows, 1, cols, kGray + " ←/→ o 1-4 modulo · ↑/↓ accion · Enter ejecutar · PgUp/PgDn desplazar · F5 limpiar · q salir" + kReset);
     return screen.str();
 }
 
@@ -791,6 +1321,7 @@ void RunAction(Module& m, State& state, const string& input) {
 
 } // namespace
 
+/** @brief Abre el estudio en la terminal y atiende el teclado hasta que se presiona q. */
 void Explorer() {
     Terminal term;
     if (!term.active()) {
@@ -849,6 +1380,7 @@ void Explorer() {
         else if (key == Key::Up) sel = sel ? sel - 1 : m.count() - 1;
         else if (key == Key::Down) sel = (sel + 1) % m.count();
         else if (key == Key::PageDown) state.scroll += 5;
+        else if (key == Key::F5) for (size_t i = 0; i < 5; ++i) state.log[i].clear();   // limpia Resultado
         else if (key == Key::PageUp) state.scroll = state.scroll > 5 ? state.scroll - 5 : 0;
         else if (key == Key::Enter) {
             if (m.action(sel).prompt[0] == '\0') RunAction(m, state, "");

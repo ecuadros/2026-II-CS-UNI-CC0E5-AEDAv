@@ -1,22 +1,26 @@
 /**
  * @file vtk_main.cpp
  * @ingroup demos
- * @brief Visualización con VTK de los grafos y del R-Tree.
+ * @brief Visualización con VTK: grafo con A* y R-Tree en 2D y 3D.
  *
- * Compilar: make vtk    Ejecutar: make vtk-run
- * Sin ventana: ./vtk_main --png carpeta   (guarda un PNG por dibujo)
- * Para ParaView: ./vtk_main --vtk carpeta  (guarda un archivo .vtk por dibujo)
+ * - Ventana: `make vtk-run`.
+ * - Sin ventana: `./vtk_main --png carpeta` guarda un PNG por dibujo.
+ * - Para ParaView: `./vtk_main --vtk carpeta` guarda un `.vtk` por dibujo;
+ *   `make paraview-grafo`, `make paraview` y `make paraview-cubos` los abren ya configurados.
  */
 
 #include <vtkAutoInit.h>
+/// @cond
 VTK_MODULE_INIT(vtkRenderingOpenGL2);
 VTK_MODULE_INIT(vtkInteractionStyle);
 VTK_MODULE_INIT(vtkRenderingFreeType);
 VTK_MODULE_INIT(vtkRenderingContextOpenGL2);
+/// @endcond
 
 #include <iostream>
 #include <string>
 #include <filesystem>
+#include <cmath>
 #include "containers/graphs/graph.h"
 #include "utilities/vtk_graph.h"
 #include "containers/trees/r_tree.h"
@@ -24,50 +28,52 @@ VTK_MODULE_INIT(vtkRenderingContextOpenGL2);
 
 using namespace std;
 
+/** @brief Costo de una arista: su propio peso. */
 TX Identidad(const TX& edge) { return edge; }
-template <typename V>
-TX SinHeuristica(const V&, const V&) { return 0; }
+/** @brief h = 0: con esta heurística A* es Dijkstra. */
+TX SinHeuristica(const string&, const string&) { return 0; }
 
-// Calcula el camino con A* (h = 0) e imprime su costo
-template <typename Graph>
-Vector<VectorAscTraits<typename Graph::Vertex>> Camino(const Graph& graph, const typename Graph::Vertex& from,
-                                                      const typename Graph::Vertex& to) {
-    Vector<VectorAscTraits<typename Graph::Vertex>> path;
-    TX total = 0;
-    if (graph.aStar(from, to, Identidad, SinHeuristica<typename Graph::Vertex>, path, total))
-        cout << "Camino " << from << " -> " << to << ": costo " << total << "\n";
-    return path;
-}
-
-// Grafos con el camino de A* resaltado
+/**
+ * @brief Grafo de ciudades en una malla (1 cuadro = 100 km): A* de Lima a Puno con h = línea recta.
+ * @param mode `--png`, `--vtk` o vacío (ventana).
+ * @param folder Carpeta de salida (con `/` al final) para `--png` y `--vtk`.
+ */
 void VtkGraphs(const string& mode, const string& folder) {
     Graph<GraphTraits<string, TX>> peru;
-    peru.addEdge("Lima", "Ica", 300);
-    peru.addEdge("Lima", "Huancayo", 310);
-    peru.addEdge("Ica", "Arequipa", 700);
-    peru.addEdge("Huancayo", "Cusco", 600);
-    peru.addEdge("Arequipa", "Cusco", 500);
-    peru.addEdge("Arequipa", "Puno", 290);
-    peru.addEdge("Cusco", "Puno", 390);
-    peru.addVertex("San Martin");
-    auto caminoPeru = Camino(peru, string("Lima"), string("Puno"));
-    if (mode == "--vtk") SaveGraphVtk(peru, folder + "graph_string.vtk", caminoPeru);
-    else DrawGraphVtk(peru, "Graph<string, int>: Lima -> Puno", folder.empty() ? "" : folder + "graph_string.png",
-                      caminoPeru);
+    peru.addEdge("Lima", "Ica", 300);           peru.addEdge("Lima", "Huancayo", 310);
+    peru.addEdge("Ica", "Arequipa", 700);       peru.addEdge("Huancayo", "Cusco", 600);
+    peru.addEdge("Arequipa", "Cusco", 500);     peru.addEdge("Arequipa", "Puno", 290);
+    peru.addEdge("Cusco", "Puno", 390);         peru.addEdge("Lima", "Huaraz", 400);
+    peru.addEdge("Huaraz", "Trujillo", 300);    peru.addEdge("Trujillo", "Chiclayo", 210);
+    peru.addEdge("Trujillo", "San Martin", 500);
+    const char* name[] = {"Lima", "Ica", "Huancayo", "Arequipa", "Cusco", "Puno", "Huaraz", "Trujillo", "Chiclayo", "San Martin"};
+    const double x[] = {0, 1, 2, 6, 6, 8, 1, 0, 0, 2}, y[] = {5, 3, 5, 0, 3, 1, 8, 10, 12, 11};
+    for (size_t i = 0; i < 10; ++i) peru.place(name[i], x[i], y[i]);
 
-    Graph<GraphTraits<TX, TX>> numbers(true);
-    numbers.addEdge(1, 2, 7);
-    numbers.addEdge(1, 3, 9);
-    numbers.addEdge(2, 4, 10);
-    numbers.addEdge(3, 4, 2);
-    numbers.addEdge(4, 1, 5);
-    auto caminoNumbers = Camino(numbers, 4, 3);
-    if (mode == "--vtk") SaveGraphVtk(numbers, folder + "graph_int.vtk", caminoNumbers);
-    else DrawGraphVtk(numbers, "Graph<int, int>: 4 -> 3", folder.empty() ? "" : folder + "graph_int.png",
-                      caminoNumbers);
+    // h = distancia en línea recta (nunca mayor que la carretera: A* sigue dando el camino óptimo)
+    auto recta = [&peru](const string& a, const string& b) {
+        double ax, ay, bx, by;
+        if (!peru.position(a, ax, ay) || !peru.position(b, bx, by)) return TX(0);
+        return TX(100 * sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by)));
+    };
+    Vector<VectorAscTraits<string>> camino, caminoD, cerrados;
+    TX costo = 0, costoD = 0;
+    size_t expA = 0, expD = 0;
+    peru.aStar("Lima", "Puno", Identidad, SinHeuristica, caminoD, costoD, &expD);        // Dijkstra
+    peru.aStar("Lima", "Puno", Identidad, recta, camino, costo, &expA, &cerrados);      // A*
+    string nota = "Fin: " + to_string(costo) + " km, cerro " + to_string(expA) + " de " + to_string(peru.size()) +
+                  " ciudades (Dijkstra cerraria " + to_string(expD) + ")";
+    cout << "A* Lima -> Puno: " << nota << "\n";
+    if (mode == "--vtk") SaveGraphVtk(peru, folder + "graph_string.vtk", camino, cerrados);
+    else DrawGraphVtk(peru, "A* Lima -> Puno", folder.empty() ? "" : folder + "graph_string.png",
+                      camino, cerrados, nota);
 }
 
-// R-Tree: mapa de 100 x 100 con puntos y rectángulos (M = 4)
+/**
+ * @brief R-Tree 2D: mapa de 100 x 100 con puntos y rectángulos (M = 4), vista por niveles y en 3D.
+ * @param mode `--png`, `--vtk` o vacío (ventana).
+ * @param folder Carpeta de salida (con `/` al final) para `--png` y `--vtk`.
+ */
 void VtkRTree(const string& mode, const string& folder) {
     using Tree = RTree<RTreeTraits<string, double>>;
     using Box  = Tree::Box;
@@ -88,8 +94,47 @@ void VtkRTree(const string& mode, const string& folder) {
     Box zona(0, 50, 50, 100);
     if (mode == "--vtk") SaveRTreeVtk(tree, folder + "rtree.vtk", &zona);
     else DrawRTreeVtk(tree, "RTree (M = 4): niveles y busqueda", folder.empty() ? "" : folder + "rtree.png", &zona);
+
+    // El mismo árbol en 3D: cada dato es un bloque y cada MBR una caja que envuelve a sus hijos (girar con el mouse)
+    if (mode == "--vtk") SaveRTreeBoxesVtk(tree, folder + "rtree_3d.vtk", &zona);
+    else DrawRTreeBoxes(tree, "RTree (M = 4) en 3D", folder.empty() ? "" : folder + "rtree_3d.png", &zona);
 }
 
+/**
+ * @brief R-Tree 3D: objetos de un almacén de 3 pisos (60 x 40 x 30); cada objeto es una caja (M = 4).
+ * @param mode `--png`, `--vtk` o vacío (ventana).
+ * @param folder Carpeta de salida (con `/` al final) para `--png` y `--vtk`.
+ */
+void VtkRTree3D(const string& mode, const string& folder) {
+    using Tree = RTree<RTreeTraits<string, double, 3>>;
+    using Box  = Tree::Box;
+    struct Item { const char* name; double x, y, z, dx, dy, dz; };
+    const Item almacen[] = {
+        // piso 0 (z = 0)
+        {"Refri", 2, 2, 0, 6, 6, 10},     {"Lavadora", 12, 3, 0, 6, 6, 7}, {"Cocina", 22, 2, 0, 7, 6, 6},
+        {"Sofa", 40, 25, 0, 14, 6, 6},    {"Mesa", 44, 4, 0, 10, 8, 5},    {"Colchon", 5, 27, 0, 14, 9, 3},
+        // piso 1 (z = 12)
+        {"TV", 3, 5, 12, 9, 2, 6},        {"Microondas", 15, 4, 12, 5, 4, 3}, {"Horno", 23, 5, 12, 6, 5, 5},
+        {"Bicicleta", 40, 8, 12, 12, 3, 7}, {"Silla", 48, 28, 12, 4, 4, 6},
+        // piso 2 (z = 24)
+        {"Laptop", 4, 6, 24, 4, 3, 1},    {"Monitor", 12, 27, 24, 6, 2, 4}, {"Impresora", 22, 27, 24, 5, 4, 3},
+        {"Consola", 34, 6, 24, 4, 3, 2},  {"Parlante", 45, 7, 24, 3, 3, 5}, {"Licuadora", 52, 28, 24, 3, 3, 5},
+        {"Ventilador", 32, 30, 24, 4, 4, 6}};
+    Tree tree(4);
+    for (const Item& it : almacen)
+        tree.insert(Box(it.x, it.y, it.z, it.x + it.dx, it.y + it.dy, it.z + it.dz), it.name);
+    cout << "RTree 3D: " << tree.size() << " objetos, altura " << tree.height() << "\n";
+    tree.print_tree(cout);
+
+    Box zona(0, 0, 11, 30, 20, 20);   // piso 1 (z de 11 a 20), lado izquierdo
+    cout << "Busqueda en " << zona << ": ";
+    tree.search(zona, [](const Tree::value_type& e) { cout << e.value << " "; });
+    cout << "\n";
+    if (mode == "--vtk") SaveRTreeBoxesVtk(tree, folder + "rtree_cubos.vtk", &zona);
+    else DrawRTreeBoxes(tree, "RTree 3D (M = 4): almacen de 3 pisos", folder.empty() ? "" : folder + "rtree_cubos.png", &zona);
+}
+
+/** @brief Dibuja el grafo y los R-Tree; `argv[1]` = `--png` o `--vtk`, `argv[2]` = carpeta de salida. */
 int main(int argc, char** argv) {
     // --png carpeta: un PNG por dibujo · --vtk carpeta: un .vtk por dibujo · sin nada: ventanas
     string mode   = argc > 2 ? string(argv[1]) : "";
@@ -97,6 +142,7 @@ int main(int argc, char** argv) {
     if (!folder.empty()) filesystem::create_directories(folder);
     VtkGraphs(mode, folder);
     VtkRTree(mode, folder);
+    VtkRTree3D(mode, folder);
     if (mode == "--vtk") cout << "Archivos .vtk en " << folder << " (abrir con: paraview archivo.vtk)\n";
     return 0;
 }

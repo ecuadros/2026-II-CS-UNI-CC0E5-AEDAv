@@ -19,6 +19,7 @@
 #include <vtkDataSetAttributes.h>
 #include <vtkGraphLayout.h>
 #include <vtkCircularLayoutStrategy.h>
+#include <vtkPassThroughLayoutStrategy.h>
 #include <vtkGraphToPolyData.h>
 #include <vtkEdgeCenters.h>
 #include <vtkGlyphSource2D.h>
@@ -29,11 +30,14 @@
 #include <vtkTextProperty.h>
 #include <vtkActor.h>
 #include <vtkActor2D.h>
+#include <vtkTextActor.h>
+#include <vtkCamera.h>
+#include <algorithm>
 #include <vtkProperty.h>
 #include <vtkRenderer.h>
 #include <vtkRenderWindow.h>
 #include <vtkRenderWindowInteractor.h>
-#include <vtkInteractorStyleImage.h>
+#include <vtkInteractorStyleTrackballCamera.h>
 #include <vtkWindowToImageFilter.h>
 #include <vtkPNGWriter.h>
 #include <vtkPolyDataWriter.h>
@@ -52,7 +56,7 @@ std::string VtkLabel(const T& value) {
     return oss.str();
 }
 
-using VtkPath = Vector<VectorAscTraits<size_t>>;  // índices de los vértices del camino
+using VtkPath = Vector<VectorAscTraits<size_t>>;  ///< Índices de vértices (el camino o los cerrados).
 
 /** @brief `true` si la arista `u → v` une dos vértices seguidos del camino. */
 inline bool OnVtkPath(const VtkPath& path, size_t u, size_t v, bool directed) {
@@ -63,15 +67,32 @@ inline bool OnVtkPath(const VtkPath& path, size_t u, size_t v, bool directed) {
     return false;
 }
 
-/** @brief Agrega un color RGB al arreglo. */
-inline void AddVtkColor(vtkUnsignedCharArray* colors, bool highlight) {
-    unsigned char normal[3] = {50, 120, 220}, path[3] = {240, 120, 0};
-    colors->InsertNextTypedTuple(highlight ? path : normal);
+/** @brief Estado de un vértice o arista tras la búsqueda; el índice es su color en `kVtkState`. */
+enum VtkState { kUnseen, kFrontier, kClosed, kOnPath, kExplored };
+/** @brief Color RGB de cada `VtkState`. */
+inline const unsigned char kVtkState[5][3] = {
+    {185, 185, 185},   // sin visitar
+    {245, 200, 0},     // frontera: descubierto, aún en la cola
+    {50, 120, 220},    // cerrado: ya expandido
+    {30, 170, 80},     // camino
+    {240, 140, 30}};   // arista revisada desde un cerrado
+/** @brief Nombre de cada `VtkState` para la leyenda. */
+inline const char* kVtkStateName[5] = {"sin visitar", "frontera", "cerrado", "camino", "arista revisada"};
+
+/** @brief `true` si `i` está en `list`. */
+inline bool InVtkList(const VtkPath& list, size_t i) {
+    for (size_t k = 0; k < list.size(); ++k)
+        if (list[k].getValue() == i) return true;
+    return false;
 }
 
-/** @brief Copia vértices y aristas de `graph` a un grafo de VTK, con etiquetas y colores del camino. */
+/**
+ * @brief Copia vértices y aristas de `graph` a un grafo de VTK, con etiquetas y colores del camino.
+ * @return `true` si todos los vértices tienen posición (`place`): se dibujan ahí, escalados a un ancho de 2.
+ *         Si falta alguna, se dibujan en círculo.
+ */
 template <typename Graph, typename VtkGraph>
-void FillVtkGraph(const Graph& graph, VtkGraph* out, const VtkPath& path) {
+bool FillVtkGraph(const Graph& graph, VtkGraph* out, const VtkPath& path, const VtkPath& closed) {
     vtkNew<vtkUnsignedCharArray> vertexColors;
     vertexColors->SetName("color");
     vertexColors->SetNumberOfComponents(3);
@@ -82,14 +103,23 @@ void FillVtkGraph(const Graph& graph, VtkGraph* out, const VtkPath& path) {
     vertexLabels->SetName("vertice");
     vtkNew<vtkStringArray> edgeLabels;
     edgeLabels->SetName("arista");
+    vtkNew<vtkUnsignedCharArray> ends;   // 1 = inicio o fin del camino (se marca con un halo)
+    ends->SetName("extremo");
 
+    // frontera = vecinos de un cerrado que no se cerraron
+    Vector<VectorAscTraits<bool>> frontier;
+    for (size_t i = 0; i < graph.size(); ++i) frontier.push_back(false, i);
+    for (size_t k = 0; k < closed.size(); ++k)
+        for (const auto& edge : graph.edgesOf(closed[k].getValue()))
+            frontier[(size_t)edge.getRef()].value() = true;
     for (size_t i = 0; i < graph.size(); ++i) {
         out->AddVertex();
         vertexLabels->InsertNextValue(VtkLabel(graph.vertex(i)));
-        bool inPath = false;
-        for (size_t k = 0; k < path.size(); ++k)
-            if (path[k].getValue() == i) inPath = true;
-        AddVtkColor(vertexColors, inPath);
+        VtkState st = InVtkList(path, i) ? kOnPath : InVtkList(closed, i) ? kClosed
+                    : frontier[i].value() ? kFrontier : kUnseen;
+        vertexColors->InsertNextTypedTuple(kVtkState[st]);
+        bool end = path.size() > 0 && (path[0].getValue() == i || path[path.size() - 1].getValue() == i);
+        ends->InsertNextValue(end ? 1 : 0);
     }
     for (size_t i = 0; i < graph.size(); ++i)
         for (const auto& edge : graph.edgesOf(i)) {
@@ -97,12 +127,42 @@ void FillVtkGraph(const Graph& graph, VtkGraph* out, const VtkPath& path) {
             if (!graph.directed() && to < i) continue;  // no dirigido: una sola vez
             out->AddEdge(i, to);
             edgeLabels->InsertNextValue(VtkLabel(edge.getValue()));
-            AddVtkColor(edgeColors, OnVtkPath(path, i, to, graph.directed()));
+            VtkState st = OnVtkPath(path, i, to, graph.directed()) ? kOnPath
+                        : InVtkList(closed, i) || InVtkList(closed, to) ? kExplored : kUnseen;
+            edgeColors->InsertNextTypedTuple(kVtkState[st]);
         }
     out->GetVertexData()->AddArray(vertexLabels);
+    out->GetVertexData()->AddArray(ends);
     out->GetEdgeData()->AddArray(edgeLabels);
     out->GetVertexData()->SetScalars(vertexColors);
     out->GetEdgeData()->SetScalars(edgeColors);
+
+    vtkNew<vtkPoints> points;
+    double big = 1;
+    for (size_t i = 0; i < graph.size(); ++i) {
+        double x, y;
+        if (!graph.position(graph.vertex(i), x, y)) return false;
+        points->InsertNextPoint(x, y, 0);
+        big = std::max(big, std::max(x, y));
+    }
+    for (vtkIdType i = 0; i < points->GetNumberOfPoints(); ++i) {   // mismo tamaño que el círculo
+        double p[3];
+        points->GetPoint(i, p);
+        points->SetPoint(i, 2 * p[0] / big, 2 * p[1] / big, 0);
+    }
+    out->SetPoints(points);
+    return true;
+}
+
+/** @brief Posiciones de los vértices: las del mapa si `placed`; si no, en círculo. */
+inline void SetVtkLayout(vtkGraphLayout* layout, bool placed) {
+    if (placed) {
+        vtkNew<vtkPassThroughLayoutStrategy> keep;
+        layout->SetLayoutStrategy(keep);
+    } else {
+        vtkNew<vtkCircularLayoutStrategy> circle;
+        layout->SetLayoutStrategy(circle);
+    }
 }
 
 /** @brief Etiquetas de un arreglo de datos (`name`) sobre los puntos de `port`. */
@@ -126,11 +186,10 @@ inline void AddVtkLabels(vtkRenderer* renderer, vtkAlgorithmOutput* port, const 
 }
 
 /** @brief Arma la escena: aristas, flechas (si es dirigido), vértices y etiquetas. */
-inline void BuildVtkScene(vtkRenderer* renderer, vtkGraph* g, bool directed) {
+inline void BuildVtkScene(vtkRenderer* renderer, vtkGraph* g, bool directed, bool placed) {
     vtkNew<vtkGraphLayout> layout;
     layout->SetInputData(g);
-    vtkNew<vtkCircularLayoutStrategy> circle;
-    layout->SetLayoutStrategy(circle);
+    SetVtkLayout(layout, placed);
 
     vtkNew<vtkGraphToPolyData> toPoly;
     toPoly->SetInputConnection(layout->GetOutputPort());
@@ -183,10 +242,48 @@ inline void BuildVtkScene(vtkRenderer* renderer, vtkGraph* g, bool directed) {
     vertexActor->SetMapper(vertexMapper);
     renderer->AddActor(vertexActor);
 
+    // halo gris en el inicio y el fin
+    toPoly->Update();
+    vtkPolyData* drawn = toPoly->GetOutput();
+    auto* ends = vtkUnsignedCharArray::SafeDownCast(drawn->GetPointData()->GetArray("extremo"));
+    vtkNew<vtkPoints> haloPoints;
+    for (vtkIdType i = 0; ends && i < ends->GetNumberOfTuples(); ++i)
+        if (ends->GetValue(i)) haloPoints->InsertNextPoint(drawn->GetPoint(i));
+    vtkNew<vtkPolyData> haloData;
+    haloData->SetPoints(haloPoints);
+    vtkNew<vtkSphereSource> big;
+    big->SetRadius(0.085);
+    big->SetThetaResolution(24);
+    big->SetPhiResolution(24);
+    vtkNew<vtkGlyph3D> halos;
+    halos->SetInputData(haloData);
+    halos->SetSourceConnection(big->GetOutputPort());
+    vtkNew<vtkPolyDataMapper> haloMapper;
+    haloMapper->SetInputConnection(halos->GetOutputPort());
+    vtkNew<vtkActor> haloActor;
+    haloActor->SetMapper(haloMapper);
+    haloActor->GetProperty()->SetColor(0.45, 0.45, 0.45);
+    haloActor->GetProperty()->SetOpacity(0.45);
+    renderer->AddActor(haloActor);
+
     vtkNew<vtkEdgeCenters> centers;
     centers->SetInputConnection(layout->GetOutputPort());
     AddVtkLabels(renderer, toPoly->GetOutputPort(0), "vertice", 18, 0.0, 0.0, 0.0, -28);
     AddVtkLabels(renderer, centers->GetOutputPort(), "arista", 15, 0.75, 0.1, 0.1);
+}
+
+/** @brief Texto fijo en la ventana, en (`x`, `y`) píxeles desde abajo a la izquierda; admite varias líneas. */
+inline void AddVtkNote(vtkRenderer* renderer, const std::string& text, int x, int y, int size,
+                       const unsigned char* rgb = nullptr) {
+    if (text.empty()) return;
+    vtkNew<vtkTextActor> actor;
+    actor->SetInput(text.c_str());
+    actor->GetTextProperty()->SetFontSize(size);
+    if (rgb) actor->GetTextProperty()->SetColor(rgb[0] / 255.0, rgb[1] / 255.0, rgb[2] / 255.0);
+    else actor->GetTextProperty()->SetColor(0.1, 0.1, 0.1);
+    actor->GetTextProperty()->BoldOn();
+    actor->SetDisplayPosition(x, y);
+    renderer->AddViewProp(actor);
 }
 
 /** @brief Pasa el camino de vértices a sus índices en `graph`. */
@@ -235,12 +332,11 @@ inline void AddVtkArrowHeads(vtkPolyData* poly) {
         pointLabels->InsertNextValue("");
 }
 
-/** @brief Ubica los vértices en círculo y escribe puntos, líneas, colores y etiquetas en `file`. */
-inline void WriteVtkGraph(vtkGraph* g, const std::string& file, bool directed) {
+/** @brief Ubica los vértices (mapa o círculo) y escribe puntos, líneas, colores y etiquetas en `file`. */
+inline void WriteVtkGraph(vtkGraph* g, const std::string& file, bool directed, bool placed) {
     vtkNew<vtkGraphLayout> layout;
     layout->SetInputData(g);
-    vtkNew<vtkCircularLayoutStrategy> circle;
-    layout->SetLayoutStrategy(circle);
+    SetVtkLayout(layout, placed);
     vtkNew<vtkGraphToPolyData> toPoly;
     toPoly->SetInputConnection(layout->GetOutputPort());
     toPoly->Update();
@@ -259,20 +355,22 @@ inline void WriteVtkGraph(vtkGraph* g, const std::string& file, bool directed) {
  * Si es dirigido, cada arista lleva su punta de flecha como dos trazos, así ParaView la muestra sin filtros.
  * @param graph Grafo del repo (`Graph<GraphTraits<V, E>>`).
  * @param file Archivo de salida, por ejemplo `grafo.vtk`.
- * @param path Camino a marcar con el color naranja; vacío = ninguno.
+ * @param path Camino a marcar en verde; vacío = ninguno.
+ * @param closed Vértices que cerró la búsqueda (azul); sus vecinos sin cerrar son la frontera (amarillo).
  */
 template <typename Graph>
 void SaveGraphVtk(const Graph& graph, const std::string& file,
-                  const Vector<VectorAscTraits<typename Graph::Vertex>>& path = {}) {
-    VtkPath indexes = VtkPathIndexes(graph, path);
+                  const Vector<VectorAscTraits<typename Graph::Vertex>>& path = {},
+                  const Vector<VectorAscTraits<typename Graph::Vertex>>& closed = {}) {
+    VtkPath indexes = VtkPathIndexes(graph, path), done = VtkPathIndexes(graph, closed);
     if (graph.directed()) {
         vtkNew<vtkMutableDirectedGraph> g;
-        FillVtkGraph(graph, g.GetPointer(), indexes);
-        WriteVtkGraph(g, file, true);
+        bool placed = FillVtkGraph(graph, g.GetPointer(), indexes, done);
+        WriteVtkGraph(g, file, true, placed);
     } else {
         vtkNew<vtkMutableUndirectedGraph> g;
-        FillVtkGraph(graph, g.GetPointer(), indexes);
-        WriteVtkGraph(g, file, false);
+        bool placed = FillVtkGraph(graph, g.GetPointer(), indexes, done);
+        WriteVtkGraph(g, file, false, placed);
     }
 }
 
@@ -281,24 +379,33 @@ void SaveGraphVtk(const Graph& graph, const std::string& file,
  * @param graph Grafo del repo (`Graph<GraphTraits<V, E>>`).
  * @param title Título de la ventana.
  * @param png Archivo de salida; vacío = abrir ventana.
- * @param path Camino a resaltar en naranja (por ejemplo, el de `aStar`); vacío = ninguno.
+ * @param path Camino a resaltar en verde (por ejemplo, el de `aStar`); vacío = ninguno.
+ * @param closed Vértices que cerró la búsqueda (azul); sus vecinos sin cerrar son la frontera (amarillo).
+ * @param note Texto bajo el título.
  */
 template <typename Graph>
 void DrawGraphVtk(const Graph& graph, const std::string& title, const std::string& png = "",
-                  const Vector<VectorAscTraits<typename Graph::Vertex>>& path = {}) {
-    VtkPath indexes = VtkPathIndexes(graph, path);
+                  const Vector<VectorAscTraits<typename Graph::Vertex>>& path = {},
+                  const Vector<VectorAscTraits<typename Graph::Vertex>>& closed = {}, const std::string& note = "") {
+    VtkPath indexes = VtkPathIndexes(graph, path), done = VtkPathIndexes(graph, closed);
     vtkNew<vtkRenderer> renderer;
     renderer->SetBackground(1.0, 1.0, 1.0);
     if (graph.directed()) {
         vtkNew<vtkMutableDirectedGraph> g;
-        FillVtkGraph(graph, g.GetPointer(), indexes);
-        BuildVtkScene(renderer, g, true);
+        bool placed = FillVtkGraph(graph, g.GetPointer(), indexes, done);
+        BuildVtkScene(renderer, g, true, placed);
     } else {
         vtkNew<vtkMutableUndirectedGraph> g;
-        FillVtkGraph(graph, g.GetPointer(), indexes);
-        BuildVtkScene(renderer, g, false);
+        bool placed = FillVtkGraph(graph, g.GetPointer(), indexes, done);
+        BuildVtkScene(renderer, g, false, placed);
     }
     renderer->ResetCamera();
+    renderer->GetActiveCamera()->Zoom(0.9);
+    AddVtkNote(renderer, title, 14, 670, 20);
+    AddVtkNote(renderer, note, 14, 645, 14);
+    for (int k = 0; k < 5; ++k)   // leyenda: sin visitar, frontera, cerrado, camino, arista revisada
+        AddVtkNote(renderer, kVtkStateName[k], 14, 14 + 20 * (5 - k), 14, kVtkState[k]);
+    AddVtkNote(renderer, "halo gris: inicio y fin", 14, 14, 14, kVtkState[kUnseen]);
 
     vtkNew<vtkRenderWindow> window;
     window->AddRenderer(renderer);
@@ -318,7 +425,7 @@ void DrawGraphVtk(const Graph& graph, const std::string& title, const std::strin
         return;
     }
     vtkNew<vtkRenderWindowInteractor> interactor;
-    vtkNew<vtkInteractorStyleImage> style;  // 2D: arrastrar = mover, rueda = zoom
+    vtkNew<vtkInteractorStyleTrackballCamera> style;  // como ParaView: arrastrar = girar, rueda = zoom, Shift+arrastrar = mover, r = reiniciar vista
     interactor->SetInteractorStyle(style);
     interactor->SetRenderWindow(window);
     window->Render();

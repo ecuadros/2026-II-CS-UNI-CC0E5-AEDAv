@@ -5,7 +5,7 @@
  */
 
 #include <string>
-#include "demos.h"
+#include "demos/demos.h"
 
 using namespace std;
 
