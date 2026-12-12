@@ -52,26 +52,21 @@ void DemoBPlusTree() {
     bp.PrintVertical();
     cout << " -> Altura post-ApplyFunction: " << bp.height() << endl;
 
-    PrintColored(cout, "\n[Prueba 5 - Persistencia .txt] Roundtrip Asc Order=4 y Desc Order=4:", Color::Red);
-    AscendingBPlusTree<TX, 4> bpCopy;
-    bpCopy.insert(10, 1);
-    bpCopy.insert(20, 2);
-    bpCopy.insert(30, 3);
-    bpCopy.insert(40, 4);
-    bpCopy.insert(50, 5);
-    bpCopy.insert(60, 6);
-    assert(bpCopy.isBalanced());
-    TestPersistenceByTag(bpCopy, "bplustree_asc.txt", "BPlusTree Asc Order=4");
+    PrintColored(cout, "\n[Prueba 5 - Persistencia .txt] Roundtrip del arbol grande bp (17 claves, Order=3) y Desc Order=4:", Color::Red);
+    assert(bp.isBalanced() && bp.size() == 17);
+    TestPersistenceByTag(bp, "bplustree_asc.txt", "BPlusTree Asc Order=3 (17 claves)");
 
     DescendingBPlusTree<TX, 4> bpDesc;
     for (TX k : {10, 20, 30, 40, 50, 60}) bpDesc.insert(k, k);
     assert(bpDesc.isBalanced());
     TestPersistenceByTag(bpDesc, "bplustree_desc.txt", "BPlusTree Desc Order=4");
 
-    PrintColored(cout, "\n[Prueba 6 - Move, Eliminacion y Excepciones] std::move, erase, remove y out_of_range:", Color::Red);
-    auto movedTree = std::move(bpCopy);
-    assert(bpCopy.empty() && movedTree.isBalanced());
-    assert(movedTree.erase(10) && movedTree.isBalanced());
+    PrintColored(cout, "\n[Prueba 6 - Move, erase vs remove y colapso en arbol grande] std::move(bp), erase (bool) vs remove (excepcion):", Color::Red);
+    auto movedTree = std::move(bp);
+    assert(bp.empty() && movedTree.isBalanced() && movedTree.size() == 17);
+    vector<TX> currentKeys;
+    for (const auto& entry : movedTree) currentKeys.push_back(entry.getValue());
+
     assert(!movedTree.erase(9999));
     bool threwMissing = false;
     try {
@@ -80,18 +75,23 @@ void DemoBPlusTree() {
         threwMissing = true;
     }
     assert(threwMissing);
-    movedTree.remove(20);
-    movedTree.remove(30);
-    assert(movedTree.isBalanced() && movedTree.size() == 3);
-    cout << "\nArbol tras erase(10), remove(20), remove(30) [size=" << movedTree.size()
+
+    for (size_t i = 0; i < 10; ++i) {
+        if (i % 2 == 0) assert(movedTree.erase(currentKeys[i]));
+        else            movedTree.remove(currentKeys[i]);
+        assert(movedTree.isBalanced());
+    }
+    assert(movedTree.size() == 7);
+    cout << "\nArbol grande tras eliminar 10 claves (erase/remove) [size=" << movedTree.size()
          << ", altura=" << movedTree.height() << "]:" << endl;
     movedTree.PrintVertical();
-    for (TX k : {40, 50, 60}) {
-        movedTree.remove(k);
+
+    for (size_t i = 10; i < currentKeys.size(); ++i) {
+        movedTree.remove(currentKeys[i]);
         assert(movedTree.isBalanced());
     }
     assert(movedTree.empty() && movedTree.size() == 0);
-    cout << "Move OK | erase(10) OK | erase(9999)=false | remove(9999) out_of_range OK | Vaciado completo OK" << endl;
+    cout << "Move(bp) OK | erase(9999)=false | remove(9999) out_of_range OK | Vaciado completo (17 -> 0) OK" << endl;
 
     PrintColored(cout, "\n[Prueba 7 - Concurrencia en BPlusTree] Insercion paralela (4 hilos x 50 claves):", Color::Red);
     AscendingBPlusTree<TX, 4> concurrentBp;
