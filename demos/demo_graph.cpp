@@ -143,4 +143,22 @@ void DemoGraph() {
     cout << "Grafo 3D grande (graph_3d_large.vtk): " << largeGraph.vertexCount()
          << " vertices, " << largeGraph.edgeCount() << " aristas | A* costo = "
          << largePath.totalCost << endl;
+
+    PrintColored(cout, "\n[Prueba 7 - Eliminacion de arista (removeEdge) y VTK post-corte] Desvio de ruta A* en graph_3d_after_cut.vtk:", Color::Red);
+    assert(largePath.vertexIndices.size() >= 3);
+    const size_t cutU = largePath.vertexIndices[1];
+    const size_t cutV = largePath.vertexIndices[2];
+    const size_t prevEdges = largeGraph.edgeCount();
+    assert(largeGraph.removeEdge(cutU, cutV));
+    assert(largeGraph.edgeCount() == prevEdges - 1);
+    assert(!largeGraph.hasEdge(cutU, cutV));
+
+    auto reroutedPath = largeGraph.aStar(size_t(0), idxOf(nx - 1, ny - 1, nz - 1));
+    assert(reroutedPath.found);
+    assert(reroutedPath.vertexIndices != largePath.vertexIndices);
+    assert(reroutedPath.totalCost >= largePath.totalCost);
+    assert(utilities::ExportGraphVTK(largeGraph, "graph_3d_after_cut.vtk", reroutedPath.vertexIndices));
+    cout << "Arista (" << cutU << " <-> " << cutV << ") eliminada | aristas=" << largeGraph.edgeCount()
+         << " | Nueva ruta A* costo=" << reroutedPath.totalCost
+         << " (antes=" << largePath.totalCost << ") -> graph_3d_after_cut.vtk OK" << endl;
 }

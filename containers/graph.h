@@ -285,6 +285,50 @@ public:
         return true;
     }
 
+    /**
+     * @brief Elimina una arista entre los vertices `u` y `v` (y la inversa si es no dirigido).
+     * @param u Indice del vertice origen.
+     * @param v Indice del vertice destino.
+     * @return `true` si la arista existia y fue eliminada, `false` en caso contrario.
+     */
+    bool removeEdge(size_t u, size_t v) {
+        std::lock_guard lock(m_mutex);
+        if (u >= m_vertices.size() || v >= m_vertices.size()) {
+            throw std::out_of_range("BaseGraph::removeEdge: indice de vertice fuera de rango");
+        }
+        auto eraseFirstTo = [](std::vector<WeightedEdge>& edges, size_t target) {
+            for (auto it = edges.begin(); it != edges.end(); ++it) {
+                if (it->to == target) {
+                    edges.erase(it);
+                    return true;
+                }
+            }
+            return false;
+        };
+        if (!eraseFirstTo(m_vertices[u].edges, v)) return false;
+        if constexpr (!IsDirected) {
+            if (u != v) {
+                eraseFirstTo(m_vertices[v].edges, u);
+            }
+        }
+        --m_edgeCount;
+        return true;
+    }
+
+    /**
+     * @brief Elimina una arista buscando los vertices por su valor `T`.
+     * @param fromVal Valor del vertice origen.
+     * @param toVal Valor del vertice destino.
+     * @return `true` si ambos vertices existian y la arista fue eliminada.
+     */
+    bool removeEdgeByValue(const value_type& fromVal, const value_type& toVal) {
+        std::lock_guard lock(m_mutex);
+        auto u = findVertexIndexUnlocked(fromVal);
+        auto v = findVertexIndexUnlocked(toVal);
+        if (!u || !v) return false;
+        return removeEdge(*u, *v);
+    }
+
     /** @brief Busca el indice del primer vertice cuyo valor coincide con `val`. */
     std::optional<size_t> findVertexIndex(const value_type& val) const {
         std::lock_guard lock(m_mutex);

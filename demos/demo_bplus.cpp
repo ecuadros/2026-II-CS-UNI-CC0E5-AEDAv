@@ -49,6 +49,8 @@ void DemoBPlusTree() {
     bp.ApplyFunction(ModX<TX>, TX(35));
     assert(bp.isBalanced() && bp.size() == 17);
     cout << "Tras ApplyFunction(ModX(35)) [" << bp.size() << " elementos]: " << bp << endl;
+    bp.PrintVertical();
+    cout << " -> Altura post-ApplyFunction: " << bp.height() << endl;
 
     PrintColored(cout, "\n[Prueba 5 - Persistencia .txt] Roundtrip Asc Order=4 y Desc Order=4:", Color::Red);
     AscendingBPlusTree<TX, 4> bpCopy;
@@ -78,7 +80,13 @@ void DemoBPlusTree() {
         threwMissing = true;
     }
     assert(threwMissing);
-    for (TX k : {20, 30, 40, 50, 60}) {
+    movedTree.remove(20);
+    movedTree.remove(30);
+    assert(movedTree.isBalanced() && movedTree.size() == 3);
+    cout << "\nArbol tras erase(10), remove(20), remove(30) [size=" << movedTree.size()
+         << ", altura=" << movedTree.height() << "]:" << endl;
+    movedTree.PrintVertical();
+    for (TX k : {40, 50, 60}) {
         movedTree.remove(k);
         assert(movedTree.isBalanced());
     }

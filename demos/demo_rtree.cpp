@@ -121,4 +121,22 @@ void DemoRTree() {
         assert(content.find("LOOKUP_TABLE default") != string::npos);
     }
     cout << "Export VTK OK -> rtree_quadratic.vtk y rtree_linear.vtk" << endl;
+
+    PrintColored(cout, "\n[Prueba 7 - Eliminacion Guttman (erase/remove) y VTK post-cambio] Borrado de 10 cajas y rtree_after_erase.vtk:", Color::Red);
+    for (size_t idx : {4, 5, 13, 14, 15, 9, 20, 21, 22, 23}) {
+        AABB3D shifted = boxes[idx].first;
+        shifted.minX += 1.0;
+        shifted.maxX += 1.0;
+        assert(quadTree.erase(shifted, boxes[idx].second));
+        assert(quadTree.isValid());
+    }
+    assert(!quadTree.erase(AABB3D(500, 500, 500, 501, 501, 501)));
+    assert(quadTree.size() == boxes.size() - 10);
+    cout << "Tras eliminar 10 cajas -> altura=" << quadTree.height()
+         << " | size=" << quadTree.size() << " | isValid=" << boolalpha << quadTree.isValid() << endl;
+    quadTree.PrintVertical();
+    quadTree.PrintHierarchy();
+    assert(utilities::ExportRTreeVTK(quadTree, "rtree_after_erase.vtk"));
+    cout << "Comparacion VTK lista -> antes: rtree_quadratic.vtk (28 cajas) | despues: rtree_after_erase.vtk ("
+         << quadTree.size() << " cajas)" << endl;
 }

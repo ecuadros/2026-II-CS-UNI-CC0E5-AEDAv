@@ -18,6 +18,7 @@
 #include <locale>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -352,40 +353,54 @@ protected:
         return copy.release();
     }
 
+    static size_t chooseBestChildIndex(const RNode* curr, const AABB3D& box) noexcept {
+        size_t bestIdx    = 0;
+        Real   bestVolEn  = std::numeric_limits<Real>::infinity();
+        Real   bestAreaEn = std::numeric_limits<Real>::infinity();
+        Real   bestPerEn  = std::numeric_limits<Real>::infinity();
+        Real   bestVol    = std::numeric_limits<Real>::infinity();
+        Real   bestPer    = std::numeric_limits<Real>::infinity();
+
+        for (size_t i = 0; i < curr->m_count; ++i) {
+            const AABB3D& childBox = curr->m_children[i]->m_mbr;
+            const Real volEn  = childBox.volumeEnlargement(box);
+            const Real areaEn = childBox.areaEnlargement(box);
+            const Real perEn  = childBox.perimeterEnlargement(box);
+            const Real vol    = childBox.volume();
+            const Real per    = childBox.perimeter();
+
+            const bool better = (volEn < bestVolEn)
+                || (volEn == bestVolEn && areaEn < bestAreaEn)
+                || (volEn == bestVolEn && areaEn == bestAreaEn && perEn < bestPerEn)
+                || (volEn == bestVolEn && areaEn == bestAreaEn && perEn == bestPerEn && vol < bestVol)
+                || (volEn == bestVolEn && areaEn == bestAreaEn && perEn == bestPerEn && vol == bestVol && per < bestPer);
+
+            if (better) {
+                bestIdx    = i;
+                bestVolEn  = volEn;
+                bestAreaEn = areaEn;
+                bestPerEn  = perEn;
+                bestVol    = vol;
+                bestPer    = per;
+            }
+        }
+        return bestIdx;
+    }
+
+    static size_t subtreeHeight(const RNode* node) noexcept {
+        size_t h = 0;
+        while (node) {
+            ++h;
+            if (node->m_isLeaf) break;
+            node = node->m_children[0];
+        }
+        return h;
+    }
+
     static RNodePtr chooseLeaf(RNodePtr root, const AABB3D& box) noexcept {
         RNodePtr curr = root;
         while (!curr->m_isLeaf) {
-            size_t bestIdx   = 0;
-            Real bestVolEn = std::numeric_limits<Real>::infinity();
-            Real bestAreaEn = std::numeric_limits<Real>::infinity();
-            Real bestPerEn = std::numeric_limits<Real>::infinity();
-            Real bestVol   = std::numeric_limits<Real>::infinity();
-            Real bestPer   = std::numeric_limits<Real>::infinity();
-
-            for (size_t i = 0; i < curr->m_count; ++i) {
-                const AABB3D& childBox = curr->m_children[i]->m_mbr;
-                const Real volEn  = childBox.volumeEnlargement(box);
-                const Real areaEn = childBox.areaEnlargement(box);
-                const Real perEn  = childBox.perimeterEnlargement(box);
-                const Real vol    = childBox.volume();
-                const Real per    = childBox.perimeter();
-
-                const bool better = (volEn < bestVolEn)
-                    || (volEn == bestVolEn && areaEn < bestAreaEn)
-                    || (volEn == bestVolEn && areaEn == bestAreaEn && perEn < bestPerEn)
-                    || (volEn == bestVolEn && areaEn == bestAreaEn && perEn == bestPerEn && vol < bestVol)
-                    || (volEn == bestVolEn && areaEn == bestAreaEn && perEn == bestPerEn && vol == bestVol && per < bestPer);
-
-                if (better) {
-                    bestIdx    = i;
-                    bestVolEn  = volEn;
-                    bestAreaEn = areaEn;
-                    bestPerEn  = perEn;
-                    bestVol    = vol;
-                    bestPer    = per;
-                }
-            }
-            curr = curr->m_children[bestIdx];
+            curr = curr->m_children[chooseBestChildIndex(curr, box)];
         }
         return curr;
     }
@@ -588,6 +603,37 @@ protected:
         return sibling;
     }
 
+    void propagateInsertUpward(RNodePtr curr, RNodePtr splitSibling) {
+        while (curr != m_root || splitSibling != nullptr) {
+            if (curr == m_root && splitSibling != nullptr) {
+                RNodePtr newRoot       = new RNode(false);
+                newRoot->m_children[0] = curr;
+                newRoot->m_children[1] = splitSibling;
+                newRoot->m_count       = 2;
+                curr->m_parent         = newRoot;
+                splitSibling->m_parent = newRoot;
+                newRoot->recomputeMBR();
+                m_root                 = newRoot;
+                return;
+            }
+
+            RNodePtr parent = curr->m_parent;
+            if (splitSibling) {
+                parent->m_children[parent->m_count++] = splitSibling;
+                splitSibling->m_parent                = parent;
+                if (parent->m_count > MaxEntries) {
+                    splitSibling = splitNode(parent);
+                } else {
+                    splitSibling = nullptr;
+                    parent->recomputeMBR();
+                }
+            } else {
+                parent->recomputeMBR();
+            }
+            curr = parent;
+        }
+    }
+
     /**
      * @brief Inserta y rebalancea una caja delimitadora 3D en el R-Tree.
      * @param rawBox Caja `AABB3D` de entrada.
@@ -619,35 +665,151 @@ protected:
             leaf->recomputeMBR();
         }
 
-        RNodePtr curr = leaf;
-        while (curr != m_root || splitSibling != nullptr) {
-            if (curr == m_root && splitSibling != nullptr) {
-                RNodePtr newRoot      = new RNode(false);
-                newRoot->m_children[0] = curr;
-                newRoot->m_children[1] = splitSibling;
-                newRoot->m_count       = 2;
-                curr->m_parent         = newRoot;
-                splitSibling->m_parent = newRoot;
-                newRoot->recomputeMBR();
-                m_root                 = newRoot;
-                return;
-            }
+        propagateInsertUpward(leaf, splitSibling);
+    }
 
-            RNodePtr parent = curr->m_parent;
-            if (splitSibling) {
-                parent->m_children[parent->m_count++] = splitSibling;
-                splitSibling->m_parent                = parent;
-                if (parent->m_count > MaxEntries) {
-                    splitSibling = splitNode(parent);
-                } else {
-                    splitSibling = nullptr;
-                    parent->recomputeMBR();
+    void insertSubtreeAtLevel(RNodePtr sub) {
+        if (!sub) return;
+        const size_t subH  = subtreeHeight(sub);
+        const size_t rootH = subtreeHeight(m_root);
+
+        if (subH == rootH) {
+            RNodePtr newRoot       = new RNode(false);
+            newRoot->m_children[0] = m_root;
+            newRoot->m_children[1] = sub;
+            newRoot->m_count       = 2;
+            m_root->m_parent       = newRoot;
+            sub->m_parent          = newRoot;
+            newRoot->recomputeMBR();
+            m_root                 = newRoot;
+            return;
+        }
+
+        RNodePtr curr = m_root;
+        const size_t steps = rootH - subH - 1;
+        for (size_t s = 0; s < steps; ++s) {
+            curr = curr->m_children[chooseBestChildIndex(curr, sub->m_mbr)];
+        }
+
+        curr->m_children[curr->m_count++] = sub;
+        sub->m_parent                     = curr;
+
+        RNodePtr splitSibling = nullptr;
+        if (curr->m_count > MaxEntries) {
+            splitSibling = splitNode(curr);
+        } else {
+            curr->recomputeMBR();
+        }
+        propagateInsertUpward(curr, splitSibling);
+    }
+
+    static RNodePtr findLeafEntry(RNodePtr node, const AABB3D& box,
+                                  std::optional<Ref> targetRef, size_t& outIdx) noexcept {
+        if (!node || !node->m_mbr.contains(box)) return nullptr;
+        if (node->m_isLeaf) {
+            for (size_t i = 0; i < node->m_count; ++i) {
+                const bool sameBox = (node->m_entries[i].getValue() == box);
+                const bool sameRef = !targetRef.has_value() || (node->m_entries[i].getRef() == *targetRef);
+                if (sameBox && sameRef) {
+                    outIdx = i;
+                    return node;
                 }
+            }
+            return nullptr;
+        }
+        for (size_t i = 0; i < node->m_count; ++i) {
+            if (RNodePtr hit = findLeafEntry(node->m_children[i], box, targetRef, outIdx)) {
+                return hit;
+            }
+        }
+        return nullptr;
+    }
+
+    /**
+     * @brief Elimina la primera entrada que coincide con `rawBox` (y `targetRef` si se especifica) mediante `CondenseTree` de Guttman.
+     * @param rawBox Caja `AABB3D` a eliminar.
+     * @param targetRef Referencia numerica opcional para desambiguar cajas identicas.
+     * @return `true` si la entrada existia y fue eliminada.
+     */
+    bool eraseInternal(const AABB3D& rawBox, std::optional<Ref> targetRef) {
+        if (!m_root) return false;
+        AABB3D box = rawBox;
+        box.normalize();
+
+        size_t entryIdx = 0;
+        RNodePtr leaf   = findLeafEntry(m_root, box, targetRef, entryIdx);
+        if (!leaf) return false;
+
+        for (size_t i = entryIdx; i + 1 < leaf->m_count; ++i) {
+            leaf->m_entries[i] = std::move(leaf->m_entries[i + 1]);
+        }
+        leaf->m_entries[leaf->m_count - 1] = Node{};
+        --leaf->m_count;
+        --m_size;
+
+        if (leaf == m_root && leaf->m_count == 0) {
+            delete m_root;
+            m_root = nullptr;
+            return true;
+        }
+
+        std::vector<RNodePtr> eliminated;
+        RNodePtr curr = leaf;
+        while (curr != m_root) {
+            RNodePtr parent = curr->m_parent;
+            if (curr->m_count < MinEntries) {
+                const size_t childIdx = parent->childIndexOf(curr);
+                for (size_t i = childIdx; i + 1 < parent->m_count; ++i) {
+                    parent->m_children[i] = parent->m_children[i + 1];
+                }
+                parent->m_children[parent->m_count - 1] = nullptr;
+                --parent->m_count;
+                curr->m_parent = nullptr;
+                eliminated.push_back(curr);
             } else {
-                parent->recomputeMBR();
+                curr->recomputeMBR();
             }
             curr = parent;
         }
+        m_root->recomputeMBR();
+
+        while (m_root && !m_root->m_isLeaf && m_root->m_count == 1) {
+            RNodePtr oldRoot = m_root;
+            m_root           = oldRoot->m_children[0];
+            m_root->m_parent = nullptr;
+            oldRoot->m_children[0] = nullptr;
+            oldRoot->m_count = 0;
+            delete oldRoot;
+        }
+
+        for (RNodePtr elim : eliminated) {
+            if (elim->m_isLeaf) {
+                const size_t count = elim->m_count;
+                std::array<Node, RNode::Cap> orphanEntries{};
+                for (size_t i = 0; i < count; ++i) {
+                    orphanEntries[i] = std::move(elim->m_entries[i]);
+                }
+                m_size -= count;
+                delete elim;
+                for (size_t i = 0; i < count; ++i) {
+                    insertInternal(orphanEntries[i].getValue(), orphanEntries[i].getRef());
+                }
+            } else {
+                const size_t count = elim->m_count;
+                std::array<RNodePtr, RNode::Cap> orphanChildren{};
+                for (size_t i = 0; i < count; ++i) {
+                    orphanChildren[i] = elim->m_children[i];
+                    elim->m_children[i] = nullptr;
+                }
+                elim->m_count = 0;
+                delete elim;
+                for (size_t i = 0; i < count; ++i) {
+                    orphanChildren[i]->m_parent = nullptr;
+                    insertSubtreeAtLevel(orphanChildren[i]);
+                }
+            }
+        }
+        return true;
     }
 
     /**
@@ -779,6 +941,28 @@ public:
     /** @brief Inserta mediante `ContainerCore::push_back` (habilita carga via `Readable`). */
     void push_back(const value_type& box, Ref ref = Ref{}) override {
         insert(box, ref);
+    }
+
+    /**
+     * @brief Elimina la primera entrada coincidente con `box` (y opcionalmente `ref`) reajustando MBRs.
+     * @param box Caja `AABB3D` a eliminar.
+     * @param ref Identificador opcional para desambiguar cajas duplicadas.
+     * @return `true` si fue encontrada y eliminada, `false` en caso contrario.
+     */
+    bool erase(const value_type& box, std::optional<Ref> ref = std::nullopt) {
+        std::lock_guard lock(m_mutex);
+        return eraseInternal(box, ref);
+    }
+
+    /**
+     * @brief Elimina la primera entrada coincidente con `box` o lanza `std::out_of_range` si no existe.
+     * @param box Caja `AABB3D` a eliminar.
+     * @param ref Identificador opcional para desambiguar cajas duplicadas.
+     */
+    void remove(const value_type& box, std::optional<Ref> ref = std::nullopt) {
+        if (!erase(box, ref)) {
+            throw std::out_of_range("BaseRTree::remove: caja no encontrada");
+        }
     }
 
     /**
