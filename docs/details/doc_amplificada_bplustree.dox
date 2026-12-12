@@ -6,6 +6,7 @@
  * - @subpage bplus_insert_recursive_doc
  * - @subpage bplus_erase_internal_doc
  * - @subpage bplus_erase_recursive_doc
+ * - @subpage bplus_erase_sim_page
  * - @subpage bplus_range_search_doc
  */
 
@@ -35,6 +36,15 @@
  *
  * @par Flujo
  * @dotfile bplus_erase_recursive.dot "Flujo de BaseBPlusTree::eraseRecursive"
+ *
+ * @sa @ref bplus_erase_sim_page "Simulacion dinamica interactiva paso a paso (eraseInternal + eraseRecursive)"
+ */
+
+/**
+ * @page bplus_erase_sim_page Simulacion Dinamica: Eliminacion en BPlusTree (eraseInternal + eraseRecursive)
+ * @brief Simulador interactivo de parametros, decisiones Si/No y reconstruccion visual de apuntadores y paginas en memoria.
+ *
+ * @htmlinclude bplus_erase_sim.html
  */
 
 /**

@@ -1,0 +1,430 @@
+<div id="bp-sim-app" style="border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;padding:16px;margin:10px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#0f172a;">
+  <style>
+    #bp-sim-app .sim-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid #dbe4f0;margin-bottom:14px;}
+    #bp-sim-app .sim-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+    #bp-sim-app .sim-label{font-size:12px;font-weight:700;color:#334155;margin-right:4px;}
+    #bp-sim-app button.sbtn{cursor:pointer;border:1px solid #b6c6dd;background:#ffffff;color:#1e3a5f;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;transition:all .12s;}
+    #bp-sim-app button.sbtn:hover{background:#eaf2fd;border-color:#5b8fd9;}
+    #bp-sim-app button.sbtn.active{background:#2563eb;color:#ffffff;border-color:#2563eb;}
+    #bp-sim-app button.sbtn.yes.active{background:#1d4ed8;color:#fff;border-color:#1d4ed8;}
+    #bp-sim-app button.sbtn.no.active{background:#7e22ce;color:#fff;border-color:#7e22ce;}
+    #bp-sim-app .sim-grid{display:grid;grid-template-columns:minmax(310px,0.95fr) minmax(360px,1.35fr);gap:16px;align-items:start;}
+    @media(max-width:960px){#bp-sim-app .sim-grid{grid-template-columns:1fr;}}
+    #bp-sim-app .sim-card{background:#ffffff;border:1px solid #dbe4f0;border-radius:8px;padding:12px;}
+    #bp-sim-app .sim-card h3{margin:0 0 8px 0;font-size:14px;color:#1e3a5f;}
+    #bp-sim-app .fnode{cursor:pointer;}
+    #bp-sim-app .fnode rect{fill:#ffffff;stroke:#64748b;stroke-width:1.2;}
+    #bp-sim-app .fnode.term rect{fill:#e2e8f0;stroke:#0f172a;stroke-width:1.4;}
+    #bp-sim-app .fnode.visited rect{fill:#f1f5f9;stroke:#3b82f6;stroke-width:1.5;}
+    #bp-sim-app .fnode.active rect{fill:#dbeafe;stroke:#1d4ed8;stroke-width:2.4;}
+    #bp-sim-app .fnode text{font-family:Helvetica,Arial,sans-serif;font-size:10.5px;fill:#0f172a;pointer-events:none;}
+    #bp-sim-app .fnode.active text{font-weight:700;fill:#1e3a8a;}
+    #bp-sim-app .sim-desc{font-size:12.5px;color:#334155;margin:0 0 10px 0;line-height:1.45;}
+    #bp-sim-app .sim-params{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px;}
+    #bp-sim-app .sim-params th,#bp-sim-app .sim-params td{border:1px solid #e2e8f0;padding:5px 8px;text-align:left;}
+    #bp-sim-app .sim-params th{background:#f1f5f9;color:#334155;width:34%;font-family:Consolas,monospace;}
+    #bp-sim-app .sim-params td{font-family:Consolas,monospace;color:#0f172a;}
+    #bp-sim-app .sim-tree-svg{border:1px solid #e2e8f0;border-radius:6px;background:#fcfdff;padding:6px;margin-bottom:10px;overflow-x:auto;}
+    #bp-sim-app .sim-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;}
+  </style>
+
+  <div class="sim-head">
+    <div class="sim-group">
+      <span class="sim-label">Arbol base &amp; value:</span>
+      <button type="button" class="sbtn active" data-sc="collapse">value = 30 (Colapso de raiz)</button>
+      <button type="button" class="sbtn" data-sc="empty">m_root = nullptr (Vacio)</button>
+      <button type="button" class="sbtn" data-sc="notfound">value = 999 (No existe)</button>
+      <button type="button" class="sbtn" data-sc="resetleaf">value = 10 (Vaciar hoja unica)</button>
+    </div>
+    <div class="sim-group">
+      <button type="button" class="sbtn" id="sim-prev">&larr; Paso anterior</button>
+      <button type="button" class="sbtn active" id="sim-next">Siguiente paso &rarr;</button>
+    </div>
+  </div>
+
+  <div class="sim-grid">
+    <!-- Flujo izquierdo -->
+    <div class="sim-card">
+      <h3>Flujo de ejecucion (eraseInternal &rarr; eraseRecursive)</h3>
+      <svg id="sim-flow-svg" viewBox="0 0 430 490" width="100%" aria-label="Flujo dinamico de eliminacion">
+        <defs>
+          <marker id="sa-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4f94cd"/></marker>
+          <marker id="sa-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#9a32cd"/></marker>
+        </defs>
+        <line x1="195" y1="36" x2="195" y2="56" stroke="#4f94cd" stroke-width="1.4" marker-end="url(#sa-b)"/>
+        <path d="M235,88 L335,122 L335,236" fill="none" stroke="#9a32cd" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#sa-p)"/>
+        <text x="292" y="106" font-size="10" fill="#64748b">Si</text>
+
+        <line x1="168" y1="88" x2="132" y2="114" stroke="#4f94cd" stroke-width="1.4" marker-end="url(#sa-b)"/>
+        <text x="136" y="104" font-size="10" fill="#64748b">No</text>
+
+        <line x1="132" y1="146" x2="132" y2="174" stroke="#4f94cd" stroke-width="1.4" marker-end="url(#sa-b)"/>
+        <line x1="198" y1="206" x2="294" y2="238" stroke="#9a32cd" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#sa-p)"/>
+        <text x="246" y="216" font-size="10" fill="#64748b">No</text>
+
+        <line x1="132" y1="206" x2="132" y2="238" stroke="#4f94cd" stroke-width="1.4" marker-end="url(#sa-b)"/>
+        <text x="116" y="226" font-size="10" fill="#64748b">Si</text>
+
+        <line x1="90" y1="270" x2="74" y2="318" stroke="#9a32cd" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#sa-p)"/>
+        <text x="64" y="298" font-size="10" fill="#64748b">Si</text>
+
+        <line x1="176" y1="270" x2="240" y2="318" stroke="#4f94cd" stroke-width="1.4" marker-end="url(#sa-b)"/>
+        <text x="212" y="294" font-size="10" fill="#64748b">No</text>
+
+        <line x1="286" y1="350" x2="322" y2="388" stroke="#9a32cd" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#sa-p)"/>
+        <text x="310" y="370" font-size="10" fill="#64748b">Si</text>
+
+        <line x1="232" y1="350" x2="202" y2="444" stroke="#4f94cd" stroke-width="1.4" marker-end="url(#sa-b)"/>
+        <text x="196" y="400" font-size="10" fill="#64748b">No</text>
+
+        <line x1="76" y1="360" x2="174" y2="444" stroke="#4f94cd" stroke-width="1.4" marker-end="url(#sa-b)"/>
+        <line x1="300" y1="428" x2="225" y2="450" stroke="#4f94cd" stroke-width="1.4" marker-end="url(#sa-b)"/>
+
+        <g class="fnode term" data-n="start"><rect x="120" y="8" width="150" height="28" rx="2"/><text x="195" y="26" text-anchor="middle">eraseInternal(value)</text></g>
+        <g class="fnode" data-n="empty"><rect x="124" y="58" width="142" height="30" rx="2"/><text x="195" y="77" text-anchor="middle">Decision: !m_root ?</text></g>
+        <g class="fnode" data-n="rec"><rect x="26" y="116" width="212" height="30" rx="2"/><text x="132" y="135" text-anchor="middle">eraseRecursive(m_root.get(), value)</text></g>
+        <g class="fnode" data-n="rec_dec"><rect x="20" y="176" width="224" height="30" rx="2"/><text x="132" y="195" text-anchor="middle">Decision: eliminado en arbol ?</text></g>
+        <g class="fnode term" data-n="notfnd"><rect x="284" y="238" width="102" height="28" rx="2"/><text x="335" y="256" text-anchor="middle">Retornar false</text></g>
+        <g class="fnode" data-n="leaf0"><rect x="16" y="240" width="232" height="30" rx="2"/><text x="132" y="259" text-anchor="middle">Decision: m_isLeaf &amp;&amp; m_count == 0 ?</text></g>
+        <g class="fnode" data-n="reset"><rect x="10" y="320" width="142" height="40" rx="2"/><text x="81" y="337" text-anchor="middle">m_root.reset()</text><text x="81" y="351" text-anchor="middle">m_headLeaf = m_tailLeaf = null</text></g>
+        <g class="fnode" data-n="int0"><rect x="166" y="320" width="218" height="30" rx="2"/><text x="275" y="339" text-anchor="middle">Decision: !m_isLeaf &amp;&amp; m_count == 0 ?</text></g>
+        <g class="fnode" data-n="colapse"><rect x="206" y="390" width="212" height="38" rx="2"/><text x="312" y="406" text-anchor="middle">Colapso de raiz (height - 1):</text><text x="312" y="420" text-anchor="middle">m_root = move(oldRoot-&gt;m_children[0])</text></g>
+        <g class="fnode term" data-n="done"><rect x="148" y="446" width="104" height="28" rx="2"/><text x="200" y="464" text-anchor="middle">Retornar true</text></g>
+      </svg>
+    </div>
+
+    <!-- Inspector + Arbol de cajas dinamico derecho -->
+    <div class="sim-card">
+      <h3 id="sim-title"></h3>
+      <p class="sim-desc" id="sim-desc"></p>
+
+      <div class="sim-group" id="sim-branch-box" style="display:none;margin-bottom:10px;">
+        <span class="sim-label">Probar rama de decision:</span>
+        <button type="button" class="sbtn yes" id="sim-btn-yes">Rama: Si (true)</button>
+        <button type="button" class="sbtn no" id="sim-btn-no">Rama: No (false)</button>
+      </div>
+
+      <table class="sim-params" id="sim-params"></table>
+
+      <div class="sim-tree-svg">
+        <svg id="sim-mem-svg" viewBox="0 0 540 280" width="100%" aria-label="Estado dinamico de cajas y apuntadores"></svg>
+      </div>
+
+      <div class="sim-foot" id="sim-foot"></div>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    var app = document.getElementById('bp-sim-app');
+    if(!app) return;
+
+    function treeSVG(cfg){
+      var s = '<defs><marker id="tm-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>';
+      s += '<marker id="tm-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#9a32cd"/></marker></defs>';
+
+      function box(x, y, w, h, lines, stroke, fill, dashed){
+        var d = dashed ? ' stroke-dasharray="4,3"' : '';
+        var out = '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="4" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.6"'+d+'/>';
+        lines.forEach(function(ln, idx){
+          var fw = idx === 0 ? ' font-weight="700"' : '';
+          out += '<text x="'+(x+8)+'" y="'+(y+16+idx*14)+'" font-family="Consolas,monospace" font-size="10.5" fill="#0f172a"'+fw+'>'+ln+'</text>';
+        });
+        return out;
+      }
+
+      if(cfg.mode === 'empty'){
+        s += box(130, 30, 280, 68, ['BaseBPlusTree (vacio)', 'm_root     = nullptr', 'm_headLeaf = nullptr', 'm_tailLeaf = nullptr'], '#7e22ce', '#faf5ff', false);
+        s += '<text x="270" y="138" text-anchor="middle" font-family="Helvetica,sans-serif" font-size="12" fill="#6b21a8">No existen paginas asignadas en memoria</text>';
+        return s;
+      }
+
+      if(cfg.mode === 'single_leaf' || cfg.mode === 'single_leaf_empty'){
+        var entries = cfg.mode === 'single_leaf_empty' ? 'm_entries = [] (m_count = 0)' : 'm_entries = [(10,1)] (m_count = 1)';
+        var lfill = cfg.mode === 'single_leaf_empty' ? '#fef2f2' : '#eef6ff';
+        var lstrk = cfg.mode === 'single_leaf_empty' ? '#dc2626' : '#2563eb';
+        s += box(130, 14, 280, 66, ['BaseBPlusTree', 'm_root     -> Leaf@0x200 (unique_ptr)', 'm_headLeaf -> 0x200  |  m_tailLeaf -> 0x200', 'm_size = ' + (cfg.mode==='single_leaf_empty'?'0':'1')], '#334155', '#f1f5f9', false);
+        s += '<line x1="270" y1="80" x2="270" y2="128" stroke="#2563eb" stroke-width="1.8" marker-end="url(#tm-b)"/>';
+        s += '<text x="278" y="108" font-family="Consolas,monospace" font-size="10" fill="#2563eb">m_root (PageOwner)</text>';
+        s += box(115, 132, 310, 66, ['LeafPage @ 0x200 (raiz hoja)', 'm_isLeaf = true  |  m_count = ' + (cfg.mode==='single_leaf_empty'?'0':'1'), entries, 'm_prev = null  |  m_next = null'], lstrk, lfill, false);
+        return s;
+      }
+
+      if(cfg.mode === 'two_level_full'){
+        var hl = cfg.hl || '';
+        s += box(125, 10, 290, 56, ['BaseBPlusTree (height = 2, m_size = 3)', 'm_root -> 0x100  |  m_head=0x200  |  m_tail=0x300', 'parametro value = ' + (cfg.val || '30')], '#334155', '#f1f5f9', false);
+        s += '<line x1="270" y1="66" x2="270" y2="94" stroke="#2563eb" stroke-width="1.6" marker-end="url(#tm-b)"/>';
+        s += box(130, 96, 280, 56, ['InternalPage @ 0x100' + (hl==='0x100'?' [page]':''), 'm_isLeaf = false  |  m_count = 1  |  m_keys = [30]', 'm_children[0] -> 0x200  |  m_children[1] -> 0x300'], hl==='0x100'?'#1d4ed8':'#64748b', hl==='0x100'?'#dbeafe':'#ffffff', false);
+        s += '<line x1="210" y1="152" x2="135" y2="188" stroke="#2563eb" stroke-width="1.6" marker-end="url(#tm-b)"/>';
+        s += '<line x1="330" y1="152" x2="405" y2="188" stroke="#2563eb" stroke-width="1.6" marker-end="url(#tm-b)"/>';
+        s += box(16, 190, 236, 68, ['LeafPage @ 0x200' + (hl==='0x200'?' [activo]':''), 'm_isLeaf = true  |  m_count = 2', 'm_entries = [(10,1), (20,2)]', 'm_prev = null  |  m_next -> 0x300'], hl==='0x200'?'#1d4ed8':'#64748b', hl==='0x200'?'#dbeafe':'#ffffff', false);
+        s += box(288, 190, 236, 68, ['LeafPage @ 0x300' + (hl==='0x300'?' [page]':''), 'm_isLeaf = true  |  m_count = 1', 'm_entries = [(30,3)]', 'm_prev -> 0x200  |  m_next = null'], hl==='0x300'?'#1d4ed8':'#64748b', hl==='0x300'?'#dbeafe':'#ffffff', false);
+        s += '<line x1="252" y1="224" x2="286" y2="224" stroke="#9a32cd" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#tm-p)"/>';
+        return s;
+      }
+
+      if(cfg.mode === 'merged_root0'){
+        s += box(125, 10, 290, 52, ['BaseBPlusTree (m_size = 2)', 'm_root -> 0x100  |  m_head=0x200  |  m_tail=0x200'], '#334155', '#f1f5f9', false);
+        s += '<line x1="270" y1="62" x2="270" y2="90" stroke="#2563eb" stroke-width="1.6" marker-end="url(#tm-b)"/>';
+        s += box(125, 92, 290, 56, ['InternalPage @ 0x100 (oldRoot)', 'm_isLeaf = false  |  m_count = 0  |  m_keys = []', 'm_children[0] = PageOwner(0x200)'], '#7e22ce', '#faf5ff', false);
+        s += '<line x1="210" y1="148" x2="145" y2="188" stroke="#2563eb" stroke-width="1.8" marker-end="url(#tm-b)"/>';
+        s += '<line x1="335" y1="148" x2="405" y2="188" stroke="#9a32cd" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#tm-p)"/>';
+        s += box(16, 190, 250, 68, ['LeafPage @ 0x200 (unico hijo)', 'm_isLeaf = true  |  m_count = 2', 'm_entries = [(10,1), (20,2)]', 'm_prev = null  |  m_next = null'], '#1d4ed8', '#dbeafe', false);
+        s += box(292, 196, 232, 54, ['LeafPage @ 0x300 (LIBERADA)', 'BPlusPageDeleter::operator()', 'destruida tras merge en repairLeafChild'], '#9a32cd', '#faf5ff', true);
+        return s;
+      }
+
+      if(cfg.mode === 'collapsed'){
+        s += box(120, 10, 300, 56, ['BaseBPlusTree (height = 1, m_size = 2)', 'm_root = move(newRoot) -> PageOwner(0x200)', 'm_headLeaf = 0x200  |  m_tailLeaf = 0x200'], '#15803d', '#f0fdf4', false);
+        s += '<line x1="210" y1="66" x2="155" y2="128" stroke="#2563eb" stroke-width="2" marker-end="url(#tm-b)"/>';
+        s += '<text x="95" y="102" font-family="Consolas,monospace" font-size="10" fill="#1d4ed8">m_root (RAII)</text>';
+        s += box(20, 132, 260, 68, ['LeafPage @ 0x200 (nueva raiz)', 'm_isLeaf = true  |  m_count = 2', 'm_entries = [(10,1), (20,2)]', 'm_prev = null  |  m_next = null'], '#15803d', '#dcfce7', false);
+        s += box(308, 136, 216, 56, ['InternalPage @ 0x100 (LIBERADA)', 'oldRoot destruida automaticamente', 'por unique_ptr al salir del scope'], '#9a32cd', '#faf5ff', true);
+        return s;
+      }
+      return '';
+    }
+
+    var steps = {
+      start: {
+        title: '1. Entrada: eraseInternal(value)',
+        desc: 'Se inicia eraseInternal con el arbol inicial y el parametro value seleccionado arriba.',
+        decision: false,
+        params: [['value', '30 (o segun escenario)'], ['m_root', 'PageOwner(0x100)'], ['m_headLeaf / m_tailLeaf', '0x200 / 0x300'], ['m_size', '3']],
+        svg: {mode:'two_level_full', hl:'0x100', val:'30'},
+        next: 'empty'
+      },
+      empty: {
+        title: '2. Decision: !m_root ?',
+        desc: 'Elige Si o No para ver como se evalua !m_root y que estructura de apuntadores existe en cada caso.',
+        decision: true,
+        yes: {
+          params: [['value', 'cualquier clave'], ['!m_root', 'true (m_root == nullptr)'], ['m_headLeaf / m_tailLeaf', 'nullptr / nullptr'], ['Accion', 'Ir directo a return false']],
+          svg: {mode:'empty'},
+          follow: 'notfnd'
+        },
+        no: {
+          params: [['value', '30 (o 999 / 10)'], ['!m_root', 'false (m_root = PageOwner(0x100))'], ['m_headLeaf / m_tailLeaf', '0x200 / 0x300'], ['Accion', 'Invocar eraseRecursive(m_root.get(), value)']],
+          svg: {mode:'two_level_full', hl:'0x100', val:'30'},
+          follow: 'rec'
+        }
+      },
+      rec: {
+        title: '3. Ejecucion: eraseRecursive(m_root.get(), value)',
+        desc: 'Desciende desde page=0x100 buscando el hijo donde cae value y llama recursivamente sobre la hoja.',
+        decision: false,
+        params: [['page', '0x100 -> luego Leaf@0x300'], ['value', '30'], ['Accion hoja', 'leaf->removeAt(0), --m_size (3 -> 2)'], ['repairLeafChild', 'Fusiona 0x300 en 0x200, remueve clave 30 de 0x100']],
+        svg: {mode:'two_level_full', hl:'0x300', val:'30'},
+        next: 'rec_dec'
+      },
+      rec_dec: {
+        title: '4. Decision: eraseRecursive(m_root.get(), value) ?',
+        desc: 'Alterna entre Si (clave encontrada y borrada) y No (clave inexistente) para ver el arbol resultante.',
+        decision: true,
+        yes: {
+          params: [['retorno eraseRecursive', 'true'], ['m_size', '2'], ['0x100->m_count', '0 (unico hijo m_children[0] = 0x200)'], ['0x300', 'Liberada por unique_ptr']],
+          svg: {mode:'merged_root0'},
+          follow: 'leaf0'
+        },
+        no: {
+          params: [['value', '999'], ['retorno eraseRecursive', 'false'], ['m_size / paginas', 'Sin cambios (m_size = 3)'], ['Accion', 'Retornar false']],
+          svg: {mode:'two_level_full', hl:'', val:'999'},
+          follow: 'notfnd'
+        }
+      },
+      notfnd: {
+        title: 'Salida: return false',
+        desc: 'No se elimino ningun nodo (arbol vacio o clave no encontrada).',
+        decision: false,
+        params: [['retorno', 'false'], ['integridad', 'Arbol intacto']],
+        svg: {mode:'two_level_full', hl:'', val:'999'},
+        next: null
+      },
+      leaf0: {
+        title: '5. Decision: m_root->m_isLeaf && m_root->m_count == 0 ?',
+        desc: 'Comprueba si m_root es una hoja que acaba de quedarse sin entradas (ultimo elemento eliminado).',
+        decision: true,
+        yes: {
+          params: [['m_root', 'LeafPage@0x200'], ['m_isLeaf', 'true'], ['m_count', '0 (se borro el ultimo dato 10)'], ['Accion', 'm_root.reset(); m_headLeaf = m_tailLeaf = nullptr']],
+          svg: {mode:'single_leaf_empty'},
+          follow: 'reset'
+        },
+        no: {
+          params: [['m_root', 'InternalPage@0x100'], ['m_isLeaf', 'false'], ['m_count', '0'], ['Accion', 'Evaluar colapso de raiz interna']],
+          svg: {mode:'merged_root0'},
+          follow: 'int0'
+        }
+      },
+      reset: {
+        title: '6a. Vaciado de hoja raiz',
+        desc: 'm_root.reset() destruye Leaf@0x200 y deja todos los punteros del arbol en nullptr.',
+        decision: false,
+        params: [['m_root', 'nullptr'], ['m_headLeaf / m_tailLeaf', 'nullptr / nullptr'], ['m_size', '0']],
+        svg: {mode:'empty'},
+        next: 'done'
+      },
+      int0: {
+        title: '6b. Decision: !m_root->m_isLeaf && m_root->m_count == 0 ?',
+        desc: 'Verifica si la raiz interna quedo sin claves separadoras (0 claves, 1 hijo en m_children[0]).',
+        decision: true,
+        yes: {
+          params: [['!m_root->m_isLeaf', 'true (Internal@0x100)'], ['m_root->m_count', '0'], ['m_children[0]', 'PageOwner(0x200)'], ['Accion', 'Colapsar raiz hacia m_children[0]']],
+          svg: {mode:'merged_root0'},
+          follow: 'colapse'
+        },
+        no: {
+          params: [['m_root->m_count', '>= 1'], ['Accion', 'Conservar raiz actual y retornar true']],
+          svg: {mode:'two_level_full', hl:'0x100', val:'10'},
+          follow: 'done'
+        }
+      },
+      colapse: {
+        title: '7. Colapso de raiz: transferencia RAII de unique_ptr',
+        desc: 'oldRoot = m_root.get() [0x100]; newRoot = move(oldRoot->m_children[0]) [0x200]; m_root = move(newRoot).',
+        decision: false,
+        params: [['oldRoot', '0x100 (destruida por BPlusPageDeleter)'], ['newRoot', 'PageOwner(0x200) -> movida a m_root'], ['m_headLeaf / m_tailLeaf', '0x200 / 0x200'], ['height', '2 -> 1']],
+        svg: {mode:'collapsed'},
+        next: 'done'
+      },
+      done: {
+        title: 'Salida: return true',
+        desc: 'Eliminacion terminada con punteros validos, altura consistente y cero fugas.',
+        decision: false,
+        params: [['retorno', 'true'], ['m_root', '0x200 (LeafPage raiz)'], ['m_size', '2']],
+        svg: {mode:'collapsed'},
+        next: null
+      }
+    };
+
+    var scenarios = {
+      collapse:  { order:['start','empty','rec','rec_dec','leaf0','int0','colapse','done'], br:{empty:'no',rec_dec:'yes',leaf0:'no',int0:'yes'} },
+      empty:     { order:['start','empty','notfnd'], br:{empty:'yes'} },
+      notfound:  { order:['start','empty','rec','rec_dec','notfnd'], br:{empty:'no',rec_dec:'no'} },
+      resetleaf: { order:['start','empty','rec','rec_dec','leaf0','reset','done'], br:{empty:'no',rec_dec:'yes',leaf0:'yes'} }
+    };
+
+    var curSc = 'collapse';
+    var curNode = 'empty';
+    var curBranch = 'no';
+
+    var elTitle = document.getElementById('sim-title');
+    var elDesc  = document.getElementById('sim-desc');
+    var elBBox  = document.getElementById('sim-branch-box');
+    var elYes   = document.getElementById('sim-btn-yes');
+    var elNo    = document.getElementById('sim-btn-no');
+    var elParams= document.getElementById('sim-params');
+    var elMem   = document.getElementById('sim-mem-svg');
+    var elFoot  = document.getElementById('sim-foot');
+
+    function defaultBranch(nodeId){
+      var st = steps[nodeId];
+      if(!st || !st.decision) return;
+      curBranch = scenarios[curSc].br[nodeId] || 'yes';
+    }
+
+    function render(){
+      var st = steps[curNode];
+      var ord = scenarios[curSc].order;
+      var curIdx = ord.indexOf(curNode);
+
+      app.querySelectorAll('.fnode').forEach(function(g){
+        var id = g.getAttribute('data-n');
+        var idx = ord.indexOf(id);
+        g.classList.toggle('active', id === curNode);
+        g.classList.toggle('visited', idx >= 0 && idx < curIdx);
+      });
+
+      elTitle.textContent = st.title;
+      elDesc.textContent  = st.desc;
+
+      var view = st;
+      if(st.decision){
+        elBBox.style.display = 'flex';
+        elYes.classList.toggle('active', curBranch === 'yes');
+        elNo.classList.toggle('active', curBranch === 'no');
+        view = st[curBranch];
+      } else {
+        elBBox.style.display = 'none';
+      }
+
+      elParams.innerHTML = view.params.map(function(p){
+        return '<tr><th>' + p[0] + '</th><td>' + p[1] + '</td></tr>';
+      }).join('');
+
+      var svgCfg = view.svg;
+      if(curNode === 'notfnd' && curBranch === 'yes' && curSc === 'empty'){
+        svgCfg = {mode:'empty'};
+      } else if(curNode === 'done' && curSc === 'resetleaf'){
+        svgCfg = {mode:'empty'};
+      } else if(curNode === 'start' && curSc === 'empty'){
+        svgCfg = {mode:'empty'};
+      } else if(curNode === 'start' && curSc === 'resetleaf'){
+        svgCfg = {mode:'single_leaf'};
+      } else if(curNode === 'start' && curSc === 'notfound'){
+        svgCfg = {mode:'two_level_full', hl:'0x100', val:'999'};
+      }
+      elMem.innerHTML = treeSVG(svgCfg);
+
+      elFoot.innerHTML = '';
+      if(st.decision){
+        var b1 = document.createElement('button');
+        b1.type='button'; b1.className='sbtn';
+        b1.textContent='Ir por rama Si \u2192 (' + st.yes.follow + ')';
+        b1.onclick = function(){ curBranch='yes'; curNode=st.yes.follow; defaultBranch(curNode); render(); };
+        var b2 = document.createElement('button');
+        b2.type='button'; b2.className='sbtn';
+        b2.textContent='Ir por rama No \u2192 (' + st.no.follow + ')';
+        b2.onclick = function(){ curBranch='no'; curNode=st.no.follow; defaultBranch(curNode); render(); };
+        elFoot.appendChild(b1); elFoot.appendChild(b2);
+      } else if(st.next){
+        var bn = document.createElement('button');
+        bn.type='button'; bn.className='sbtn active';
+        bn.textContent='Continuar a ' + st.next + ' \u2192';
+        bn.onclick = function(){ curNode=st.next; defaultBranch(curNode); render(); };
+        elFoot.appendChild(bn);
+      }
+    }
+
+    app.querySelectorAll('.fnode').forEach(function(g){
+      g.onclick = function(){
+        curNode = g.getAttribute('data-n');
+        defaultBranch(curNode);
+        render();
+      };
+    });
+
+    elYes.onclick = function(){ curBranch='yes'; render(); };
+    elNo.onclick  = function(){ curBranch='no'; render(); };
+
+    app.querySelectorAll('[data-sc]').forEach(function(btn){
+      btn.onclick = function(){
+        curSc = btn.getAttribute('data-sc');
+        app.querySelectorAll('[data-sc]').forEach(function(x){ x.classList.remove('active'); });
+        btn.classList.add('active');
+        curNode = scenarios[curSc].order[0];
+        defaultBranch(curNode);
+        render();
+      };
+    });
+
+    document.getElementById('sim-prev').onclick = function(){
+      var ord = scenarios[curSc].order;
+      var i = ord.indexOf(curNode);
+      if(i > 0){ curNode = ord[i - 1]; defaultBranch(curNode); render(); }
+    };
+
+    document.getElementById('sim-next').onclick = function(){
+      var ord = scenarios[curSc].order;
+      var i = ord.indexOf(curNode);
+      if(i >= 0 && i + 1 < ord.length){ curNode = ord[i + 1]; defaultBranch(curNode); render(); }
+      else {
+        var st = steps[curNode];
+        if(st.decision){ curNode = st[curBranch].follow; defaultBranch(curNode); render(); }
+        else if(st.next){ curNode = st.next; defaultBranch(curNode); render(); }
+      }
+    };
+
+    render();
+  })();
+  </script>
+</div>
