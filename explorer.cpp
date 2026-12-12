@@ -554,7 +554,7 @@ const long kGridMax   = 20;    // casillas por eje, para que la malla quepa en p
 
 /** @brief Casilla entera (x, y) de una ciudad en la malla, para la heurística en línea recta. */
 struct Point {
-    double x, y;
+    long x, y;
 };
 
 const Action kGraphActions[] = {
@@ -567,7 +567,7 @@ const Action kGraphActions[] = {
 /** @brief Módulo 2: grafo de ciudades en una malla, con A* contra Dijkstra, BFS y DFS. */
 class GraphModule : public Module {
 public:
-    using G = Graph<GraphTraits<string, TX>>;
+    using G = Graph<GraphTraits<string, TX, long>>;   // coordenadas enteras: casillas de la malla
 private:
     G      m_graph;
     Lines  m_path;
@@ -648,7 +648,7 @@ public:
     }
 
     /** @brief Ciudad que ya ocupa la casilla (x, y), o "" si está libre. */
-    string cityAt(double x, double y) const {
+    string cityAt(long x, long y) const {
         for (size_t i = 0; i < m_graph.size(); ++i) {
             Point p{0, 0};
             if (at(m_graph.vertex(i), p) && p.x == x && p.y == y) return m_graph.vertex(i);
@@ -698,12 +698,12 @@ public:
             if (hasCoords && (x < 0 || y < 0 || x > kGridMax || y > kGridMax))
                 return "x e y deben ser enteros entre 0 y " + to_string(kGridMax) + " (primer cuadrante)";
             if (hasCoords) {
-                string other = cityAt((double)x, (double)y);
+                string other = cityAt(x, y);
                 if (!other.empty() && other != name)
                     return "(" + to_string(x) + ", " + to_string(y) + ") ya es de " + other + ": elige otra casilla";
             }
             bool added = m_graph.addVertex(name);
-            if (hasCoords) m_graph.place(name, (double)x, (double)y);
+            if (hasCoords) m_graph.place(name, x, y);
             string result = name + (added ? " agregada" : " movida");
             if (hasCoords) return result + " en (" + to_string(x) + ", " + to_string(y) + "): ya aparece en la malla";
             return result + kGray + "  (sin x y: no se dibuja y A* usa h = 0 para ella)" + kReset;
@@ -749,8 +749,8 @@ public:
                 missing += (missing.empty() ? "" : ", ") + m_graph.vertex(i);
                 continue;
             }
-            if ((long)p.x > maxX) maxX = (long)p.x;
-            if ((long)p.y > maxY) maxY = (long)p.y;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y > maxY) maxY = p.y;
         }
         size_t cw = (width - 6) / (size_t)(maxX + 4);      // columnas por unidad (+3 deja sitio al nombre)
         if (cw > 6) cw = 6;
@@ -760,7 +760,7 @@ public:
         string cells(rows * cols, ' '), kind(rows * cols, ' ');   // kind: g = malla, e = carretera, p = camino, c/o = ciudad
         auto cell = [&](const Point& p, size_t& r, size_t& c) {
             c = (size_t)p.x * cw;
-            r = (size_t)(maxY - (long)p.y) * rh;
+            r = (size_t)(maxY - p.y) * rh;
         };
         auto put = [&](size_t r, size_t c, char glyph, char k) {
             if (r >= rows || c >= cols) return;

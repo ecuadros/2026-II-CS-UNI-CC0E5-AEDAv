@@ -25,14 +25,15 @@
  *
  * Cada nodo de `edges` es una arista: `value` = dato de la arista, `ref` = índice del destino.
  * La posición (x, y) es opcional: la usa la heurística de A* y se guarda con el grafo.
+ * @tparam C Tipo de la coordenada (entero para una malla, real para un mapa).
  */
-template <typename V, typename E>
+template <typename V, typename E, typename C>
 struct GraphVertex {
     using Edges = LinkedList<LinkedListAscTraits<E>>;   ///< Aristas: `(dato, índice del destino)`.
     V      value{};            ///< Valor del vértice (por ejemplo, el nombre de la ciudad).
     Edges  edges;              ///< Aristas que salen de este vértice.
-    double x = 0;              ///< Posición x (si `placed`).
-    double y = 0;              ///< Posición y (si `placed`).
+    C      x{};                ///< Posición x (si `placed`).
+    C      y{};                ///< Posición y (si `placed`).
     bool   placed = false;     ///< `true` si tiene posición.
 
     GraphVertex() = default;
@@ -61,12 +62,14 @@ struct GraphVertex {
  * @brief Rasgos del grafo.
  * @tparam V Tipo del vértice (debe compararse con `<=>` y tener `<<` / `>>`).
  * @tparam E Tipo del dato de la arista (debe tener `<<` / `>>`).
+ * @tparam C Tipo de la coordenada de la posición (por defecto `int`: malla de enteros).
  */
-template <typename V, typename E>
-struct GraphTraits : public AscendingTraits<GraphVertex<V, E>> {
-    using Vertex          = V;                              ///< Tipo del vértice.
-    using Edge            = E;                              ///< Tipo del dato de la arista (peso).
-    using Node            = GeneralNode<GraphVertex<V, E>>; ///< Nodo que guarda un vértice.
+template <typename V, typename E, typename C = int>
+struct GraphTraits : public AscendingTraits<GraphVertex<V, E, C>> {
+    using Vertex          = V;                                 ///< Tipo del vértice.
+    using Edge            = E;                                 ///< Tipo del dato de la arista (peso).
+    using Coord           = C;                                 ///< Tipo de la coordenada.
+    using Node            = GeneralNode<GraphVertex<V, E, C>>; ///< Nodo que guarda un vértice.
     using ForwardIterator = VectorForwardIterator<Node>;    ///< Recorre los vértices.
 };
 
@@ -79,14 +82,14 @@ using Graph = BaseGraph<Traits, Callable, Searchable>;
 
 /**
  * @brief Grafo dirigido o no dirigido sobre lista de adyacencia.
- * @tparam Traits `GraphTraits<V, E>`.
+ * @tparam Traits `GraphTraits<V, E, C>`.
  * @tparam Mixins Mixins del contenedor.
  */
 template <typename Traits, template <typename> typename... Mixins>
 class BaseGraph : public GeneralContainer<Traits, Mixins...> {
 public:
     using Parent  = GeneralContainer<Traits, Mixins...>;   ///< Contenedor base.
-    /** @brief `GraphVertex<V, E>`. */
+    /** @brief `GraphVertex<V, E, C>`. */
     using typename Parent::value_type;
     /** @brief Nodo que guarda un vértice. */
     using typename Parent::Node;
@@ -94,6 +97,7 @@ public:
     using typename Parent::ForwardIterator;
     using Vertex  = typename Traits::Vertex;               ///< Tipo del vértice.
     using Edge    = typename Traits::Edge;                 ///< Tipo del dato de la arista.
+    using Coord   = typename Traits::Coord;                ///< Tipo de la coordenada.
     using Edges   = typename value_type::Edges;            ///< Lista de aristas de un vértice.
 protected:
     using Parent::m_mutex;
@@ -151,9 +155,9 @@ public:
     /** @brief `true` si el vértice existe. */
     bool contains(const Vertex& v) const { size_t i; return indexOf(v, i); }
     /** @brief Fija la posición (x, y) de `v`; `false` si no existe. */
-    bool place(const Vertex& v, double x, double y);
+    bool place(const Vertex& v, Coord x, Coord y);
     /** @brief Posición de `v`; `false` si no existe o no tiene posición. */
-    bool position(const Vertex& v, double& x, double& y) const;
+    bool position(const Vertex& v, Coord& x, Coord& y) const;
 
     /** @brief Agrega un vértice completo con sus aristas (lo usan la copia y la lectura). */
     void push_back(const value_type& vertex, Ref ref = 0) override;
@@ -313,7 +317,7 @@ bool BaseGraph<Traits, Mixins...>::addEdge(const Vertex& a, const Vertex& b, con
 }
 
 template <typename Traits, template <typename> typename... Mixins>
-bool BaseGraph<Traits, Mixins...>::place(const Vertex& v, double x, double y) {
+bool BaseGraph<Traits, Mixins...>::place(const Vertex& v, Coord x, Coord y) {
     std::lock_guard lock(m_mutex);
     size_t i;
     if (!indexOf(v, i)) return false;
@@ -325,7 +329,7 @@ bool BaseGraph<Traits, Mixins...>::place(const Vertex& v, double x, double y) {
 }
 
 template <typename Traits, template <typename> typename... Mixins>
-bool BaseGraph<Traits, Mixins...>::position(const Vertex& v, double& x, double& y) const {
+bool BaseGraph<Traits, Mixins...>::position(const Vertex& v, Coord& x, Coord& y) const {
     std::lock_guard lock(m_mutex);
     size_t i;
     if (!indexOf(v, i) || !m_vertices[i].value().placed) return false;

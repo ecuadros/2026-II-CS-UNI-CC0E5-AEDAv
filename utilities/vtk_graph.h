@@ -198,10 +198,10 @@ bool FillVtkGraph(const Graph& graph, VtkGraph* out, const VtkPath& path, const 
     vtkNew<vtkPoints> points;
     double big = 1;
     for (size_t i = 0; i < graph.size(); ++i) {
-        double x, y;
+        typename Graph::Coord x{}, y{};
         if (!graph.position(graph.vertex(i), x, y)) return false;
         points->InsertNextPoint(x, y, 0);
-        big = std::max(big, std::max(x, y));
+        big = std::max(big, double(std::max(x, y)));
     }
     for (vtkIdType i = 0; i < points->GetNumberOfPoints(); ++i) {   // mismo tamaño que el círculo
         double p[3];

@@ -48,12 +48,12 @@ void VtkGraphs(const string& mode, const string& folder) {
     peru.addEdge("Huaraz", "Trujillo", 300);    peru.addEdge("Trujillo", "Chiclayo", 210);
     peru.addEdge("Trujillo", "San Martin", 500);
     const char* name[] = {"Lima", "Ica", "Huancayo", "Arequipa", "Cusco", "Puno", "Huaraz", "Trujillo", "Chiclayo", "San Martin"};
-    const double x[] = {0, 1, 2, 6, 6, 8, 1, 0, 0, 2}, y[] = {5, 3, 5, 0, 3, 1, 8, 10, 12, 11};
+    const int x[] = {0, 1, 2, 6, 6, 8, 1, 0, 0, 2}, y[] = {5, 3, 5, 0, 3, 1, 8, 10, 12, 11};
     for (size_t i = 0; i < 10; ++i) peru.place(name[i], x[i], y[i]);
 
     // h = distancia en línea recta (nunca mayor que la carretera: A* sigue dando el camino óptimo)
     auto recta = [&peru](const string& a, const string& b) {
-        double ax, ay, bx, by;
+        int ax, ay, bx, by;
         if (!peru.position(a, ax, ay) || !peru.position(b, bx, by)) return TX(0);
         return TX(100 * sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by)));
     };
