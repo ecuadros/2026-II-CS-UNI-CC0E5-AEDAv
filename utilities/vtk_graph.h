@@ -11,6 +11,9 @@
 #include <sstream>
 #include <string>
 #include <vtkNew.h>
+#include <functional>
+#include <vtkCommand.h>
+#include <vtkSmartPointer.h>
 #include <vtkMutableDirectedGraph.h>
 #include <vtkMutableUndirectedGraph.h>
 #include <vtkStringArray.h>
@@ -68,16 +71,21 @@ inline bool OnVtkPath(const VtkPath& path, size_t u, size_t v, bool directed) {
 }
 
 /** @brief Estado de un vértice o arista tras la búsqueda; el índice es su color en `kVtkState`. */
-enum VtkState { kUnseen, kFrontier, kClosed, kOnPath, kExplored };
+enum VtkState { kUnseen, kFrontier, kClosed, kOnPath, kExplored, kCurrent };
+/** @brief Cantidad de estados (filas de `kVtkState`). */
+inline constexpr size_t kVtkStates = 6;
 /** @brief Color RGB de cada `VtkState`. */
-inline const unsigned char kVtkState[5][3] = {
+inline const unsigned char kVtkState[kVtkStates][3] = {
     {185, 185, 185},   // sin visitar
     {245, 200, 0},     // frontera: descubierto, aún en la cola
     {50, 120, 220},    // cerrado: ya expandido
     {30, 170, 80},     // camino
-    {240, 140, 30}};   // arista revisada desde un cerrado
+    {240, 140, 30},    // arista revisada desde un cerrado
+    {229, 57, 53}};    // actual: el que se está expandiendo en este paso
 /** @brief Nombre de cada `VtkState` para la leyenda. */
-inline const char* kVtkStateName[5] = {"sin visitar", "frontera", "cerrado", "camino", "arista revisada"};
+inline const char* kVtkStateName[kVtkStates] = {"sin visitar", "frontera", "cerrado", "camino", "arista revisada", "actual"};
+/** @brief Valor de `current` cuando ningún vértice se está expandiendo. */
+inline constexpr size_t kVtkNone = static_cast<size_t>(-1);
 
 /** @brief `true` si `i` está en `list`. */
 inline bool InVtkList(const VtkPath& list, size_t i) {
@@ -87,12 +95,61 @@ inline bool InVtkList(const VtkPath& list, size_t i) {
 }
 
 /**
+ * @brief Pinta vértices y aristas según el estado de la búsqueda (se llama otra vez en cada paso de la animación).
+ *
+ * Prioridad: camino > actual > cerrado > frontera > sin visitar. La frontera son los vecinos de un cerrado
+ * que no se cerraron, más el inicio mientras no se cierre.
+ * @param graph Grafo del repo.
+ * @param vertexColors Color de cada vértice (una tupla RGB por vértice, en orden de índice).
+ * @param edgeColors Color de cada arista, en el mismo orden en que `FillVtkGraph` las agrega.
+ * @param path Camino a pintar en verde; vacío = ninguno.
+ * @param closed Vértices ya expandidos (azul).
+ * @param marks Inicio y fin; el inicio cuenta como frontera.
+ * @param current Vértice que se expande en este paso (rojo), o `kVtkNone`.
+ */
+template <typename Graph>
+void PaintVtkGraph(const Graph& graph, vtkUnsignedCharArray* vertexColors, vtkUnsignedCharArray* edgeColors,
+                   const VtkPath& path, const VtkPath& closed, const VtkPath& marks, size_t current = kVtkNone) {
+    Vector<VectorAscTraits<bool>> frontier;
+    for (size_t i = 0; i < graph.size(); ++i) frontier.push_back(false, i);
+    for (size_t k = 0; k < closed.size(); ++k)
+        for (const auto& edge : graph.edgesOf(closed[k].getValue()))
+            frontier[(size_t)edge.getRef()].value() = true;
+    if (marks.size() > 0) frontier[marks[0].getValue()].value() = true;   // el inicio entra a la frontera
+    for (size_t i = 0; i < graph.size(); ++i) {
+        VtkState st = InVtkList(path, i) ? kOnPath : i == current ? kCurrent : InVtkList(closed, i) ? kClosed
+                    : frontier[i].value() ? kFrontier : kUnseen;
+        vertexColors->InsertTypedTuple((vtkIdType)i, kVtkState[st]);
+    }
+    vtkIdType e = 0;
+    for (size_t i = 0; i < graph.size(); ++i)
+        for (const auto& edge : graph.edgesOf(i)) {
+            size_t to = (size_t)edge.getRef();
+            if (!graph.directed() && to < i) continue;  // no dirigido: una sola vez (igual que FillVtkGraph)
+            VtkState st = OnVtkPath(path, i, to, graph.directed()) ? kOnPath
+                        : InVtkList(closed, i) || InVtkList(closed, to) ? kExplored : kUnseen;
+            edgeColors->InsertTypedTuple(e++, kVtkState[st]);
+        }
+    vertexColors->Modified();
+    edgeColors->Modified();
+}
+
+/**
  * @brief Copia vértices y aristas de `graph` a un grafo de VTK, con etiquetas y colores del camino.
+ * @param graph Grafo del repo.
+ * @param out Grafo de VTK que se llena (dirigido o no).
+ * @param path Camino a pintar en verde; vacío = ninguno.
+ * @param closed Vértices ya expandidos (azul).
+ * @param limits Inicio y fin de la búsqueda (halo); vacío = los extremos de `path`. El inicio cuenta
+ *             como frontera mientras no se cierre (así se ve en el primer paso, antes de expandir nada).
+ * @param current Vértice que se expande en este paso (rojo), o `kVtkNone`.
  * @return `true` si todos los vértices tienen posición (`place`): se dibujan ahí, escalados a un ancho de 2.
  *         Si falta alguna, se dibujan en círculo.
  */
 template <typename Graph, typename VtkGraph>
-bool FillVtkGraph(const Graph& graph, VtkGraph* out, const VtkPath& path, const VtkPath& closed) {
+bool FillVtkGraph(const Graph& graph, VtkGraph* out, const VtkPath& path, const VtkPath& closed,
+                  const VtkPath& limits = {}, size_t current = kVtkNone) {
+    const VtkPath& marks = limits.size() > 0 ? limits : path;
     vtkNew<vtkUnsignedCharArray> vertexColors;
     vertexColors->SetName("color");
     vertexColors->SetNumberOfComponents(3);
@@ -106,19 +163,10 @@ bool FillVtkGraph(const Graph& graph, VtkGraph* out, const VtkPath& path, const 
     vtkNew<vtkUnsignedCharArray> ends;   // 1 = inicio o fin del camino (se marca con un halo)
     ends->SetName("extremo");
 
-    // frontera = vecinos de un cerrado que no se cerraron
-    Vector<VectorAscTraits<bool>> frontier;
-    for (size_t i = 0; i < graph.size(); ++i) frontier.push_back(false, i);
-    for (size_t k = 0; k < closed.size(); ++k)
-        for (const auto& edge : graph.edgesOf(closed[k].getValue()))
-            frontier[(size_t)edge.getRef()].value() = true;
     for (size_t i = 0; i < graph.size(); ++i) {
         out->AddVertex();
         vertexLabels->InsertNextValue(VtkLabel(graph.vertex(i)));
-        VtkState st = InVtkList(path, i) ? kOnPath : InVtkList(closed, i) ? kClosed
-                    : frontier[i].value() ? kFrontier : kUnseen;
-        vertexColors->InsertNextTypedTuple(kVtkState[st]);
-        bool end = path.size() > 0 && (path[0].getValue() == i || path[path.size() - 1].getValue() == i);
+        bool end = marks.size() > 0 && (marks[0].getValue() == i || marks[marks.size() - 1].getValue() == i);
         ends->InsertNextValue(end ? 1 : 0);
     }
     for (size_t i = 0; i < graph.size(); ++i)
@@ -127,10 +175,8 @@ bool FillVtkGraph(const Graph& graph, VtkGraph* out, const VtkPath& path, const 
             if (!graph.directed() && to < i) continue;  // no dirigido: una sola vez
             out->AddEdge(i, to);
             edgeLabels->InsertNextValue(VtkLabel(edge.getValue()));
-            VtkState st = OnVtkPath(path, i, to, graph.directed()) ? kOnPath
-                        : InVtkList(closed, i) || InVtkList(closed, to) ? kExplored : kUnseen;
-            edgeColors->InsertNextTypedTuple(kVtkState[st]);
         }
+    PaintVtkGraph(graph, vertexColors, edgeColors, path, closed, marks, current);
     out->GetVertexData()->AddArray(vertexLabels);
     out->GetVertexData()->AddArray(ends);
     out->GetEdgeData()->AddArray(edgeLabels);
@@ -272,10 +318,13 @@ inline void BuildVtkScene(vtkRenderer* renderer, vtkGraph* g, bool directed, boo
     AddVtkLabels(renderer, centers->GetOutputPort(), "arista", 15, 0.75, 0.1, 0.1);
 }
 
-/** @brief Texto fijo en la ventana, en (`x`, `y`) píxeles desde abajo a la izquierda; admite varias líneas. */
-inline void AddVtkNote(vtkRenderer* renderer, const std::string& text, int x, int y, int size,
-                       const unsigned char* rgb = nullptr) {
-    if (text.empty()) return;
+/**
+ * @brief Texto fijo en la ventana, en (`x`, `y`) píxeles desde abajo a la izquierda; admite varias líneas.
+ * @return El actor del texto (para cambiarlo después), o `nullptr` si `text` está vacío.
+ */
+inline vtkTextActor* AddVtkNote(vtkRenderer* renderer, const std::string& text, int x, int y, int size,
+                                const unsigned char* rgb = nullptr) {
+    if (text.empty()) return nullptr;
     vtkNew<vtkTextActor> actor;
     actor->SetInput(text.c_str());
     actor->GetTextProperty()->SetFontSize(size);
@@ -284,6 +333,7 @@ inline void AddVtkNote(vtkRenderer* renderer, const std::string& text, int x, in
     actor->GetTextProperty()->BoldOn();
     actor->SetDisplayPosition(x, y);
     renderer->AddViewProp(actor);
+    return actor;   // el renderer lo mantiene vivo: sirve para cambiar el texto después
 }
 
 /** @brief Pasa el camino de vértices a sus índices en `graph`. */
@@ -332,8 +382,16 @@ inline void AddVtkArrowHeads(vtkPolyData* poly) {
         pointLabels->InsertNextValue("");
 }
 
-/** @brief Ubica los vértices (mapa o círculo) y escribe puntos, líneas, colores y etiquetas en `file`. */
-inline void WriteVtkGraph(vtkGraph* g, const std::string& file, bool directed, bool placed) {
+/**
+ * @brief Ubica los vértices (mapa o círculo) y escribe puntos, líneas, colores y etiquetas en `file`.
+ * @param g Grafo de VTK ya lleno (`FillVtkGraph`).
+ * @param file Archivo `.vtk` de salida.
+ * @param directed `true` si es dirigido: agrega puntas de flecha.
+ * @param placed `true` si los vértices tienen posición; si no, se ubican en círculo.
+ * @param note Si no está vacía, va al archivo como dato de todo el dibujo (`nota`): ParaView la muestra.
+ */
+inline void WriteVtkGraph(vtkGraph* g, const std::string& file, bool directed, bool placed,
+                          const std::string& note = "") {
     vtkNew<vtkGraphLayout> layout;
     layout->SetInputData(g);
     SetVtkLayout(layout, placed);
@@ -343,10 +401,78 @@ inline void WriteVtkGraph(vtkGraph* g, const std::string& file, bool directed, b
     vtkNew<vtkPolyData> poly;
     poly->DeepCopy(toPoly->GetOutput());
     if (directed) AddVtkArrowHeads(poly);
+    if (!note.empty()) {
+        vtkNew<vtkStringArray> text;
+        text->SetName("nota");
+        text->InsertNextValue(note);
+        poly->GetFieldData()->AddArray(text);
+    }
     vtkNew<vtkPolyDataWriter> writer;
     writer->SetFileName(file.c_str());
     writer->SetInputData(poly);
     writer->Write();
+}
+
+/** @brief Inicio y fin de una búsqueda: los extremos de `path`, o solo el primer cerrado si no hubo camino. */
+inline VtkPath VtkEnds(const VtkPath& path, const VtkPath& closed) {
+    VtkPath ends;
+    if (path.size() > 0) {
+        ends.push_back(path[0].getValue(), 0);
+        ends.push_back(path[path.size() - 1].getValue(), 1);
+    } else if (closed.size() > 0) {
+        ends.push_back(closed[0].getValue(), 0);
+    }
+    return ends;
+}
+
+/** @brief Los primeros `k` vértices de `list` (lo que la búsqueda cerró hasta el paso `k`). */
+inline VtkPath VtkFirst(const VtkPath& list, size_t k) {
+    VtkPath first;
+    for (size_t i = 0; i < k && i < list.size(); ++i) first.push_back(list[i].getValue(), i);
+    return first;
+}
+
+/**
+ * @brief Qué pasa en el paso `k` de la búsqueda, por ejemplo `Paso 2 de 6: cierra Ica`.
+ * @param graph Grafo del repo (para los nombres).
+ * @param closed Vértices cerrados en orden; el paso `k` cierra `closed[k - 1]` (el paso 0 solo parte).
+ * @param ends Inicio y fin (de `VtkEnds`).
+ * @param k Paso, de 0 a `closed.size()`.
+ * @param found `true` si la búsqueda encontró camino.
+ */
+template <typename Graph>
+std::string VtkStepNote(const Graph& graph, const VtkPath& closed, const VtkPath& ends, size_t k, bool found) {
+    size_t total = closed.size();
+    std::string note = "Paso " + std::to_string(k) + " de " + std::to_string(total) + ": ";
+    if (k > 0) note += "cierra " + VtkLabel(graph.vertex(closed[k - 1].getValue()));
+    else if (ends.size() > 0) note += "empieza en " + VtkLabel(graph.vertex(ends[0].getValue()));
+    else note += "todavia no se expande nada";
+    if (k == total && total > 0) note += found ? " (camino en verde)" : " (no hay camino)";
+    return note;
+}
+
+/**
+ * @brief Escribe el `.vtk` de un estado de la búsqueda, con índices de vértices.
+ * @param graph Grafo del repo.
+ * @param file Archivo `.vtk` de salida.
+ * @param path Camino en verde; vacío = ninguno.
+ * @param closed Vértices ya expandidos (azul).
+ * @param ends Inicio y fin (halo gris).
+ * @param current Vértice que se expande en este paso (rojo), o `kVtkNone`.
+ * @param note Texto del dibujo (`nota`); vacío = ninguno.
+ */
+template <typename Graph>
+void SaveVtkState(const Graph& graph, const std::string& file, const VtkPath& path, const VtkPath& closed,
+                  const VtkPath& ends, size_t current, const std::string& note) {
+    if (graph.directed()) {
+        vtkNew<vtkMutableDirectedGraph> g;
+        bool placed = FillVtkGraph(graph, g.GetPointer(), path, closed, ends, current);
+        WriteVtkGraph(g, file, true, placed, note);
+    } else {
+        vtkNew<vtkMutableUndirectedGraph> g;
+        bool placed = FillVtkGraph(graph, g.GetPointer(), path, closed, ends, current);
+        WriteVtkGraph(g, file, false, placed, note);
+    }
 }
 
 /**
@@ -363,48 +489,92 @@ void SaveGraphVtk(const Graph& graph, const std::string& file,
                   const Vector<VectorAscTraits<typename Graph::Vertex>>& path = {},
                   const Vector<VectorAscTraits<typename Graph::Vertex>>& closed = {}) {
     VtkPath indexes = VtkPathIndexes(graph, path), done = VtkPathIndexes(graph, closed);
-    if (graph.directed()) {
-        vtkNew<vtkMutableDirectedGraph> g;
-        bool placed = FillVtkGraph(graph, g.GetPointer(), indexes, done);
-        WriteVtkGraph(g, file, true, placed);
-    } else {
-        vtkNew<vtkMutableUndirectedGraph> g;
-        bool placed = FillVtkGraph(graph, g.GetPointer(), indexes, done);
-        WriteVtkGraph(g, file, false, placed);
-    }
+    SaveVtkState(graph, file, indexes, done, VtkEnds(indexes, done), kVtkNone, "");
 }
 
 /**
+ * @brief Guarda la búsqueda paso a paso: un `.vtk` por cada vértice que cerró, para verla como animación.
+ *
+ * Escribe `prefix_000.vtk` (solo el inicio, en la frontera), `prefix_001.vtk` (cerró el primero, en rojo), …
+ * y el último con el camino en verde. ParaView abre la serie como pasos de tiempo y la reproduce con ▶.
+ * Cada archivo lleva su `nota`, por ejemplo `Paso 2 de 6: cierra Ica`.
+ * @param graph Grafo del repo.
+ * @param prefix Ruta y nombre sin número, por ejemplo `carpeta/astar`.
+ * @param path Camino final (se pinta solo en el último paso); su primer y último vértice llevan halo.
+ * @param closed Vértices cerrados en el orden en que se expandieron (el `closed` de `aStar`).
+ * @return Cantidad de archivos escritos (`closed.size() + 1`).
+ */
+template <typename Graph>
+size_t SaveSearchStepsVtk(const Graph& graph, const std::string& prefix,
+                          const Vector<VectorAscTraits<typename Graph::Vertex>>& path,
+                          const Vector<VectorAscTraits<typename Graph::Vertex>>& closed) {
+    VtkPath indexes = VtkPathIndexes(graph, path), done = VtkPathIndexes(graph, closed), none;
+    VtkPath ends = VtkEnds(indexes, done);
+    size_t total = done.size();
+    for (size_t k = 0; k <= total; ++k) {
+        std::string number = std::to_string(k);
+        number = std::string(number.size() < 3 ? 3 - number.size() : 0, '0') + number;   // 000, 001, …
+        size_t current = k > 0 ? done[k - 1].getValue() : kVtkNone;
+        SaveVtkState(graph, prefix + "_" + number + ".vtk", k == total ? indexes : none, VtkFirst(done, k),
+                     ends, current, VtkStepNote(graph, done, ends, k, indexes.size() > 0));
+    }
+    return total + 1;
+}
+
+/** @brief Comando de VTK que ejecuta `tick` en cada tic del temporizador de la ventana (anima la búsqueda). */
+struct VtkTicker : public vtkCommand {
+    static VtkTicker* New() { return new VtkTicker; }   ///< Así lo crea `vtkNew`.
+    std::function<void()> tick;                          ///< Lo que se hace en cada tic.
+    /** @brief VTK lo llama en cada `TimerEvent`. */
+    void Execute(vtkObject*, unsigned long, void*) override { if (tick) tick(); }
+};
+
+/**
  * @brief Dibuja `graph` en una ventana, o en `png` si se indica un archivo.
+ *
+ * Con `stepMs > 0` y en ventana, la búsqueda se reproduce paso a paso: cada `stepMs` milisegundos se cierra
+ * un vértice más (rojo = el actual, azul = cerrados, amarillo = frontera) y arriba se lee qué pasó. Al final
+ * aparece el camino en verde, se queda unos segundos y vuelve a empezar.
  * @param graph Grafo del repo (`Graph<GraphTraits<V, E>>`).
  * @param title Título de la ventana.
- * @param png Archivo de salida; vacío = abrir ventana.
+ * @param png Archivo de salida; vacío = abrir ventana. El PNG muestra el resultado final.
  * @param path Camino a resaltar en verde (por ejemplo, el de `aStar`); vacío = ninguno.
- * @param closed Vértices que cerró la búsqueda (azul); sus vecinos sin cerrar son la frontera (amarillo).
+ * @param closed Vértices que cerró la búsqueda, en orden (azul); sus vecinos sin cerrar son la frontera (amarillo).
  * @param note Texto bajo el título.
+ * @param stepMs Milisegundos entre pasos de la animación; 0 = sin animación.
  */
 template <typename Graph>
 void DrawGraphVtk(const Graph& graph, const std::string& title, const std::string& png = "",
                   const Vector<VectorAscTraits<typename Graph::Vertex>>& path = {},
-                  const Vector<VectorAscTraits<typename Graph::Vertex>>& closed = {}, const std::string& note = "") {
-    VtkPath indexes = VtkPathIndexes(graph, path), done = VtkPathIndexes(graph, closed);
+                  const Vector<VectorAscTraits<typename Graph::Vertex>>& closed = {}, const std::string& note = "",
+                  size_t stepMs = 0) {
+    VtkPath indexes = VtkPathIndexes(graph, path), done = VtkPathIndexes(graph, closed), none;
+    VtkPath ends = VtkEnds(indexes, done);
+    bool animate = png.empty() && stepMs > 0 && done.size() > 0;
     vtkNew<vtkRenderer> renderer;
     renderer->SetBackground(1.0, 1.0, 1.0);
+    vtkSmartPointer<vtkGraph> shown;   // el grafo dibujado: la animación le cambia los colores
     if (graph.directed()) {
         vtkNew<vtkMutableDirectedGraph> g;
-        bool placed = FillVtkGraph(graph, g.GetPointer(), indexes, done);
+        bool placed = animate ? FillVtkGraph(graph, g.GetPointer(), none, none, ends)   // paso 0
+                              : FillVtkGraph(graph, g.GetPointer(), indexes, done, ends);
         BuildVtkScene(renderer, g, true, placed);
+        shown = g.GetPointer();
     } else {
         vtkNew<vtkMutableUndirectedGraph> g;
-        bool placed = FillVtkGraph(graph, g.GetPointer(), indexes, done);
+        bool placed = animate ? FillVtkGraph(graph, g.GetPointer(), none, none, ends)
+                              : FillVtkGraph(graph, g.GetPointer(), indexes, done, ends);
         BuildVtkScene(renderer, g, false, placed);
+        shown = g.GetPointer();
     }
     renderer->ResetCamera();
     renderer->GetActiveCamera()->Zoom(0.9);
     AddVtkNote(renderer, title, 14, 670, 20);
     AddVtkNote(renderer, note, 14, 645, 14);
-    for (size_t k = 0; k < 5; ++k)   // leyenda: sin visitar, frontera, cerrado, camino, arista revisada
-        AddVtkNote(renderer, kVtkStateName[k], 14, 14 + 20 * (5 - k), 14, kVtkState[k]);
+    vtkTextActor* stepText = animate ? AddVtkNote(renderer, VtkStepNote(graph, done, ends, 0, indexes.size() > 0),
+                                                  14, 618, 16, kVtkState[kCurrent]) : nullptr;
+    for (size_t k = 0; k < kVtkStates; ++k)   // leyenda: un renglón por estado, con su color
+        AddVtkNote(renderer, kVtkStateName[k], 14, 14 + 20 * (int)(kVtkStates - k), 14, kVtkState[k]);
     AddVtkNote(renderer, "halo gris: inicio y fin", 14, 14, 14, kVtkState[kUnseen]);
 
     vtkNew<vtkRenderWindow> window;
@@ -429,6 +599,31 @@ void DrawGraphVtk(const Graph& graph, const std::string& title, const std::strin
     interactor->SetInteractorStyle(style);
     interactor->SetRenderWindow(window);
     window->Render();
+
+    // Animación: en cada tic se cierra un vértice más; al final se queda unos tics y vuelve a empezar
+    vtkNew<VtkTicker> ticker;
+    if (animate) {
+        auto* vertexColors = vtkUnsignedCharArray::SafeDownCast(shown->GetVertexData()->GetScalars());
+        auto* edgeColors   = vtkUnsignedCharArray::SafeDownCast(shown->GetEdgeData()->GetScalars());
+        size_t total = done.size(), k = 0, wait = 0;
+        ticker->tick = [&]() {
+            if (k == total) {
+                if (++wait < 4) return;   // el resultado final se queda 4 tics
+                wait = 0;
+                k = 0;
+            } else {
+                ++k;
+            }
+            size_t current = k > 0 ? done[k - 1].getValue() : kVtkNone;
+            PaintVtkGraph(graph, vertexColors, edgeColors, k == total ? indexes : none, VtkFirst(done, k), ends, current);
+            shown->Modified();
+            stepText->SetInput(VtkStepNote(graph, done, ends, k, indexes.size() > 0).c_str());
+            window->Render();
+        };
+        interactor->AddObserver(vtkCommand::TimerEvent, ticker);
+        interactor->Initialize();
+        interactor->CreateRepeatingTimer((unsigned long)stepMs);
+    }
     interactor->Start();
 }
 

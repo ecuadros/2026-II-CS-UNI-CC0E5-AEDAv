@@ -64,9 +64,13 @@ void VtkGraphs(const string& mode, const string& folder) {
     string nota = "Fin: " + to_string(costo) + " km, cerro " + to_string(expA) + " de " + to_string(peru.size()) +
                   " ciudades (Dijkstra cerraria " + to_string(expD) + ")";
     cout << "A* Lima -> Puno: " << nota << "\n";
-    if (mode == "--vtk") SaveGraphVtk(peru, folder + "graph_string.vtk", camino, cerrados);
+    if (mode == "--vtk") {
+        SaveGraphVtk(peru, folder + "graph_string.vtk", camino, cerrados);
+        size_t pasos = SaveSearchStepsVtk(peru, folder + "astar", camino, cerrados);   // animación para ParaView
+        cout << "A* paso a paso: " << pasos << " archivos " << folder << "astar_000.vtk ...\n";
+    }
     else DrawGraphVtk(peru, "A* Lima -> Puno", folder.empty() ? "" : folder + "graph_string.png",
-                      camino, cerrados, nota);
+                      camino, cerrados, nota, 900);   // en ventana: paso a paso, una ciudad cada 0.9 s
 }
 
 /**

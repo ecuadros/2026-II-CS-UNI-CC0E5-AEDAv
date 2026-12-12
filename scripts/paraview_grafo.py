@@ -1,13 +1,23 @@
-"""Abre carpeta/graph_string.vtk (A*: camino en verde, inicio y fin con halo) en ParaView: vista de arriba, ciudades y nombres.
+"""Abre el grafo con A* en ParaView: vista de arriba, ciudades, nombres, km y halo en inicio y fin.
 
-Ventana:  paraview --no-mpi --script=scripts/paraview_grafo.py
-Imagen:   pvpython --no-mpi --force-offscreen-rendering scripts/paraview_grafo.py salida.png
+Sin nada abre el resultado final (carpeta/graph_string.vtk). Con GRAFO_VTK="carpeta/astar_*.vtk" abre la
+búsqueda paso a paso: un archivo por ciudad cerrada; ▶ (Play) la reproduce y arriba se lee qué pasó en cada paso.
+
+Ventana:   paraview --no-mpi --script=scripts/paraview_grafo.py
+Imagen:    pvpython --no-mpi --force-offscreen-rendering scripts/paraview_grafo.py salida.png
+           (con la serie guarda una imagen por paso: salida_000.png, salida_001.png, ...)
 """
+import glob
+import os
 import sys
 from paraview import servermanager
 from paraview.simple import *
 
-data = LegacyVTKReader(FileNames=["carpeta/graph_string.vtk"])
+files = sorted(glob.glob(os.environ.get("GRAFO_VTK", "carpeta/graph_string.vtk")))
+if not files:
+    sys.exit("no hay archivos: corre primero ./vtk_main --vtk carpeta")
+steps = len(files) > 1                    # serie: un archivo por paso de A*
+data = LegacyVTKReader(FileNames=files)
 view = GetActiveViewOrCreate("RenderView")
 
 roads = Show(data, view)                  # aristas: naranja = camino de A*
@@ -52,6 +62,26 @@ for c in range(mesh.GetNumberOfCells()):
     text.Translation = [(a[0] + b[0]) / 2 + 0.02, (a[1] + b[1]) / 2, 0.01]
     text.AmbientColor = text.DiffuseColor = [0.75, 0.1, 0.1]
 
+# leyenda de colores (los del archivo)
+legend = Show(Text(Text="verde: camino · rojo: actual · azul: cerrada · amarillo: frontera\n"
+                        "gris: sin ver · naranja: carretera revisada\n"
+                        "halo gris: inicio y fin"), view)
+legend.WindowLocation = "Lower Left Corner"
+legend.FontSize = 7
+legend.Color = [0.2, 0.2, 0.2]
+
+if steps:                                 # qué pasó en cada paso: la "nota" que trae cada archivo
+    caption = PythonAnnotation(Input=data)
+    caption.ArrayAssociation = "Field Data"
+    caption.Expression = "nota.GetValue(0)"
+    note = Show(caption, view)
+    note.WindowLocation = "Upper Center"
+    note.FontSize = 10
+    note.Color = [0.1, 0.1, 0.1]
+    scene = GetAnimationScene()
+    scene.UpdateAnimationUsingDataTimeSteps()
+    scene.PlayMode = "Snap To TimeSteps"  # ▶ avanza de paso en paso
+
 view.UseColorPaletteForBackground = 0
 view.Background = [1, 1, 1]
 view.OrientationAxesVisibility = 0
@@ -59,4 +89,11 @@ view.InteractionMode = "2D"               # vista de arriba: el mapa
 view.ResetCamera()
 Render()
 if len(sys.argv) > 1:
-    SaveScreenshot(sys.argv[1], view, ImageResolution=[1200, 1000])
+    if not steps:
+        SaveScreenshot(sys.argv[1], view, ImageResolution=[1200, 1000])
+    else:                                 # una imagen por paso: salida_000.png, salida_001.png, ...
+        base, ext = os.path.splitext(sys.argv[1])
+        for k, t in enumerate(data.TimestepValues):
+            view.ViewTime = t
+            Render()
+            SaveScreenshot("%s_%03d%s" % (base, k, ext), view, ImageResolution=[1200, 1000])
