@@ -26,6 +26,9 @@
 /**
  * @page bplus_erase_internal_doc BaseBPlusTree::eraseInternal
  *
+ * @par Simulador interactivo paso a paso (haz clic en cada nodo o alterna Si / No)
+ * @htmlinclude erase_internal_stepper.html
+ *
  * @par Flujo
  * @dotfile bplus_erase_internal.dot "Flujo de BaseBPlusTree::eraseInternal"
  *
