@@ -1,0 +1,31 @@
+digraph GraphAStarFlow {
+  bgcolor="transparent";
+  edge [fontname="Helvetica", fontsize="10", labelfontname="Helvetica", labelfontsize="10"];
+  node [fontname="Helvetica", fontsize="10", shape=box, height=0.2, width=0.4, color="grey40", fillcolor="white", style="filled"];
+
+  start   [label="aStar(startIdx, goalIdx)\nlock(m_mutex)", fillcolor="grey75", color="black"];
+  bounds  [label="Decision: startIdx >= n || goalIdx >= n ?"];
+  init    [label="gScore[startIdx] = 0\nopen.push({h(start, goal), startIdx})"];
+  loop    [label="Mientras !open.empty()"];
+  pop     [label="u = open.top().idx; open.pop()"];
+  isclos  [label="Decision: closed[u] ?"];
+  mark    [label="closed[u] = true"];
+  isgoal  [label="Decision: u == goalIdx ?"];
+  recons  [label="Reconstruir ruta con cameFrom\nres.found = true; res.totalCost = gScore[goalIdx]", fillcolor="grey75", color="black"];
+  relax   [label="Por cada arista (u -> v, weight) con !closed[v]:\nsi tentativeG < gScore[v]: actualizar gScore, cameFrom y open.push"];
+  notfnd  [label="Fin (res.found = false)", fillcolor="grey75", color="black"];
+
+  start  -> bounds [color="steelblue2"];
+  bounds -> notfnd [label=" Si", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  bounds -> init   [label=" No", color="steelblue2", fontcolor="grey45"];
+  init   -> loop   [color="steelblue2"];
+  loop   -> pop    [label=" Si", color="steelblue2", fontcolor="grey45"];
+  loop   -> notfnd [label=" No", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  pop    -> isclos [color="steelblue2"];
+  isclos -> loop   [label=" Si", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  isclos -> mark   [label=" No", color="steelblue2", fontcolor="grey45"];
+  mark   -> isgoal [color="steelblue2"];
+  isgoal -> recons [label=" Si", color="steelblue2", fontcolor="grey45"];
+  isgoal -> relax  [label=" No", color="#9a32cd", style="dashed", fontcolor="grey45"];
+  relax  -> loop   [color="#9a32cd", style="dashed"];
+}

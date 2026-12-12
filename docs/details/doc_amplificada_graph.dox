@@ -1,0 +1,29 @@
+/**
+ * @page doc_amplificada_graph Documentacion Amplificada: Grafo 3D
+ * @brief Hoja extensiva de ejemplos y diagramas de flujo para `BaseGraph`.
+ *
+ * - @subpage graph_astar_idx_doc
+ * - @subpage graph_astar_val_doc
+ */
+
+/**
+ * @page graph_astar_idx_doc BaseGraph::aStar(size_t, size_t)
+ *
+ * @par Flujo
+ * @dotfile graph_astar.dot "Flujo de BaseGraph::aStar"
+ */
+
+/**
+ * @page graph_astar_val_doc BaseGraph::aStar(const value_type&, const value_type&)
+ *
+ * @par Ejemplo
+ * @code{.cpp}
+ * DirectedGraph<std::string> dg;
+ * size_t a = dg.addVertex("A", 0, 0, 0, 1);
+ * size_t b = dg.addVertex("B", 3, 0, 0, 2);
+ * size_t c = dg.addVertex("C", 3, 4, 0, 3);
+ * dg.addEdge(a, b, 3.0);
+ * dg.addEdge(b, c, 4.0);
+ * auto path = dg.aStar("A", "C");
+ * @endcode
+ */

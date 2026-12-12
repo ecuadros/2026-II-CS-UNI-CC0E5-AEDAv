@@ -337,6 +337,7 @@ public:
      * @param startIdx Indice de inicio.
      * @param goalIdx Indice objetivo.
      * @return `GraphPathResult` con bandera `found`, costo total y secuencia de indices.
+     * @copydetails graph_astar_idx_doc
      */
     GraphPathResult aStar(size_t startIdx, size_t goalIdx) const {
         std::lock_guard lock(m_mutex);
@@ -396,6 +397,7 @@ public:
      * @param startVal Valor del vertice origen.
      * @param goalVal Valor del vertice destino.
      * @return `GraphPathResult` con el camino hallado o `found == false`.
+     * @copydetails graph_astar_val_doc
      */
     GraphPathResult aStar(const value_type& startVal, const value_type& goalVal) const {
         std::lock_guard lock(m_mutex);
