@@ -70,22 +70,32 @@ class Printable : virtual public IterableCore<Traits> {
         return os << "]";
     }
 public:
-    /** @brief Guarda el contenedor en `path` con el formato de `operator<<`, de forma atómica. @throws std::runtime_error si no se puede escribir. */
+    /**
+     * @brief Guarda el contenedor en `path` con el formato de `operator<<`, de forma atómica.
+     * @param path Archivo destino.
+     * @param why Si no es `nullptr`, recibe el motivo cuando falla.
+     * @return `true` si se guardó; `false` si no se pudo escribir (el archivo anterior queda intacto).
+     */
     template <typename Self>
-    void save(this const Self& self, const std::string& path) {
-        writeAtomically(path, [&](std::ostream& out) { out << self; });
+    [[nodiscard]] bool save(this const Self& self, const std::string& path, std::string* why = nullptr) {
+        return writeAtomically(path, [&](std::ostream& out) { out << self; }, why);
     }
 
-    /** @brief Guarda una línea `valor,ref` por elemento, de forma atómica; se lee con `loadRecords`. @throws std::runtime_error si no se puede escribir. */
+    /**
+     * @brief Guarda una línea `valor,ref` por elemento, de forma atómica; se lee con `loadRecords`.
+     * @param path Archivo destino.
+     * @param why Si no es `nullptr`, recibe el motivo cuando falla.
+     * @return `true` si se guardó; `false` si no se pudo escribir.
+     */
     template <typename Self>
-    void saveRecords(this const Self& self, const std::string& path) {
-        writeAtomically(path, [&](std::ostream& out) {
+    [[nodiscard]] bool saveRecords(this const Self& self, const std::string& path, std::string* why = nullptr) {
+        return writeAtomically(path, [&](std::ostream& out) {
             std::lock_guard lock(self.mutex());
             for (const auto& e : self) {
                 const auto& value = e.getValue();
                 out << streamValue(value) << "," << e.getRef() << "\n";
             }
-        });
+        }, why);
     }
 };
 
@@ -194,12 +204,16 @@ class Readable : virtual public ContainerCore<Traits> {
 public:
     /**
      * @brief Lee el contenedor desde `path` (formato de `save`). Si falla, el contenedor no cambia.
-     * @throws std::runtime_error si el archivo no existe o su formato es inválido.
+     * @param path Archivo a leer.
+     * @param why Si no es `nullptr`, recibe el motivo cuando falla.
+     * @return `true` si se leyó; `false` si el archivo no existe o su formato es inválido.
      */
     template <typename Self>
-    void load(this Self& self, const std::string& path) {
-        std::ifstream in = openInput(path);
-        if (!(in >> self)) throw std::runtime_error(path + ": formato invalido");
+    [[nodiscard]] bool load(this Self& self, const std::string& path, std::string* why = nullptr) {
+        std::ifstream in(path);
+        if (!in) return failWith(why, "no se puede abrir " + path);
+        if (!(in >> self)) return failWith(why, path + ": formato invalido");
+        return true;
     }
 
     /**
@@ -208,32 +222,36 @@ public:
      * Salta las líneas vacías y las que empiezan con `#`. Sin ref, se usa el número de registro.
      * Si una línea es inválida no se inserta nada y el contenedor no cambia.
      * @param path Archivo de registros.
-     * @return Cantidad de registros leídos.
-     * @throws std::runtime_error si el archivo no existe o una línea es inválida (indica cuál).
+     * @param count Si no es `nullptr`, recibe la cantidad de registros leídos.
+     * @param why Si no es `nullptr`, recibe el motivo cuando falla (con el número de línea).
+     * @return `true` si se leyó; `false` si el archivo no existe o una línea es inválida.
      */
     template <typename Self>
-    size_t loadRecords(this Self& self, const std::string& path) {
+    [[nodiscard]] bool loadRecords(this Self& self, const std::string& path, size_t* count = nullptr,
+                                   std::string* why = nullptr) {
         using Node = GeneralNode<typename Traits::value_type>;   // mismo formato (v,ref) para todos
-        std::ifstream in = openInput(path);
+        std::ifstream in(path);
+        if (!in) return failWith(why, "no se puede abrir " + path);
         std::ostringstream text;   // los registros pasan al formato [(v,ref),...] y se leen con >>
         std::string line, error;
-        size_t lineNo = 0, count = 0;
+        size_t lineNo = 0, read = 0;
         text << "[";
         while (std::getline(in, line)) {
             ++lineNo;
             typename Traits::value_type value{};
-            Ref ref = (Ref)count;
+            Ref ref = (Ref)read;
             RecordLine kind = parseRecord(line, value, ref, error);
             if (kind == RecordLine::Skip) continue;
             if (kind == RecordLine::Bad)
-                throw std::runtime_error(path + ":" + std::to_string(lineNo) + ": " + error);
-            text << (count ? "," : "") << Node(value, ref);
-            ++count;
+                return failWith(why, path + ":" + std::to_string(lineNo) + ": " + error);
+            text << (read ? "," : "") << Node(value, ref);
+            ++read;
         }
         text << "]";
         std::istringstream all(text.str());
-        if (!(all >> self)) throw std::runtime_error(path + ": registros invalidos");
-        return count;
+        if (!(all >> self)) return failWith(why, path + ": registros invalidos");
+        if (count) *count = read;
+        return true;
     }
 };
 

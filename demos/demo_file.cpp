@@ -6,7 +6,7 @@
  * Cada estructura pasa por las mismas pruebas:
  *  1. `save` → `load` en una estructura nueva: deben quedar los mismos datos.
  *  2. Archivo corrupto: `>>` falla y la estructura no cambia.
- *  3. Archivo que no existe: `load` lanza un error.
+ *  3. Archivo que no existe: `load` devuelve `false` con el motivo (sin excepciones).
  * Además, el B+ prueba la escritura atómica y los registros escritos a mano, y el R-Tree `saveRecords`.
  */
 
@@ -69,13 +69,16 @@ string Text(const Container& container) {
 /** @brief `save` → `load` en una estructura nueva: deben quedar los mismos datos. */
 template <typename Container>
 bool TestSaveLoad(const Container& container, const string& filename) {
-    string path = PathOf(filename);
-    container.save(path);
+    string path = PathOf(filename), why;
     Container loaded;
-    loaded.load(path);
+    if (!container.save(path, &why) || !loaded.load(path, &why)) {
+        cout << Verdict(false) << " save -> load  " << path << ": " << why << "\n";
+        return false;
+    }
     bool same = Text(container) == Text(loaded);
     bool ok   = same || SortedText(container) == SortedText(loaded);
-    cout << Verdict(ok) << " save -> load  " << path << " (" << filesystem::file_size(path) << " bytes)"
+    error_code error;
+    cout << Verdict(ok) << " save -> load  " << path << " (" << filesystem::file_size(path, error) << " bytes)"
          << (ok && !same ? "  mismo contenido, otro orden" : "") << "\n"
          << "        leido: " << Text(loaded) << "\n";
     return ok;
@@ -92,30 +95,23 @@ bool TestCorrupt(Container& container, const string& what, const string& text) {
     return ok;
 }
 
-/** @brief `load` de un archivo que no existe: debe dar un error claro. */
+/** @brief `load` de un archivo que no existe: debe devolver `false` con un motivo claro. */
 template <typename Container>
 bool TestMissingFile(Container& container) {
-    string error;
-    try {
-        container.load("no_existe.txt");
-    } catch (const runtime_error& e) {
-        error = e.what();
-    }
-    cout << Verdict(!error.empty()) << " archivo inexistente: " << error << "\n";
-    return !error.empty();
+    string why;
+    bool ok = !container.load("no_existe.txt", &why) && !why.empty();
+    cout << Verdict(ok) << " archivo inexistente: " << why << "\n";
+    return ok;
 }
 
 /** @brief `save` sobre una carpeta: debe fallar sin borrar el destino ni dejar el temporal. */
 template <typename Container>
 bool TestAtomicSave(const Container& container) {
-    string dir = PathOf("es_carpeta"), error;
-    filesystem::create_directories(dir);
-    try {
-        container.save(dir);
-    } catch (const runtime_error& e) {
-        error = e.what();
-    }
-    bool ok = !error.empty() && filesystem::is_directory(dir) && !filesystem::exists(dir + ".tmp");
+    string dir = PathOf("es_carpeta"), why;
+    error_code error;
+    filesystem::create_directories(dir, error);
+    bool failed = !container.save(dir, &why) && !why.empty();
+    bool ok = failed && filesystem::is_directory(dir, error) && !filesystem::exists(dir + ".tmp", error);
     cout << Verdict(ok) << " save atomico: si falla, el destino queda intacto y no queda .tmp\n";
     return ok;
 }
@@ -124,24 +120,20 @@ bool TestAtomicSave(const Container& container) {
 template <typename Container>
 bool TestRecords(const Container& expected, const string& path) {
     Container loaded;
-    size_t count = loaded.loadRecords(path);
-    bool ok = SortedText(loaded) == SortedText(expected);
-    cout << Verdict(ok) << " registros: " << count << " leidos de " << path << "\n";
+    size_t count = 0;
+    string why;
+    bool ok = loaded.loadRecords(path, &count, &why) && SortedText(loaded) == SortedText(expected);
+    cout << Verdict(ok) << " registros: " << count << " leidos de " << path << (why.empty() ? "" : ": " + why) << "\n";
     return ok;
 }
 
-/** @brief Un archivo de registros inválido lanza un error con la línea y no toca la estructura. */
+/** @brief Un archivo de registros inválido devuelve `false` con la línea y no toca la estructura. */
 template <typename Container>
 bool TestBadRecords(Container& container, const string& text) {
-    string path = PathOf("registros_malos.txt"), before = Text(container), error;
+    string path = PathOf("registros_malos.txt"), before = Text(container), why;
     WriteText(path, text);
-    try {
-        container.loadRecords(path);
-    } catch (const runtime_error& e) {
-        error = e.what();
-    }
-    bool ok = !error.empty() && Text(container) == before;
-    cout << Verdict(ok) << " registro invalido \"" << OneLine(text) << "\": " << error << "\n";
+    bool ok = !container.loadRecords(path, nullptr, &why) && !why.empty() && Text(container) == before;
+    cout << Verdict(ok) << " registro invalido \"" << OneLine(text) << "\": " << why << "\n";
     return ok;
 }
 
@@ -193,9 +185,10 @@ static void FileRTree(Score& score) {
     score.add(TestMissingFile(rtree));
 
     // Una línea {caja} "lugar",ref por entrada
-    string path = PathOf("registros_rtree.txt");
-    rtree.saveRecords(path);
-    score.add(TestRecords(rtree, path));
+    string path = PathOf("registros_rtree.txt"), why;
+    bool saved = rtree.saveRecords(path, &why);
+    if (!saved) cout << Verdict(false) << " saveRecords: " << why << "\n";
+    score.add(saved && TestRecords(rtree, path));
     score.add(TestBadRecords(rtree, "{1,1,1,1} \"Casa\",0\n{2,2} \"Mal\"\n"));
 }
 

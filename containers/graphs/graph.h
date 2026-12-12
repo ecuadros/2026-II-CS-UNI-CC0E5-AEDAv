@@ -12,7 +12,6 @@
 #include <ostream>
 #include <istream>
 #include <utility>
-#include <stdexcept>
 #include "../core/general_container.h"
 #include "../core/mixins.h"
 #include "../vector.h"
@@ -144,9 +143,9 @@ public:
     bool addVertex(const Vertex& v);
     /**
      * @brief Agrega la arista `a → b` (y `b → a` si no es dirigido); crea los vértices que falten.
-     * @throws std::invalid_argument si el peso es negativo (Dijkstra y A* dejarían de ser correctos).
+     * @return `false` si el peso es negativo (Dijkstra y A* dejarían de ser correctos): no agrega nada.
      */
-    void addEdge(const Vertex& a, const Vertex& b, const Edge& e);
+    bool addEdge(const Vertex& a, const Vertex& b, const Edge& e);
     /** @brief Busca el índice de `v`. */
     bool indexOf(const Vertex& v, size_t& i) const { return m_index.find(v, i); }
     /** @brief `true` si el vértice existe. */
@@ -258,14 +257,26 @@ public:
         return is;
     }
 
-    /** @brief Guarda el grafo en `path` con el formato de `operator<<`, de forma atómica. @throws std::runtime_error si no se puede escribir. */
-    void save(const std::string& path) const {
-        writeAtomically(path, [&](std::ostream& out) { out << *this; });
+    /**
+     * @brief Guarda el grafo en `path` con el formato de `operator<<`, de forma atómica.
+     * @param path Archivo destino.
+     * @param why Si no es `nullptr`, recibe el motivo cuando falla.
+     * @return `true` si se guardó; `false` si no se pudo escribir (el archivo anterior queda intacto).
+     */
+    [[nodiscard]] bool save(const std::string& path, std::string* why = nullptr) const {
+        return writeAtomically(path, [&](std::ostream& out) { out << *this; }, why);
     }
-    /** @brief Lee el grafo desde `path`; si falla no cambia. @throws std::runtime_error si no existe o es inválido. */
-    void load(const std::string& path) {
-        std::ifstream in = openInput(path);
-        if (!(in >> *this)) throw std::runtime_error(path + ": formato invalido");
+    /**
+     * @brief Lee el grafo desde `path`; si falla, el grafo no cambia.
+     * @param path Archivo a leer.
+     * @param why Si no es `nullptr`, recibe el motivo cuando falla.
+     * @return `true` si se leyó; `false` si el archivo no existe o es inválido.
+     */
+    [[nodiscard]] bool load(const std::string& path, std::string* why = nullptr) {
+        std::ifstream in(path);
+        if (!in) return failWith(why, "no se puede abrir " + path);
+        if (!(in >> *this)) return failWith(why, path + ": formato invalido");
+        return true;
     }
 
     /** @brief Una línea por vértice: `Lima -> Ica(300) Cusco(1100)`. */
@@ -286,9 +297,9 @@ bool BaseGraph<Traits, Mixins...>::addVertex(const Vertex& v) {
 }
 
 template <typename Traits, template <typename> typename... Mixins>
-void BaseGraph<Traits, Mixins...>::addEdge(const Vertex& a, const Vertex& b, const Edge& e) {
+bool BaseGraph<Traits, Mixins...>::addEdge(const Vertex& a, const Vertex& b, const Edge& e) {
     if constexpr (requires { e < Edge{}; })   // solo pesos que se comparan (Tramo no)
-        if (e < Edge{}) throw std::invalid_argument("arista con peso negativo");
+        if (e < Edge{}) return false;
     std::lock_guard lock(m_mutex);
     addVertex(a);
     addVertex(b);
@@ -298,6 +309,7 @@ void BaseGraph<Traits, Mixins...>::addEdge(const Vertex& a, const Vertex& b, con
     m_vertices[ia].value().edges.push_back(e, ib);
     if (!m_directed && ia != ib)
         m_vertices[ib].value().edges.push_back(e, ia);
+    return true;
 }
 
 template <typename Traits, template <typename> typename... Mixins>

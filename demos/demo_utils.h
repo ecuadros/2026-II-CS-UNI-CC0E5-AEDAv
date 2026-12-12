@@ -41,15 +41,13 @@ using namespace std;   // solo para las demos
 
 inline filesystem::path OUTPUT_DIR_PATH = "output";   ///< Carpeta donde las demos escriben sus archivos.
 
-/** @brief Crea `OUTPUT_DIR_PATH` si no existe. */
+/** @brief Crea `OUTPUT_DIR_PATH` si no existe; si no se puede, lo avisa (sin excepciones). */
 inline void init_directories() {
-    try {
-        if (filesystem::create_directories(OUTPUT_DIR_PATH)) {
-            cout << "Carpeta" << OUTPUT_DIR_PATH << " creada exitosamente.\n";
-        }
-    } catch (const filesystem::filesystem_error& e) {
-        cout << "Error del sistema de archivos: " << e.what() << endl;
-    }
+    error_code error;
+    if (filesystem::create_directories(OUTPUT_DIR_PATH, error))
+        cout << "Carpeta " << OUTPUT_DIR_PATH << " creada exitosamente.\n";
+    else if (error)
+        cout << "Error del sistema de archivos: " << error.message() << endl;
 }
 
 /** @brief Suma 1 al valor del nodo (para `ApplyFunction`). */

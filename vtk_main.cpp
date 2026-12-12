@@ -139,7 +139,11 @@ int main(int argc, char** argv) {
     // --png carpeta: un PNG por dibujo · --vtk carpeta: un .vtk por dibujo · sin nada: ventanas
     string mode   = argc > 2 ? string(argv[1]) : "";
     string folder = (mode == "--png" || mode == "--vtk") ? string(argv[2]) + "/" : "";
-    if (!folder.empty()) filesystem::create_directories(folder);
+    error_code error;
+    if (!folder.empty() && !filesystem::create_directories(folder, error) && error) {
+        cout << "no se puede crear " << folder << ": " << error.message() << "\n";
+        return 1;
+    }
     VtkGraphs(mode, folder);
     VtkRTree(mode, folder);
     VtkRTree3D(mode, folder);

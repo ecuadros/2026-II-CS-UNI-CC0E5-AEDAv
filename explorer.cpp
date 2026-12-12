@@ -94,6 +94,17 @@ string Trim(const string& text) {
     return text.substr(from, text.find_last_not_of(" \t") - from + 1);
 }
 
+/** @brief Resultado de una operación de archivo: `ok` si salió bien, o `error: why` en rojo. */
+string Outcome(bool done, const string& ok, const string& why) {
+    return done ? ok : kRed + "error: " + why + kReset;
+}
+
+/** @brief `true` si `path` existe; sin excepciones (un error del sistema cuenta como "no existe"). */
+bool Exists(const string& path) {
+    error_code error;
+    return filesystem::exists(path, error);
+}
+
 /** @brief Elementos como texto en orden: compara dos contenedores sin importar su orden interno. */
 template <typename Container>
 string SortedItems(const Container& container) {
@@ -211,7 +222,7 @@ public:
     virtual string color() const = 0;
     virtual size_t count() const = 0;
     virtual Action action(size_t i) const = 0;
-    /** @brief Ejecuta la acción `i`; devuelve el resultado en una línea. @throws std::runtime_error si falla. */
+    /** @brief Ejecuta la acción `i`; devuelve el resultado en una línea (los errores van en rojo, sin excepciones). */
     virtual string run(size_t i, const string& input) = 0;
     virtual string view(size_t width) const = 0;
     virtual string metrics() const = 0;
@@ -478,9 +489,14 @@ public:
             m_summary = "range(" + to_string(a) + ", " + to_string(b) + "):" + keys + "-> " + to_string(n) + " claves";
             return "range: " + to_string(n) + " claves, un descenso y luego next() por las hojas";
         }
-        if (i == 4) { m_tree.save(m_file); return "guardado en " + m_file; }
-        if (i == 5) { m_tree.load(m_file); return "cargado desde " + m_file; }
-        if (i == 6) return to_string(m_tree.loadRecords(Trim(input))) + " registros cargados desde " + Trim(input);
+        string why;
+        if (i == 4) return Outcome(m_tree.save(m_file, &why), "guardado en " + m_file, why);
+        if (i == 5) return Outcome(m_tree.load(m_file, &why), "cargado desde " + m_file, why);
+        if (i == 6) {
+            size_t n = 0;
+            bool done = m_tree.loadRecords(Trim(input), &n, &why);
+            return Outcome(done, to_string(n) + " registros cargados desde " + Trim(input), why);
+        }
         if (i == 7) {
             m_graphic = !m_graphic;
             return m_graphic ? "vista de arbol (paginas, trazos y hojas enlazadas)" : "vista de texto (print_tree)";
@@ -529,7 +545,7 @@ public:
     }
     string metrics() const override {
         return "Claves     " + to_string(m_tree.size()) + "\nAltura     " + to_string(m_tree.height()) +
-               "\nOrden      4\nArchivo    " + (filesystem::exists(m_file) ? kGreen + "guardado" : kGray + "sin guardar");
+               "\nOrden      4\nArchivo    " + (Exists(m_file) ? kGreen + "guardado" : kGray + "sin guardar");
     }
 };
 
@@ -667,7 +683,7 @@ public:
         }
         if (i == 1) {
             if (!(in >> quoted(from) >> quoted(to) >> km)) return "escribe origen destino km";
-            m_graph.addEdge(from, to, km);
+            if (!m_graph.addEdge(from, to, km)) return kRed + "el peso no puede ser negativo" + kReset;
             string result = "arista " + from + " - " + to + " (" + to_string(km) + " km) agregada";
             TX line = straightKm(from, to);
             if (km < line)   // la heurística sobreestimaría: A* podría no dar el camino óptimo
@@ -716,8 +732,9 @@ public:
             m_traversal = (i == 3 ? "BFS: " : "DFS: ") + order;
             return m_traversal;
         }
-        if (i == 5) { m_graph.save(m_file); return "guardado en " + m_file; }
-        if (i == 6) { m_graph.load(m_file); return "cargado desde " + m_file; }
+        string why;
+        if (i == 5) return Outcome(m_graph.save(m_file, &why), "guardado en " + m_file, why);
+        if (i == 6) return Outcome(m_graph.load(m_file, &why), "cargado desde " + m_file, why);
         seed();
         return "grafo reiniciado";
     }
@@ -968,8 +985,9 @@ public:
             box << Box(x1, y1, x2, y2);
             return name + " insertado en " + box.str() + " (naranja en el mapa y en las paginas)";
         }
-        if (i == 2) { m_tree.save(m_file); return "guardado en " + m_file; }
-        if (i == 3) { m_tree.load(m_file); return "cargado desde " + m_file; }
+        string why;
+        if (i == 2) return Outcome(m_tree.save(m_file, &why), "guardado en " + m_file, why);
+        if (i == 3) return Outcome(m_tree.load(m_file, &why), "cargado desde " + m_file, why);
         seed();
         return "R-Tree reiniciado con las 11 ciudades";
     }
@@ -1123,15 +1141,17 @@ class FilesModule : public Module {
     /** @brief Guarda `live`, lo lee en una copia nueva y compara. */
     template <typename Container>
     string roundTrip(const string& name, Container& live, const string& file) {
-        live.save(file);
         Container copy;
-        copy.load(file);
+        string why;
+        if (!live.save(file, &why) || !copy.load(file, &why))
+            return Fit(name, 14) + Fit(file, 30) + kRed + "FALLA: " + why + kReset;
         ostringstream a, b;
         a << live;
         b << copy;
         bool same = a.str() == b.str();
         bool ok = same || SortedItems(live) == SortedItems(copy);
-        string size = to_string(filesystem::file_size(file));
+        error_code error;
+        string size = to_string(filesystem::file_size(file, error));
         return Fit(name, 14) + Fit(file, 30) + Fit(size + " bytes", 12) +
                (ok ? kGreen + (same ? "OK" : "OK (mismo contenido, otro orden)") : kRed + "FALLA") + kReset;
     }
@@ -1142,14 +1162,10 @@ class FilesModule : public Module {
         ofstream(file, ios::trunc) << text;
         ostringstream before, after;
         before << live;
-        string error;
-        try {
-            live.load(file);
-        } catch (const runtime_error& e) {
-            error = e.what();
-        }
+        string why;
+        bool rejected = !live.load(file, &why);
         after << live;
-        bool ok = !error.empty() && before.str() == after.str();
+        bool ok = rejected && before.str() == after.str();
         return Fit(name, 14) + Fit("\"" + text + "\"", 34) + (ok ? kGreen + "rechazado, sin cambios" : kRed + "FALLA") + kReset;
     }
 public:
@@ -1166,6 +1182,8 @@ public:
                        roundTrip("Grafo", m_graph.graph(), "output/estudio_grafo.txt") + "\n" +
                        roundTrip("R-Tree", m_rtree.tree(), "output/estudio_rtree.txt") + "\n\n" + kGray +
                        "save escribe en ruta.tmp y lo renombra al terminar: si algo falla, el archivo anterior queda intacto." + kReset;
+            if (m_report.find("FALLA") != string::npos)
+                return kRed + "alguna estructura no se pudo guardar o leer: mira el detalle" + kReset;
             return "persistencia verificada en las 3 estructuras (los archivos quedaron guardados)";
         }
         if (i == 1) {
@@ -1179,16 +1197,18 @@ public:
         }
         if (i == 2) {
             m_report = kBold + "Archivos en output/" + kReset + "\n\n";
-            if (filesystem::exists("output"))
-                for (const auto& entry : filesystem::directory_iterator("output"))
-                    if (entry.is_regular_file())
-                        m_report += Fit(entry.path().filename().string(), 40) + to_string(entry.file_size()) + " bytes\n";
-            return "archivos listados";
+            error_code error, entry;   // error: recorrer la carpeta · entry: consultar un archivo
+            filesystem::directory_iterator it("output", error), end;
+            for (; !error && it != end; it.increment(error))   // increment(error): avanza sin excepciones
+                if (it->is_regular_file(entry))
+                    m_report += Fit(it->path().filename().string(), 40) + to_string(it->file_size(entry)) + " bytes\n";
+            return Outcome(!error, "archivos listados", "no se puede leer output/: " + error.message());
         }
         string path = Trim(input);
         ifstream file(path);
-        if (!file) throw runtime_error("no se puede abrir " + path);
-        m_report = kBold + path + kReset + "  (" + to_string(filesystem::file_size(path)) + " bytes)\n\n";
+        if (!file) return Outcome(false, "", "no se puede abrir " + path);
+        error_code error;
+        m_report = kBold + path + kReset + "  (" + to_string(filesystem::file_size(path, error)) + " bytes)\n\n";
         string line;
         for (size_t n = 0; n < 40 && getline(file, line); ++n) m_report += line + "\n";
         return "mostrando " + path;
@@ -1200,8 +1220,9 @@ public:
     }
     string metrics() const override {
         size_t files = 0;
-        if (filesystem::exists("output"))
-            for (const auto& entry : filesystem::directory_iterator("output")) files += entry.is_regular_file();
+        error_code error, entry;
+        filesystem::directory_iterator it("output", error), end;
+        for (; !error && it != end; it.increment(error)) files += it->is_regular_file(entry);
         return "Archivos   " + to_string(files) + "\nCarpeta    output/";
     }
 };
@@ -1309,13 +1330,9 @@ void RunAction(Module& m, State& state, const string& input) {
     string head = m.color() + kBold + "[" + m.title() + "] " + kReset + m.action(i).name +
                   (input.empty() ? "" : " " + kGray + input + kReset) + " → ";
     auto start = chrono::steady_clock::now();
-    try {
-        string result = m.run(i, input);
-        auto us = chrono::duration_cast<chrono::microseconds>(chrono::steady_clock::now() - start).count();
-        AddLog(state, head + result + kGray + "  (" + to_string(us) + " µs)" + kReset);
-    } catch (const exception& e) {
-        AddLog(state, head + kRed + "error: " + e.what() + kReset);
-    }
+    string result = m.run(i, input);
+    auto us = chrono::duration_cast<chrono::microseconds>(chrono::steady_clock::now() - start).count();
+    AddLog(state, head + result + kGray + "  (" + to_string(us) + " µs)" + kReset);
     state.scroll = 0;
 }
 
@@ -1328,7 +1345,8 @@ void Explorer() {
         cout << "El explorador necesita una terminal interactiva: ejecutalo con ./main --explorar desde la terminal.\n";
         return;
     }
-    filesystem::create_directories("output");
+    error_code error;
+    filesystem::create_directories("output", error);   // si falla, cada guardado lo dira con su error
     BPlusModule bplus;
     GraphModule graph;
     RTreeModule rtree;

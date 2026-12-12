@@ -1,7 +1,7 @@
 /**
  * @file file_io.h
  * @ingroup core
- * @brief Apertura de archivos con error claro, escritura atómica y lectura de registros `valor,ref` escritos a mano.
+ * @brief Escritura atómica, mensajes de error sin excepciones y lectura de registros `valor,ref` escritos a mano.
  */
 
 #ifndef __FILE_IO_H__
@@ -9,45 +9,51 @@
 #include <filesystem>
 #include <fstream>
 #include <sstream>
-#include <stdexcept>
 #include <string>
 #include "general_node.h"
 
-/** @brief Abre `path` para leer; lanza `std::runtime_error` si no se puede. */
-inline std::ifstream openInput(const std::string& path) {
-    std::ifstream in(path);
-    if (!in) throw std::runtime_error("no se puede abrir " + path);
-    return in;
+/**
+ * @brief Anota el motivo de un error en `why` (si no es `nullptr`) y devuelve `false`.
+ *
+ * Las funciones de archivos no lanzan excepciones: devuelven `false` y explican el motivo con esto.
+ */
+inline bool failWith(std::string* why, const std::string& text) {
+    if (why) *why = text;
+    return false;
 }
 
 /**
  * @brief Escribe `path` de forma atómica: primero en `path.tmp` y, si todo salió bien, lo renombra.
  *
  * Si la escritura falla a la mitad, `path` conserva su contenido anterior y el temporal se borra.
+ * No lanza excepciones: usa las versiones de `std::filesystem` con `std::error_code`.
  * @param path Archivo destino.
  * @param write Función que recibe el `std::ostream` del temporal y escribe en él.
- * @throws std::runtime_error si no se puede crear, escribir o renombrar el temporal.
+ * @param why Si no es `nullptr`, recibe el motivo cuando falla.
+ * @return `true` si `path` quedó con el contenido nuevo; `false` si no se pudo crear, escribir o renombrar.
  */
 template <typename Writer>
-void writeAtomically(const std::string& path, Writer write) {
+[[nodiscard]] bool writeAtomically(const std::string& path, Writer write, std::string* why = nullptr) {
     std::string tmp = path + ".tmp";
+    std::error_code error;
     {
         std::ofstream out(tmp, std::ios::trunc);
-        if (!out) throw std::runtime_error("no se puede escribir " + path);
+        if (!out) return failWith(why, "no se puede escribir " + path);
         write(out);
         out.flush();
         if (!out) {
             out.close();
-            std::filesystem::remove(tmp);
-            throw std::runtime_error("error al escribir " + path);
+            std::filesystem::remove(tmp, error);
+            return failWith(why, "error al escribir " + path);
         }
-    }
-    std::error_code error;
+    }   // aquí se cierra el temporal
     std::filesystem::rename(tmp, path, error);   // atómico dentro del mismo sistema de archivos
     if (error) {
-        std::filesystem::remove(tmp);
-        throw std::runtime_error("no se puede reemplazar " + path + ": " + error.message());
+        std::string reason = error.message();
+        std::filesystem::remove(tmp, error);
+        return failWith(why, "no se puede reemplazar " + path + ": " + reason);
     }
+    return true;
 }
 
 /** @brief Quita espacios, tabs y `\r` (archivos de Windows) a ambos lados. */
