@@ -61,22 +61,22 @@ void DemoGotoxy() {
          << ", " << box_y << ".." << (box_y + box_h - 1) << "].\n\n";
 }
 
-int suma(int a, int b)           {    return a+b;    }   ///< a + b.
-int resta(int a, int b)          {    return a-b;    }   ///< a - b.
-int multiplicacion(int a, int b) {    return a*b;    }   ///< a * b.
-int division(int a, int b)       {    return a/b;    }   ///< a / b (entera).
+TX suma(TX a, TX b)           {    return a+b;    }   ///< a + b.
+TX resta(TX a, TX b)          {    return a-b;    }   ///< a - b.
+TX multiplicacion(TX a, TX b) {    return a*b;    }   ///< a * b.
+TX division(TX a, TX b)       {    return a/b;    }   ///< a / b (entera).
 
 void DemoPointersToFunctions(){
     cout << "\n";
     PrintColored(cout, "Pruebas para Punteros a Funciones", Color::Yellow);
-    int (*pFunc1)(int,int) = &suma;
-    int x = 5, y = 10;
+    TX (*pFunc1)(TX,TX) = &suma;
+    TX x = 5, y = 10;
     cout << "Suma(1) de " << x << " y " << y << " es: " << pFunc1(x,y) << endl;
 
     auto pFunc2 = &suma;
     cout << "Suma de " << x << " y " << y << " es: " << pFunc2(x,y) << endl;
 
-    int ope;
+    TX ope;
     cout << "Ingrese operacion a realizar (0: suma, 1: resta, 2: multiplicacion, 3: division): ";
     cin >> ope;
     switch(ope){
@@ -88,14 +88,14 @@ void DemoPointersToFunctions(){
     }
     cout << "Suma (switch) de " << x << " y " << y << " es: " << pFunc1(x,y) << endl;
 
-    int (*vpf[4])(int,int) = {&suma, &resta, &multiplicacion, &division};
+    TX (*vpf[4])(TX,TX) = {&suma, &resta, &multiplicacion, &division};
     cout << "Ingrese operacion a realizar (0: suma, 1: resta, 2: multiplicacion, 3: division): ";
     cin >> ope;
-    int rpta = (*vpf[ope])(x,y);
+    TX rpta = (*vpf[ope])(x,y);
     cout << "Suma (vpf): " << rpta << endl;
 
-    using FuncPtr = int(*)(int,int);
-    map<int, FuncPtr> m1 = {
+    using FuncPtr = TX(*)(TX,TX);
+    map<TX, FuncPtr> m1 = {
         {0, &suma},
         {5, &resta},
         {8, &multiplicacion},
