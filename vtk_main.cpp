@@ -40,7 +40,7 @@ TX SinHeuristica(const string&, const string&) { return 0; }
  * @param folder Carpeta de salida (con `/` al final) para `--png` y `--vtk`.
  */
 void VtkGraphs(const string& mode, const string& folder) {
-    Graph<GraphTraits<string, TX, int>> peru;
+    Graph<GraphTraits<string, TX, TX>> peru;
     peru.addEdge("Lima", "Ica", 300);           peru.addEdge("Lima", "Huancayo", 310);
     peru.addEdge("Ica", "Arequipa", 700);       peru.addEdge("Huancayo", "Cusco", 600);
     peru.addEdge("Arequipa", "Cusco", 500);     peru.addEdge("Arequipa", "Puno", 290);
@@ -48,12 +48,12 @@ void VtkGraphs(const string& mode, const string& folder) {
     peru.addEdge("Huaraz", "Trujillo", 300);    peru.addEdge("Trujillo", "Chiclayo", 210);
     peru.addEdge("Trujillo", "San Martin", 500);
     const char* name[] = {"Lima", "Ica", "Huancayo", "Arequipa", "Cusco", "Puno", "Huaraz", "Trujillo", "Chiclayo", "San Martin"};
-    const int x[] = {0, 1, 2, 6, 6, 8, 1, 0, 0, 2}, y[] = {5, 3, 5, 0, 3, 1, 8, 10, 12, 11};
+    const TX x[] = {0, 1, 2, 6, 6, 8, 1, 0, 0, 2}, y[] = {5, 3, 5, 0, 3, 1, 8, 10, 12, 11};
     for (size_t i = 0; i < 10; ++i) peru.place(name[i], x[i], y[i]);
 
     // h = distancia en línea recta (nunca mayor que la carretera: A* sigue dando el camino óptimo)
     auto recta = [&peru](const string& a, const string& b) {
-        int ax, ay, bx, by;
+        TX ax, ay, bx, by;
         if (!peru.position(a, ax, ay) || !peru.position(b, bx, by)) return TX(0);
         return TX(100 * sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by)));
     };
@@ -107,7 +107,7 @@ void VtkGraphs(const string& mode, const string& folder) {
  * @param folder Carpeta de salida (con `/` al final) para `--png` y `--vtk`.
  */
 void VtkRTree(const string& mode, const string& folder) {
-    using Tree = RTree<RTreeTraits<string, double>>;
+    using Tree = RTree<RTreeTraits<string, TR>>;
     using Box  = Tree::Box;
     Tree tree(4);
     tree.insert(Box(10, 80), "Colegio");     tree.insert(Box(25, 70), "Hospital");
@@ -138,9 +138,9 @@ void VtkRTree(const string& mode, const string& folder) {
  * @param folder Carpeta de salida (con `/` al final) para `--png` y `--vtk`.
  */
 void VtkRTree3D(const string& mode, const string& folder) {
-    using Tree = RTree<RTreeTraits<string, double, 3>>;
+    using Tree = RTree<RTreeTraits<string, TR, 3>>;
     using Box  = Tree::Box;
-    struct Item { const char* name; double x, y, z, dx, dy, dz; };
+    struct Item { const char* name; TR x, y, z, dx, dy, dz; };
     const Item almacen[] = {
         // piso 0 (z = 0)
         {"Refri", 2, 2, 0, 6, 6, 10},     {"Lavadora", 12, 3, 0, 6, 6, 7}, {"Cocina", 22, 2, 0, 7, 6, 6},

@@ -28,7 +28,7 @@ void ShiftBox(Node& node, T dx, T dy) {
 
 void DemoRTree() {
     cout << styled(" █ Pruebas para RTree (M = 4) ").pure_black().bg_bright_yellow() << "\n\n";
-    using Tree = RTree<RTreeTraits<string, double>>;
+    using Tree = RTree<RTreeTraits<string, TR>>;
     using Box  = Tree::Box;
     Tree tree(4);
     InsertMapPlaces(tree);
@@ -42,10 +42,10 @@ void DemoRTree() {
     tree.search(Box(52, 40), PrintEntry<Tree::value_type>, cout);
     cout << "\nPrimer lugar con area (FirstThat): " << tree.FirstThat(IsArea<Tree::Node>).getValue() << endl;
 
-    tree.ApplyFunction(ShiftBox<Tree::Node, double>, 100.0, 0.0);
+    tree.ApplyFunction(ShiftBox<Tree::Node, TR>, 100.0, 0.0);
     cout << "Tras mover todo +100 en x (ApplyFunction + rebuild), busqueda en " << Box(100, 50, 150, 100) << ": ";
     tree.search(Box(100, 50, 150, 100), PrintEntry<Tree::value_type>, cout);
-    tree.ApplyFunction(ShiftBox<Tree::Node, double>, -100.0, 0.0);
+    tree.ApplyFunction(ShiftBox<Tree::Node, TR>, -100.0, 0.0);
     cout << "\n\n";
 
     TestTreeLifeCycle(tree, "RTree", "rtree.txt");

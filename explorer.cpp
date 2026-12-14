@@ -549,12 +549,12 @@ public:
     }
 };
 
-const long kKmPerCell = 100;   // escala de la malla del grafo
-const long kGridMax   = 20;    // casillas por eje, para que la malla quepa en pantalla
+const TXX kKmPerCell = 100;   // escala de la malla del grafo
+const TXX kGridMax   = 20;    // casillas por eje, para que la malla quepa en pantalla
 
 /** @brief Casilla entera (x, y) de una ciudad en la malla, para la heurística en línea recta. */
 struct Point {
-    long x, y;
+    TXX x, y;
 };
 
 const Action kGraphActions[] = {
@@ -567,7 +567,7 @@ const Action kGraphActions[] = {
 /** @brief Módulo 2: grafo de ciudades en una malla, con A* contra Dijkstra, BFS y DFS. */
 class GraphModule : public Module {
 public:
-    using G = Graph<GraphTraits<string, TX, long>>;   // coordenadas enteras: casillas de la malla
+    using G = Graph<GraphTraits<string, TX, TXX>>;   // coordenadas enteras: casillas de la malla
 private:
     G      m_graph;
     Lines  m_path;
@@ -643,12 +643,12 @@ public:
     TX straightKm(const string& a, const string& b) const {
         Point p{0, 0}, q{0, 0};
         if (!at(a, p) || !at(b, q)) return 0;
-        double dx = p.x - q.x, dy = p.y - q.y;
+        TR dx = p.x - q.x, dy = p.y - q.y;
         return (TX)(kKmPerCell * std::sqrt(dx * dx + dy * dy));
     }
 
     /** @brief Ciudad que ya ocupa la casilla (x, y), o "" si está libre. */
-    string cityAt(long x, long y) const {
+    string cityAt(TXX x, TXX y) const {
         for (size_t i = 0; i < m_graph.size(); ++i) {
             Point p{0, 0};
             if (at(m_graph.vertex(i), p) && p.x == x && p.y == y) return m_graph.vertex(i);
@@ -692,7 +692,7 @@ public:
         }
         if (i == 2) {
             string name;
-            long x = 0, y = 0;
+            TXX x = 0, y = 0;
             if (!(in >> quoted(name)) || name.empty()) return "escribe nombre x y (ej. Iquitos 4 14)";
             bool hasCoords = static_cast<bool>(in >> x >> y);
             if (hasCoords && (x < 0 || y < 0 || x > kGridMax || y > kGridMax))
@@ -741,7 +741,7 @@ public:
 
     /** @brief Malla del primer cuadrante: o = ciudad, . = carretera, * = camino encontrado (naranja). */
     string map(size_t width) const {
-        long maxX = 0, maxY = 0;
+        TXX maxX = 0, maxY = 0;
         string missing;
         for (size_t i = 0; i < m_graph.size(); ++i) {
             Point p{0, 0};
@@ -781,9 +781,9 @@ public:
                     size_t r1, c1, r2, c2;
                     cell(a, r1, c1);
                     cell(b, r2, c2);
-                    double dr = (double)r2 - (double)r1, dc = (double)c2 - (double)c1;
-                    long steps = (long)std::max(std::fabs(dr), std::fabs(dc));
-                    for (long k = 1; k < steps; ++k)
+                    TR dr = (TR)r2 - (TR)r1, dc = (TR)c2 - (TR)c1;
+                    size_t steps = (size_t)std::max(std::fabs(dr), std::fabs(dc));
+                    for (size_t k = 1; k < steps; ++k)
                         put((size_t)std::lround(r1 + dr * k / steps), (size_t)std::lround(c1 + dc * k / steps),
                             pass ? '*' : '.', pass ? 'p' : 'e');
                 }
@@ -800,7 +800,7 @@ public:
         }
         string out;
         for (size_t r = 0; r < rows; ++r) {
-            string label = r % rh == 0 ? to_string(maxY - (long)(r / rh)) : "";
+            string label = r % rh == 0 ? to_string(maxY - (TXX)(r / rh)) : "";
             out += kGray + string(3 - label.size(), ' ') + label + (r % rh == 0 ? " ┤" : " │") + kReset;
             for (size_t c = 0; c < cols; ++c) {
                 char k = kind[r * cols + c];
@@ -886,7 +886,7 @@ const Action kRTreeActions[] = {
 /** @brief Módulo 3: R-Tree de ciudades; dibuja las cajas del árbol, busca por zona e inserta. */
 class RTreeModule : public Module {
 public:
-    using Tree = RTree<RTreeTraits<string, double>>;
+    using Tree = RTree<RTreeTraits<string, TR>>;
     using Box  = Tree::Box;
 private:
     Tree   m_tree{4};
@@ -898,7 +898,7 @@ private:
     void seed() {   // 11 ciudades del Perú (código de 3 letras), ubicadas como en el mapa
         m_tree.clear();
         const char* code[] = {"PIU", "CIX", "TRU", "IQT", "LIM", "HYO", "ICA", "CUZ", "AQP", "PUN", "TCQ"};
-        double xy[][2] = {{8, 90}, {12, 78}, {20, 68}, {70, 92}, {24, 45}, {38, 48},
+        TR xy[][2] = {{8, 90}, {12, 78}, {20, 68}, {70, 92}, {24, 45}, {38, 48},
                           {30, 28}, {64, 36}, {58, 12}, {84, 22}, {76, 4}};
         for (size_t i = 0; i < 11; ++i) m_tree.insert(Box(xy[i][0], xy[i][1]), code[i]);
         m_hasZone = false;
@@ -953,7 +953,7 @@ public:
 
     string run(size_t i, const string& input) override {
         istringstream in(input);
-        double x1 = 0, y1 = 0, x2 = 0, y2 = 0;
+        TR x1 = 0, y1 = 0, x2 = 0, y2 = 0;
         if (i == 0) {
             if (!(in >> x1 >> y1 >> x2 >> y2) || x1 > x2 || y1 > y2) return "escribe x1 y1 x2 y2 con x1 <= x2 e y1 <= y2";
             m_zone = Box(x1, y1, x2, y2);
@@ -1011,7 +1011,7 @@ public:
         size_t cols = width < 62 ? width - 2 : 60, rows = cols * 2 / 5;
         // kind: 'u' = MBR alto, 'l' = MBR de hoja, 'a' = área, 'z' = zona, 'f' = encontrado, 'p' = nombre
         string cells(rows * cols, ' '), kind(rows * cols, ' ');
-        auto cell = [&](double x, double y, size_t& r, size_t& c) {
+        auto cell = [&](TR x, TR y, size_t& r, size_t& c) {
             c = (size_t)(x * (cols - 1) / 100.0);
             r = (size_t)((100.0 - y) * (rows - 1) / 100.0);
         };

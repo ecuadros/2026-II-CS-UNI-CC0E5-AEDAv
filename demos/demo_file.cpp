@@ -160,7 +160,7 @@ static void FileBPlusTree(Score& score) {
 
 static void FileGraph(Score& score) {
     Section("Grafo");
-    Graph<GraphTraits<string, TX, int>> peru;
+    Graph<GraphTraits<string, TX, TX>> peru;
     peru.addEdge("Lima", "Ica", 300);
     peru.addEdge("Ica", "Arequipa", 700);
     peru.addVertex("San Martin");
@@ -176,7 +176,7 @@ static void FileGraph(Score& score) {
 
 static void FileRTree(Score& score) {
     Section("R-Tree");
-    RTree<RTreeTraits<string, double>> rtree(4);
+    RTree<RTreeTraits<string, TR>> rtree(4);
     InsertMapPlaces(rtree);
 
     score.add(TestSaveLoad(rtree, "file_rtree.txt"));
@@ -194,7 +194,7 @@ static void FileRTree(Score& score) {
 
 static void FileRTree3D(Score& score) {
     Section("R-Tree 3D (cubos)");
-    using Tree = RTree<RTreeTraits<string, double, 3>>;
+    using Tree = RTree<RTreeTraits<string, TR, 3>>;
     using Cube = Tree::Box;
     Tree cubes(4);
     for (size_t f = 0; f < 5; ++f)   // un edificio de 5 pisos y otro de 3: cada piso es un cubo

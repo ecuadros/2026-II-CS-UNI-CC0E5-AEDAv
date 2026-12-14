@@ -196,15 +196,15 @@ bool FillVtkGraph(const Graph& graph, VtkGraph* out, const VtkPath& path, const 
     out->GetEdgeData()->SetScalars(edgeColors);
 
     vtkNew<vtkPoints> points;
-    double big = 1;
+    TR big = 1;
     for (size_t i = 0; i < graph.size(); ++i) {
         typename Graph::Coord x{}, y{};
         if (!graph.position(graph.vertex(i), x, y)) return false;
         points->InsertNextPoint(x, y, 0);
-        big = std::max(big, double(std::max(x, y)));
+        big = std::max(big, TR(std::max(x, y)));
     }
     for (vtkIdType i = 0; i < points->GetNumberOfPoints(); ++i) {   // mismo tamaño que el círculo
-        double p[3];
+        TR p[3];
         points->GetPoint(i, p);
         points->SetPoint(i, 2 * p[0] / big, 2 * p[1] / big, 0);
     }
@@ -225,7 +225,7 @@ inline void SetVtkLayout(vtkGraphLayout* layout, bool placed) {
 
 /** @brief Etiquetas de un arreglo de datos (`name`) sobre los puntos de `port`. */
 inline void AddVtkLabels(vtkRenderer* renderer, vtkAlgorithmOutput* port, const char* name,
-                         int size, double r, double g, double b, double lift = 0) {
+                         TX size, TR r, TR g, TR b, TR lift = 0) {
     vtkNew<vtkLabeledDataMapper> mapper;
     mapper->SetInputConnection(port);
     mapper->SetLabelModeToLabelFieldData();
@@ -334,7 +334,7 @@ inline void BuildVtkScene(vtkRenderer* renderer, vtkGraph* g, bool directed, boo
  * @brief Texto fijo en la ventana, en (`x`, `y`) píxeles desde abajo a la izquierda; admite varias líneas.
  * @return El actor del texto (para cambiarlo después), o `nullptr` si `text` está vacío.
  */
-inline vtkTextActor* AddVtkNote(vtkRenderer* renderer, const std::string& text, int x, int y, int size,
+inline vtkTextActor* AddVtkNote(vtkRenderer* renderer, const std::string& text, TX x, TX y, TX size,
                                 const unsigned char* rgb = nullptr) {
     if (text.empty()) return nullptr;
     vtkNew<vtkTextActor> actor;
@@ -369,13 +369,13 @@ inline void AddVtkArrowHeads(vtkPolyData* poly) {
     vtkNew<vtkIdList> ids;
     for (vtkIdType c = 0; c < edges; ++c) {
         lines->GetCellAtId(c, ids);
-        double a[3], b[3];
+        TR a[3], b[3];
         points->GetPoint(ids->GetId(0), a);
         points->GetPoint(ids->GetId(ids->GetNumberOfIds() - 1), b);
-        double dx = b[0] - a[0], dy = b[1] - a[1], len = std::sqrt(dx * dx + dy * dy);
+        TR dx = b[0] - a[0], dy = b[1] - a[1], len = std::sqrt(dx * dx + dy * dy);
         if (len == 0) continue;
         dx /= len; dy /= len;
-        double size = 0.08, tip[3] = {a[0] + 0.85 * (b[0] - a[0]), a[1] + 0.85 * (b[1] - a[1]), 0};
+        TR size = 0.08, tip[3] = {a[0] + 0.85 * (b[0] - a[0]), a[1] + 0.85 * (b[1] - a[1]), 0};
         vtkIdType v[3];
         v[0] = points->InsertNextPoint(tip[0] - size * (dx + 0.5 * dy), tip[1] - size * (dy - 0.5 * dx), 0);
         v[1] = points->InsertNextPoint(tip);
@@ -624,7 +624,7 @@ void DrawGraphVtk(const Graph& graph, const std::string& title, const std::strin
     vtkTextActor* stepText = animate ? AddVtkNote(renderer, VtkStepNote(graph, done, ends, 0, indexes.size() > 0, parents),
                                                   14, 618, 16, kVtkState[kCurrent]) : nullptr;
     for (size_t k = 0; k < kVtkStates; ++k)   // leyenda: un renglón por estado, con su color
-        AddVtkNote(renderer, kVtkStateName[k], 14, 14 + 20 * (int)(kVtkStates - k), 14, kVtkState[k]);
+        AddVtkNote(renderer, kVtkStateName[k], 14, 14 + 20 * (TX)(kVtkStates - k), 14, kVtkState[k]);
     AddVtkNote(renderer, "halo gris: inicio y fin", 14, 14, 14, kVtkState[kUnseen]);
 
     vtkNew<vtkRenderWindow> window;
@@ -673,7 +673,7 @@ void DrawGraphVtk(const Graph& graph, const std::string& title, const std::strin
         };
         interactor->AddObserver(vtkCommand::TimerEvent, ticker);
         interactor->Initialize();
-        interactor->CreateRepeatingTimer((unsigned long)stepMs);
+        interactor->CreateRepeatingTimer(stepMs);
     }
     interactor->Start();
 }

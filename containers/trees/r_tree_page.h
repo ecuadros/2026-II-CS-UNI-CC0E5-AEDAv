@@ -326,7 +326,7 @@ public:
  * @tparam T Tipo de las coordenadas.
  * @tparam D Dimensiones: 2 = rectángulos, 3 = cubos.
  */
-template <typename V, typename T = double, size_t D = 2>
+template <typename V, typename T = TR, size_t D = 2>
 struct RTreeTraits : public AscendingTraits<RTreeEntry<V, T, D>> {
     using Value           = V;                                  ///< Tipo del valor.
     using Coord           = T;                                  ///< Tipo de las coordenadas.

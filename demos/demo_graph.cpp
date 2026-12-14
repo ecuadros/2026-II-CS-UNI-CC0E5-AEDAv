@@ -32,13 +32,13 @@ TX SinHeuristica(const V&, const V&) { return 0; }
 
 /** @brief Posición de una ciudad, en km. */
 struct Punto {
-    double x;   ///< Este-oeste, en km.
-    double y;   ///< Norte-sur, en km.
+    TR x;   ///< Este-oeste, en km.
+    TR y;   ///< Norte-sur, en km.
 };
 
 /** @brief Distancia en línea recta, truncada: nunca sobreestima (heurística admisible). */
 TX DistanciaKm(const Punto& a, const Punto& b) {
-    double dx = a.x - b.x, dy = a.y - b.y;
+    TR dx = a.x - b.x, dy = a.y - b.y;
     return (TX)sqrt(dx * dx + dy * dy);  // se trunca: nunca sobreestima
 }
 
@@ -93,7 +93,7 @@ void TestGraph(Graph& graph, const string& name, const string& filename) {
 
 void DemoGraph() {
     cout << styled(" █ Pruebas para Graph ").pure_black().bg_bright_yellow() << "\n\n";
-    Graph<GraphTraits<string, TX, int>> peru;
+    Graph<GraphTraits<string, TX, TX>> peru;
     peru.addEdge("Lima", "Ica", 300);
     peru.addEdge("Lima", "Huancayo", 310);
     peru.addEdge("Ica", "Arequipa", 700);
@@ -129,7 +129,7 @@ void DemoGraph() {
     TestAStar(peru, string("Lima"), string("Lima"), Identidad<TX>, euclidiana, "A*      ");
     cout << endl;
 
-    Graph<GraphTraits<TX, TX, int>> numbers(true);
+    Graph<GraphTraits<TX, TX, TX>> numbers(true);
     numbers.addEdge(1, 2, 7);
     numbers.addEdge(1, 3, 9);
     numbers.addEdge(2, 4, 10);
@@ -143,7 +143,7 @@ void DemoGraph() {
     cout << endl;
 
     // Mismo grafo, distinta prioridad: la ruta más corta no es la más rápida
-    Graph<GraphTraits<string, Tramo, int>> rutas;
+    Graph<GraphTraits<string, Tramo, TX>> rutas;
     rutas.addEdge("A", "B", Tramo{100, 120});
     rutas.addEdge("B", "D", Tramo{100, 120});
     rutas.addEdge("A", "C", Tramo{150, 60});

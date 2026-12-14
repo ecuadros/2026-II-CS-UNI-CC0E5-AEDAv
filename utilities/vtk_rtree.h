@@ -79,8 +79,8 @@ inline void RTreeLevelColor(size_t level, unsigned char rgb[3]) {
 /** @brief Agrega el contorno de un rectángulo (agrandado `margin`) a la altura `z` como una línea cerrada. */
 template <typename Box>
 void AddVtkRect(vtkPoints* points, vtkCellArray* lines, vtkUnsignedCharArray* colors,
-                const Box& b, double margin, const unsigned char rgb[3], double z = 0) {
-    double x1 = b.lo[0] - margin, y1 = b.lo[1] - margin, x2 = b.hi[0] + margin, y2 = b.hi[1] + margin;
+                const Box& b, TR margin, const unsigned char rgb[3], TR z = 0) {
+    TR x1 = b.lo[0] - margin, y1 = b.lo[1] - margin, x2 = b.hi[0] + margin, y2 = b.hi[1] + margin;
     vtkIdType id = points->InsertNextPoint(x1, y1, z);
     points->InsertNextPoint(x2, y1, z);
     points->InsertNextPoint(x2, y2, z);
@@ -266,8 +266,8 @@ void DrawRTreeVtk(const Tree& tree, const std::string& title, const std::string&
 
 // ---------------------------------------------------------------- vista 3D con cajas
 
-const double kDataHeight  = 4;   ///< Vista por niveles: alto del bloque de cada dato.
-const double kLevelHeight = 9;   ///< Vista por niveles: cuánto más alto es el MBR de cada nivel.
+const TR kDataHeight  = 4;   ///< Vista por niveles: alto del bloque de cada dato.
+const TR kLevelHeight = 9;   ///< Vista por niveles: cuánto más alto es el MBR de cada nivel.
 const size_t kVtkLevels   = 6;   ///< Niveles con capa propia (los más altos comparten la última).
 
 /** @brief Una capa de la escena 3D: solo aristas o solo caras, con un color por celda. */
@@ -292,7 +292,7 @@ struct VtkLayer {
 };
 
 /** @brief Agrega la caja `lo`–`hi`: 6 caras si la capa es de caras, 12 aristas si no. */
-inline void AddVtkBox(VtkLayer& layer, const double lo[3], const double hi[3], const unsigned char rgb[3]) {
+inline void AddVtkBox(VtkLayer& layer, const TR lo[3], const TR hi[3], const unsigned char rgb[3]) {
     static const size_t quads[6][4] = {{0, 1, 3, 2}, {4, 5, 7, 6}, {0, 1, 5, 4}, {2, 3, 7, 6}, {0, 2, 6, 4}, {1, 3, 7, 5}};
     static const size_t edges[12][2] = {{0, 1}, {2, 3}, {4, 5}, {6, 7}, {0, 2}, {1, 3},
                                         {4, 6}, {5, 7}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
@@ -326,19 +326,19 @@ inline void AddVtkBox(VtkLayer& layer, const double lo[3], const double hi[3], c
  * @param rgb Color de las letras.
  * @param size Alto de las letras, en unidades del mapa.
  */
-inline void AddVtkText3D(VtkLayer& layer, const std::string& text, double cx, double cy, double z,
-                         const unsigned char rgb[3], double size = 3.2) {
+inline void AddVtkText3D(VtkLayer& layer, const std::string& text, TR cx, TR cy, TR z,
+                         const unsigned char rgb[3], TR size = 3.2) {
     vtkNew<vtkVectorText> letters;
     letters->SetText(text.c_str());
     letters->Update();
     vtkPolyData* glyphs = letters->GetOutput();
-    double b[6];
+    TR b[6];
     glyphs->GetBounds(b);
-    double scale = size / (b[3] - b[2] > 0 ? b[3] - b[2] : 1);
-    double dx = (b[0] + b[1]) / 2, dy = (b[2] + b[3]) / 2;
+    TR scale = size / (b[3] - b[2] > 0 ? b[3] - b[2] : 1);
+    TR dx = (b[0] + b[1]) / 2, dy = (b[2] + b[3]) / 2;
     vtkIdType first = layer.points->GetNumberOfPoints();
     for (vtkIdType i = 0; i < glyphs->GetNumberOfPoints(); ++i) {
-        double p[3];
+        TR p[3];
         glyphs->GetPoint(i, p);
         layer.points->InsertNextPoint(cx + (p[0] - dx) * scale, cy + (p[1] - dy) * scale, z);
     }
@@ -391,9 +391,9 @@ void CollectRTreeBoxes(const Page* page, VtkRTree3D& scene, const Box* area) {
         if (!page->isLeaf()) {
             const Box& b = page->box(i);
             size_t level = page->level() < kVtkLevels ? page->level() : kVtkLevels - 1;
-            double m = (real3D ? 0.6 : 1.2) * level;   // margen: el MBR padre queda por fuera de sus hijos
-            double lo[3] = {b.lo[0] - m, b.lo[1] - m, -0.6 * level};
-            double hi[3] = {b.hi[0] + m, b.hi[1] + m, kDataHeight + kLevelHeight * level};
+            TR m = (real3D ? 0.6 : 1.2) * level;   // margen: el MBR padre queda por fuera de sus hijos
+            TR lo[3] = {b.lo[0] - m, b.lo[1] - m, -0.6 * level};
+            TR hi[3] = {b.hi[0] + m, b.hi[1] + m, kDataHeight + kLevelHeight * level};
             if constexpr (real3D) {
                 lo[2] = b.lo[2] - m;
                 hi[2] = b.hi[2] + m;
@@ -406,11 +406,11 @@ void CollectRTreeBoxes(const Page* page, VtkRTree3D& scene, const Box* area) {
             continue;
         }
         const auto& e = page->entry(i).value();
-        double cx = (e.box.lo[0] + e.box.hi[0]) / 2, cy = (e.box.lo[1] + e.box.hi[1]) / 2;
-        double hx = std::max((e.box.hi[0] - e.box.lo[0]) / 2, 1.2), hy = std::max((e.box.hi[1] - e.box.lo[1]) / 2, 1.2);
-        double lo[3] = {cx - hx, cy - hy, 0}, hi[3] = {cx + hx, cy + hy, kDataHeight};   // un punto: bloque mínimo
+        TR cx = (e.box.lo[0] + e.box.hi[0]) / 2, cy = (e.box.lo[1] + e.box.hi[1]) / 2;
+        TR hx = std::max((e.box.hi[0] - e.box.lo[0]) / 2, 1.2), hy = std::max((e.box.hi[1] - e.box.lo[1]) / 2, 1.2);
+        TR lo[3] = {cx - hx, cy - hy, 0}, hi[3] = {cx + hx, cy + hy, kDataHeight};   // un punto: bloque mínimo
         if constexpr (real3D) {
-            double cz = (e.box.lo[2] + e.box.hi[2]) / 2, hz = std::max((e.box.hi[2] - e.box.lo[2]) / 2, 0.6);
+            TR cz = (e.box.lo[2] + e.box.hi[2]) / 2, hz = std::max((e.box.hi[2] - e.box.lo[2]) / 2, 0.6);
             lo[2] = cz - hz;
             hi[2] = cz + hz;
         }
@@ -436,8 +436,8 @@ void BuildRTree3D(const Tree& tree, VtkRTree3D& scene, const typename Tree::Box*
         CollectRTreeBoxes(tree.root(), scene, area);
     if (!area) return;
     const unsigned char red[3] = {220, 0, 0};
-    double lo[3] = {area->lo[0], area->lo[1], -1};
-    double hi[3] = {area->hi[0], area->hi[1], kDataHeight + kLevelHeight * scene.levels + 1};
+    TR lo[3] = {area->lo[0], area->lo[1], -1};
+    TR hi[3] = {area->hi[0], area->hi[1], kDataHeight + kLevelHeight * scene.levels + 1};
     if constexpr (Tree::Box::dimension == 3) {   // la zona también es un cubo
         lo[2] = area->lo[2];
         hi[2] = area->hi[2];
@@ -447,7 +447,7 @@ void BuildRTree3D(const Tree& tree, VtkRTree3D& scene, const typename Tree::Box*
 }
 
 /** @brief Agrega una capa como actor: `width` = grosor de las líneas, `opacity` = 1 opaca, 0 invisible. */
-inline void AddVtkLayer(vtkRenderer* renderer, const VtkLayer& layer, double width, double opacity) {
+inline void AddVtkLayer(vtkRenderer* renderer, const VtkLayer& layer, TR width, TR opacity) {
     if (layer.empty()) return;
     vtkNew<vtkPolyData> data;
     layer.fill(data);
@@ -464,8 +464,8 @@ inline void AddVtkLayer(vtkRenderer* renderer, const VtkLayer& layer, double wid
 }
 
 /** @brief Texto en pantalla, en la posición (x, y) desde abajo a la izquierda. */
-inline void AddVtkText(vtkRenderer* renderer, const std::string& text, int x, int y, const unsigned char rgb[3],
-                       int size = 16) {
+inline void AddVtkText(vtkRenderer* renderer, const std::string& text, TX x, TX y, const unsigned char rgb[3],
+                       TX size = 16) {
     vtkNew<vtkTextActor> actor;
     actor->SetInput(text.c_str());
     actor->GetTextProperty()->SetFontSize(size);
@@ -517,7 +517,7 @@ void DrawRTreeBoxes(const Tree& tree, const std::string& title, const std::strin
     const unsigned char black[3] = {30, 30, 30}, gray[3] = {140, 140, 140}, red[3] = {220, 0, 0},
                         orange[3] = {240, 120, 0};
     unsigned char rgb[3];
-    int y = 14;
+    TX y = 14;
     AddVtkText(renderer, "arrastrar = girar   rueda = zoom   Shift+arrastrar = mover   r = reiniciar", 14, y, gray, 13);
     y += 26;
     if (area) {
@@ -539,10 +539,10 @@ void DrawRTreeBoxes(const Tree& tree, const std::string& title, const std::strin
     renderer->ResetCamera();
     vtkCamera* camera = renderer->GetActiveCamera();
     if constexpr (Tree::Box::dimension == 3) {   // z hacia arriba, mirando desde el suroeste y desde arriba
-        double b[6];
+        TR b[6];
         renderer->ComputeVisiblePropBounds(b);
-        double c[3] = {(b[0] + b[1]) / 2, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2};
-        double d = std::max(b[1] - b[0], b[3] - b[2]);
+        TR c[3] = {(b[0] + b[1]) / 2, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2};
+        TR d = std::max(b[1] - b[0], b[3] - b[2]);
         camera->SetFocalPoint(c);
         camera->SetPosition(c[0] - 0.8 * d, c[1] - 1.5 * d, c[2] + 1.1 * d);
         camera->SetViewUp(0, 0, 1);
