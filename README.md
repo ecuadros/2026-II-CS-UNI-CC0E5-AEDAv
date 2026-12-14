@@ -668,7 +668,7 @@ class BaseView :
 
 1. Si el contenedor tiene `Callable`, `Searchable` o `Printable` (que solo dependen de `IterableCore`), la vista los **hereda automáticamente**.
 2. Si el contenedor tiene `Applicable`, `Readable` o `Reversible` (que dependen de `ContainerCore`), `FilterViewMixin` los transforma en `IgnoredMixin`, descartándolos a nivel de tipos sin overhead de memoria.
-3. Se verifica formalmente con `static_assert` en [`demos.cpp`](demos.cpp):
+3. Se verifica formalmente con `static_assert` en [`demos/demo_vector.cpp`](demos/demo_vector.cpp):
    ```cpp
    static_assert(IsCallableWith<RevView, ...>);    // ✔️ Callable permitido en vista
    static_assert(IsSearchableWith<RevView, ...>);  // ✔️ Searchable permitido en vista

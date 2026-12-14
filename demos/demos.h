@@ -6,8 +6,8 @@
 
 #ifndef __DEMOS_H__
 #define __DEMOS_H__
-#include "types.h"
-#include "containers/trees/heap.h"
+#include "../types.h"
+#include "../containers/trees/heap.h"
 
 /** @brief Demostración de operaciones y renderizado de `Vector`. */
 void DemoVector();
@@ -27,5 +27,21 @@ void DemoHashTable();
 void DemoMerkleTree();
 /** @brief Demostración de posicionamiento directo en consola con `gotoxy`. */
 void DemoGotoxy();
+/** @brief Demostración de punteros a funciones (directo, arreglo y `map`). */
+void DemoPointersToFunctions();
+/** @brief Demostración del árbol B (`BTree`): inserción, búsqueda, recorrido, lectura/escritura y eliminación. */
+void DemoBTree();
+/** @brief Demostración del árbol B+ (`BPlusTree`). */
+void DemoBPlusTree();
+/** @brief Demostración de `Deque`, `Queue` y `Stack`. */
+void DemoDeque();
+/** @brief Demostración del grafo (`Graph`): aristas, copia y lectura desde archivo. */
+void DemoGraph();
+/** @brief Demostración del R-Tree (`RTree`): inserción, búsqueda por zona, copia y lectura desde archivo. */
+void DemoRTree();
+/** @brief Guarda y lee de archivo todos los contenedores y compara el resultado. */
+void DemoFile();
+/** @brief Estudio interactivo de pantalla completa: B+, grafo con A*, R-Tree y archivos (`make explorar`). */
+void Explorer();
 
 #endif // __DEMOS_H__

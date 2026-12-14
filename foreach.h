@@ -24,19 +24,31 @@ using namespace std;
  * @param begin Iterador al inicio del rango.
  * @param end Iterador al final del rango.
  * @param func Función o predicado a aplicar sobre cada elemento.
- * @param args Argumentos adicionales reenviados mediante perfect forwarding.
+ * @param args Argumentos adicionales pasados a `func` en cada iteración (sin `std::forward`, para no moverlos).
  * @return `void` o referencia al primer elemento que cumple el predicado.
  * @throws std::runtime_error Si `func` es predicado y ningún elemento lo satisface.
  */
 template <typename Iterator, typename Func, typename... Args>
 decltype(auto) call(Iterator begin, Iterator end, Func func, Args&&... args) {
-    if constexpr(is_void_v<invoke_result_t<Func, decltype(*begin), Args...>>) {
-        for (auto iter = begin; iter != end; ++iter)
-            func(*iter, std::forward<Args>(args)...);
+    // func y args se usan como lvalues dentro del bucle: Func& y Args&...
+    using Result = invoke_result_t<Func&, decltype(*begin), Args&...>;
+
+    // Se avanza el iterador ANTES de llamar a func: así func puede eliminar
+    // el elemento actual sin invalidar el recorrido.
+    // args NO se reenvía con std::forward: dentro de un bucle, un rvalue se
+    // movería en la 1ra iteración y las siguientes recibirían un objeto vacío.
+    if constexpr(is_void_v<Result>) {
+        for (auto iter = begin; iter != end;) {
+            auto& curr = *iter;
+            ++iter;
+            func(curr, args...);
+        }
     } else {
-        for (auto iter = begin; iter != end; ++iter) {
-            auto ret = func(*iter, std::forward<Args>(args)...);
-            if(ret) return *iter;
+        for (auto iter = begin; iter != end;) {
+            auto& curr = *iter;
+            ++iter;
+            if (func(curr, args...))
+                return curr;
         }
         throw std::runtime_error("call(): ningun elemento satisface el predicado");
     }
@@ -101,7 +113,7 @@ decltype(auto) FirstThat(Iterator begin, Iterator end, Func func, Args&&... args
 template <typename Container, typename Func, typename... Args>
 void ApplyFunction(Container &container, Func func, Args&&... args) {
     for (auto &v : container)
-        func(v, std::forward<Args>(args)...);
+        func(v, args...);   // sin std::forward dentro del bucle
 }
 
 #endif // __FOREACH_H__

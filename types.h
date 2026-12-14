@@ -9,6 +9,7 @@
 
 using TX = int;          /**< Tipo entero estándar para ejemplos y pruebas. */
 using TXX = long long;   /**< Tipo entero extendido de 64 bits. */
+using TR = double;       /**< Tipo real (coordenadas, distancias, escalas). */
 using Ref = long long;   /**< Tipo utilizado para referencias o identificadores de nodo. */
 
 /**

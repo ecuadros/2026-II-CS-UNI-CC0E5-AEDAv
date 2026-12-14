@@ -11,14 +11,19 @@
 
 /**
  * @defgroup lists Listas Enlazadas
- * @brief Listas simples, dobles, circulares y circulares dobles.
+ * @brief Listas simples, dobles, circulares y circulares dobles; deque, cola y pila.
  */
 
 /** @} */
 
 /**
  * @defgroup trees Árboles y Montículos
- * @brief Árboles binarios de búsqueda, recorridos de Euler, AVL, montículos y árboles de Merkle.
+ * @brief Árboles binarios de búsqueda, recorridos de Euler, AVL, montículos, árboles de Merkle, árboles B y B+, R-Tree.
+ */
+
+/**
+ * @defgroup graphs Grafos
+ * @brief Grafo genérico sobre lista de adyacencia (`BaseGraph`, `GraphVertex`).
  */
 
 /**

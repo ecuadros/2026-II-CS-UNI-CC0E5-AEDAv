@@ -6,8 +6,26 @@
 
 #ifndef __GENERAL_NODE_H__
 #define __GENERAL_NODE_H__
+#include <iomanip>
 #include <iostream>
+#include <string>
+#include <type_traits>
 #include "../../types.h" // Ref
+
+/** @brief Lee un carácter y deja `is` en fallo si no es `expected`. */
+inline bool readDelim(std::istream& is, char expected) {
+    char c;
+    if (is >> c && c == expected) return true;
+    is.setstate(std::ios::failbit);
+    return false;
+}
+
+/** @brief Para `<<` y `>>`: los `string` van entre comillas para poder leerlos con espacios y comas. */
+template <typename U>
+decltype(auto) streamValue(U& val) {
+    if constexpr (std::is_same_v<std::remove_const_t<U>, std::string>) return std::quoted(val);
+    else return (val);
+}
 
 /**
  * @struct GeneralNode
@@ -40,6 +58,8 @@ public:
     Ref  getRef()   const { return m_ref;   }
     /** @brief Retorna una referencia mutable al valor almacenado. */
     T&   value()          { return m_value; }
+    /** @brief Retorna una referencia de solo lectura al valor almacenado. */
+    const T& value() const { return m_value; }
     /** @brief Retorna una referencia mutable a `m_ref`. */
     Ref& ref()            { return m_ref;   }
 
@@ -47,14 +67,14 @@ public:
 
     /** @brief Serializa el nodo con formato `(valor,ref)` en un flujo de salida. */
     friend std::ostream &operator <<(std::ostream &os, const GeneralNode<T> &node) {
-        os << "(" << node.getValue() << "," << node.getRef() << ")";
+        os << "(" << streamValue(node.m_value) << "," << node.getRef() << ")";
         return os;
     }
 
-    /** @brief Deserializa un nodo con formato `(valor,ref)` desde un flujo de entrada. */
+    /** @brief Deserializa un nodo con formato `(valor,ref)`; si un delimitador no coincide, `is` queda en fallo. */
     friend std::istream &operator >>(std::istream &is, GeneralNode<T> &node){
-        Delim d;
-        is >> d >> node.m_value >> d >> node.m_ref >> d;
+        readDelim(is, '(') && is >> streamValue(node.m_value) && readDelim(is, ',') &&
+            is >> node.m_ref && readDelim(is, ')');
         return is;
     }
 };

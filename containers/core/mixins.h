@@ -8,8 +8,10 @@
 #define __MIXINS__
 #include "../../foreach.h"
 #include "container_core.h"
+#include "file_io.h"
 #include <ostream>
 #include <istream>
+#include <memory>
 
 // Mixins de consulta
 
@@ -66,6 +68,34 @@ class Printable : virtual public IterableCore<Traits> {
         os << "[";
         for (const auto& e : iterable) { os << sep << e; sep = ","; };
         return os << "]";
+    }
+public:
+    /**
+     * @brief Guarda el contenedor en `path` con el formato de `operator<<`, de forma atómica.
+     * @param path Archivo destino.
+     * @param why Si no es `nullptr`, recibe el motivo cuando falla.
+     * @return `true` si se guardó; `false` si no se pudo escribir (el archivo anterior queda intacto).
+     */
+    template <typename Self>
+    [[nodiscard]] bool save(this const Self& self, const std::string& path, std::string* why = nullptr) {
+        return writeAtomically(path, [&](std::ostream& out) { out << self; }, why);
+    }
+
+    /**
+     * @brief Guarda una línea `valor,ref` por elemento, de forma atómica; se lee con `loadRecords`.
+     * @param path Archivo destino.
+     * @param why Si no es `nullptr`, recibe el motivo cuando falla.
+     * @return `true` si se guardó; `false` si no se pudo escribir.
+     */
+    template <typename Self>
+    [[nodiscard]] bool saveRecords(this const Self& self, const std::string& path, std::string* why = nullptr) {
+        return writeAtomically(path, [&](std::ostream& out) {
+            std::lock_guard lock(self.mutex());
+            for (const auto& e : self) {
+                const auto& value = e.getValue();
+                out << streamValue(value) << "," << e.getRef() << "\n";
+            }
+        }, why);
     }
 };
 
@@ -130,23 +160,98 @@ public:
  */
 template <typename Traits>
 class Readable : virtual public ContainerCore<Traits> {
-    /** @brief Lee nodos desde `is` y los inserta en el contenedor limpiando su contenido previo. */
+    /**
+     * @brief Lee `[n1,n2,...]` desde `is` y reemplaza el contenido del contenedor.
+     *
+     * Lee en dos fases: primero todos los nodos a un buffer y, solo si el formato es válido,
+     * vacía el contenedor y los inserta. Si el texto es inválido deja `is` en fallo y el
+     * contenedor sin cambios.
+     */
     friend std::istream& operator>>(std::istream& is, Readable& container) {
-        std::lock_guard lock(container.mutex());
-        typename Traits::Node::Delim d;
-        typename Traits::Node node;
-        container.clear();
+        using Node = typename Traits::Node;
+        typename Node::Delim d;
+        size_t n = 0, cap = 8;
+        auto buffer = std::make_unique<Node[]>(cap);
 
-        is >> d;
-        if (is >> d && d != ']'){
+        // Fase 1: leer sin tocar el contenedor
+        bool ok = (is >> d) && d == '[' && (is >> d);
+        if (ok && d != ']') {
             is.unget();
-            while(is >> node >> d){
-                container.push_back(node.getValue(), node.getRef());
-                if (d == ']') break;
-            }    
+            ok = false;
+            Node node;
+            while (is >> node >> d && (d == ',' || d == ']')) {
+                if (n == cap) {
+                    auto bigger = std::make_unique<Node[]>(cap *= 2);
+                    for (size_t i = 0; i < n; ++i) bigger[i] = std::move(buffer[i]);
+                    buffer = std::move(bigger);
+                }
+                buffer[n++] = node;
+                if (d == ']') { ok = true; break; }
+            }
+        }
+        if (!ok) {
+            is.setstate(std::ios::failbit);
+            return is;
         }
 
-        return is; 
+        // Fase 2: el formato es válido, recién se reemplaza el contenido
+        std::lock_guard lock(container.mutex());
+        container.clear();
+        for (size_t i = 0; i < n; ++i)
+            container.push_back(buffer[i].getValue(), buffer[i].getRef());
+        return is;
+    }
+public:
+    /**
+     * @brief Lee el contenedor desde `path` (formato de `save`). Si falla, el contenedor no cambia.
+     * @param path Archivo a leer.
+     * @param why Si no es `nullptr`, recibe el motivo cuando falla.
+     * @return `true` si se leyó; `false` si el archivo no existe o su formato es inválido.
+     */
+    template <typename Self>
+    [[nodiscard]] bool load(this Self& self, const std::string& path, std::string* why = nullptr) {
+        std::ifstream in(path);
+        if (!in) return failWith(why, "no se puede abrir " + path);
+        if (!(in >> self)) return failWith(why, path + ": formato invalido");
+        return true;
+    }
+
+    /**
+     * @brief Lee un archivo escrito a mano con una línea `valor` o `valor,ref` por elemento.
+     *
+     * Salta las líneas vacías y las que empiezan con `#`. Sin ref, se usa el número de registro.
+     * Si una línea es inválida no se inserta nada y el contenedor no cambia.
+     * @param path Archivo de registros.
+     * @param count Si no es `nullptr`, recibe la cantidad de registros leídos.
+     * @param why Si no es `nullptr`, recibe el motivo cuando falla (con el número de línea).
+     * @return `true` si se leyó; `false` si el archivo no existe o una línea es inválida.
+     */
+    template <typename Self>
+    [[nodiscard]] bool loadRecords(this Self& self, const std::string& path, size_t* count = nullptr,
+                                   std::string* why = nullptr) {
+        using Node = GeneralNode<typename Traits::value_type>;   // mismo formato (v,ref) para todos
+        std::ifstream in(path);
+        if (!in) return failWith(why, "no se puede abrir " + path);
+        std::ostringstream text;   // los registros pasan al formato [(v,ref),...] y se leen con >>
+        std::string line, error;
+        size_t lineNo = 0, read = 0;
+        text << "[";
+        while (std::getline(in, line)) {
+            ++lineNo;
+            typename Traits::value_type value{};
+            Ref ref = (Ref)read;
+            RecordLine kind = parseRecord(line, value, ref, error);
+            if (kind == RecordLine::Skip) continue;
+            if (kind == RecordLine::Bad)
+                return failWith(why, path + ":" + std::to_string(lineNo) + ": " + error);
+            text << (read ? "," : "") << Node(value, ref);
+            ++read;
+        }
+        text << "]";
+        std::istringstream all(text.str());
+        if (!(all >> self)) return failWith(why, path + ": registros invalidos");
+        if (count) *count = read;
+        return true;
     }
 };
 

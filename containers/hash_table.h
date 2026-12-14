@@ -65,10 +65,11 @@ public:
         return os << "(" << elem(entry.m_key) << ":" << elem(entry.m_value) << ")";
     }
 
-    /** @brief Deserializa una entrada con formato `(clave:valor)`. */
+    /** @brief Deserializa una entrada con formato `(clave:valor)`; si un delimitador no coincide, `is` queda en fallo. */
     friend std::istream& operator>>(std::istream& is, HashEntry& entry) {
-        Delim open_d, sep, close_d;
-        return is >> open_d >> elem(entry.m_key) >> sep >> elem(entry.m_value) >> close_d;
+        readDelim(is, '(') && is >> elem(entry.m_key) && readDelim(is, ':') &&
+            is >> elem(entry.m_value) && readDelim(is, ')');
+        return is;
     }
 };
 
@@ -129,6 +130,9 @@ public:
      */
     bool contains(const Key& key);
 
+    /** @brief Busca `key` sin insertarla y copia su valor en `value`. */
+    bool find(const Key& key, Value& value) const;
+
     /** @brief Elimina todas las entradas de la tabla. */
     void clear() override;
     
@@ -151,6 +155,15 @@ bool BaseHashTable<Traits, Mixins...>::contains(const Key& key) {
     Pair target(key, Value{});
     Pair* pair_found = m_data.find(target);
     return pair_found != nullptr;
+}
+
+template <typename Traits, template <typename> typename... Mixins>
+bool BaseHashTable<Traits, Mixins...>::find(const Key& key, Value& value) const {
+    std::lock_guard lock(m_mutex);
+    const Pair* pair_found = m_data.find(Pair(key, Value{}));
+    if (!pair_found) return false;
+    value = pair_found->getValue();
+    return true;
 }
 
 template <typename Traits, template <typename> typename... Mixins>

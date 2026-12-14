@@ -240,6 +240,19 @@ public:
         return nullptr;
     }
 
+    /** @brief Igual que `find`, de solo lectura. */
+    const value_type* find(const value_type& value) const {
+        NodePtr node = m_pRoot;
+        while (node) {
+            auto branch = Compare()(node->getValue(), value);
+            if (!branch && !Compare()(value, node->getValue())) {
+                return &(node->value());
+            }
+            node = node->m_pChild[1-branch];
+        }
+        return nullptr;
+    }
+
     /**
      * @brief Busca un valor equivalente en el árbol o lo inserta si no existe, en un solo recorrido.
      * @param value Valor a buscar o insertar.
